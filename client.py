@@ -33,7 +33,7 @@ def main():
             
             answer = sock.recv(4096)
             print(f'A:{answer.decode('utf-8')}\n')
-    except: ConnectionRefusedError:
-        print(f'Error:Cannot connect to {address}')
+    except ConnectionRefusedError:
+            print(f'Error:Cannot connect to {address}')
         
              
