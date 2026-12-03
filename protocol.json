@@ -1,0 +1,15 @@
+{
+    {
+ "type": "query",
+ "question": "What is TCP?",
+ "session_id": "12345"
+    }
+
+    {
+    "type": "response",
+    "answer": "Transmission Control Protocol",
+    "status": "success",
+    "timestamp": "2025-11-30T14:00:00Z"
+    }
+
+}
