@@ -7,10 +7,10 @@ import socket
 def main():
     parser = argparse.ArgumentParser(description = 'multitool_client')
     parser.add_argument('host',help='Sever hostname or IP')
-    parser.add_argument('-p',type=int,defult=1060,help='Port')
+    parser.add_argument('-p',type=int,default=1060,help='Port')
     args = parser.parse_args()
     
-    address = parser.parse_args()
+    address = (args.host, args.p)
     
     sock = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
     try:
@@ -29,11 +29,12 @@ def main():
                 continue
             if not question.endswith('?'):
                 question += '?'
-            sock.sendall(question.encode('utf-8'))
+            sock.sendall(question.encode("utf-8"))
             
             answer = sock.recv(4096)
-            print(f'A:{answer.decode('utf-8')}\n')
+            print(f'A:{answer.decode("utf-8")}\n')
     except ConnectionRefusedError:
             print(f'Error:Cannot connect to {address}')
+    finally: sock.close()
+    if __name__ == '__main__':main()
         
-             
