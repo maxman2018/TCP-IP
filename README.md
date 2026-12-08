@@ -56,3 +56,8 @@ $env:BACKEND_MODE = "mock"
 - [部署準備及安全驗收](client/DEPLOYMENT.md)
 - [開發紀錄](demolog.txt)
 - [校方專題文件](school%20tips/)
+
+## QA-001｜自動化驗證
+
+前端分支新增 [Frontend QA](.github/workflows/frontend-tests.yml)，使用 Windows/Linux、Python 3.13 執行依賴檢查、語法及前端測試。結果以實際 Actions 執行紀錄為準，不能以提交成功替代測試通過。
+期末目標：2026-12-24 前完成可運行 Localhost MVP；外網部署另行驗收。

@@ -14,3 +14,8 @@ day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效�
 - 更新根 README.md、前端 README.md 及本紀錄；新增設定與模式回歸測試，共 11 個測試案例待執行。
 - 未修改 server/、common/、protocol.json 或既有 client/client.py；未合併 main、未對外部署。
 - 限制：校方 PDF 尚未完成解析；後端尚不支援 TLS、完整授權與多客戶端；本次未執行實機或外網安全驗收。
+
+[2026-12-09] QA-001｜自動化測試基準
+- 新增 .github/workflows/frontend-tests.yml，Windows/Linux Python 3.13，安裝前端與部署依賴、pip check、語法與 unittest。
+- 基準為 WEB-002 2108fb17e7592a2ac64c092789436a02c980ebdd 的 11 個案例；執行結果待 CI 證據。
+- 更新兩份 README，保留既有 HTML/CSS、CLI、server/common 及通訊協定。

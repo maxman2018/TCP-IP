@@ -1,0 +1,41 @@
+# QA-001：僅驗證前端與測試用 loopback，不啟動同儕的真實後端。
+name: Frontend QA
+on:
+  push:
+    branches: [dev/frontend]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.13']
+    env:
+      WEB_PROFILE: local
+      BACKEND_MODE: mock
+      TCP_TLS: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      # 使用 GitHub 官方 checkout 與 Python 環境，不提供寫入權杖。
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 安裝前端與 WSGI 依賴
+        run: python -m pip install -r client/requirements-deploy.txt
+      - name: 驗證依賴一致性
+        run: python -m pip check
+      - name: Python 語法檢查
+        run: python -m compileall -q client
+      - name: 前端回歸測試
+        run: python -m unittest discover -s client/tests -v

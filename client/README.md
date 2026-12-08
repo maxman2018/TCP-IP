@@ -48,3 +48,7 @@ Mock 僅供介面測試，不代表真實身分驗證。
 新增工具時先確認協定與後端授權，擴充 backend.py、routes.py、模板及測試。
 禁止將密碼保存於 Session、Git 或日誌。
 外網部署準備詳見 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
+## 遠端 QA
+
+GitHub Actions 在 dev/frontend 推送與對 main 的 PR 時執行 Windows/Linux 測試，並可於支援的工作流程頁面手動執行。測試僅使用合成資料與本機環境，不連線至同儕的真實後端。
