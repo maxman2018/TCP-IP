@@ -9,14 +9,14 @@
     <button class="secondary">登出</button>
   </form>
 </section>
-<p class="notice">目前僅完成登入介面雛形。各工具功能及後端授權協定尚未確認。</p>
+<p class="notice">目前正式工具契約及後端授權仍待確認。</p>
 <div class="tools">
   {# 預留卡片；確認功能規格後改為獨立模板及路由。 #}
-  {% for n in range(1, 5) %}
+  {% for service in services %}
   <article class="panel tool">
-    <p class="eyebrow">MODULE 0{{ n }}</p>
-    <h2>工具 {{ n }}</h2>
-    <p class="muted">待確認功能規格</p>
+    <p class="eyebrow">MODULE 0{{ service.type }}</p>
+    <h2>{{ service.title }}</h2>
+    <p class="muted">{% if service.key == 'auth' %}已提供登入與本機登出；註冊待確認{% else %}待確認後端契約{% endif %}</p>
     <button disabled>尚未開放</button>
   </article>
   {% endfor %}

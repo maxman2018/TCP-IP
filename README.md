@@ -111,3 +111,7 @@ SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions
 新增 [本機認證管理](client/AUTH_STATE.md)：伺服器端 Session、絕對期限、登出撤銷、模式與端點隔離、基本登入頻率限制。保留原 Socket 協定；尚無正式後端 Token 撤銷。新增 16 項測試（總數 110），待 CI。
 
 AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48129699017)。
+
+## WEB-004｜視覺原稿整合與功能測試頁
+
+新增 [UI 整合規範](client/UI_INTEGRATION.md) 與 [原稿交付區](ui_source/README.md)，共用同源 JS 適配器、可取消聊天輪詢及獨立合成測試頁 http://127.0.0.1:5001/ui（client.sim_demo）。正式工具仍待契約，不改 CSS 或同儕原稿。新增 3 項 Python 測試（總數 113）及 7 項 Node 測試，待 CI。

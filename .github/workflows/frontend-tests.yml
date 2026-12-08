@@ -39,3 +39,11 @@ jobs:
         run: python -m compileall -q client security_transport
       - name: 前端回歸測試
         run: python -m unittest discover -s client/tests -v
+      # WEB-004：只使用 Node 內建測試執行器，不安裝 npm 套件。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript 功能介面檢查
+        run: node --check client/static/js/sim_ui.mjs
+      - name: JavaScript 功能回歸測試
+        run: node --test client/tests/js/ui_api.test.mjs

@@ -4,11 +4,12 @@
 瀏覽器 Cookie 僅保存隨機工作階段 ID 與 CSRF 值。
 """
 import ipaddress
+from pathlib import Path
 import secrets
 from threading import Lock
 from time import monotonic
 
-from flask import Flask, abort, jsonify, request, session
+from flask import Flask, abort, jsonify, render_template, request, session
 
 from .sim_wire import OPERATIONS
 from .simulation import SimulationError
@@ -59,7 +60,9 @@ class BrowserSessions:
 
 def create_sim_app(client):
     """獨立本機應用，僅提供測試 JSON API，無正式路由或外網模式。"""
-    app = Flask(__name__, static_folder=None)
+    root = Path(__file__).resolve().parents[1]
+    app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static",
+                template_folder=str(root / "templates"))
     app.config.update(SECRET_KEY=secrets.token_hex(32),
                       SESSION_COOKIE_NAME="tcpip_sim_session",
                       SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
@@ -89,8 +92,13 @@ def create_sim_app(client):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
         return response
+
+    @app.get("/ui")
+    def test_ui():
+        """純功能測試頁；不取代正式 HTML 原稿。"""
+        return render_template("simulation.html")
 
     @app.get("/")
     @app.get("/sim/api/session")

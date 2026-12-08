@@ -1,0 +1,48 @@
+# WEB-004｜HTML 原稿與功能綁定
+
+視覺組只交付外觀；前端組將原稿轉為可執行模板。保留原稿於 ui_source/，
+正式 Jinja 模板於 client/templates/，靜態資源於 client/static/。
+不要直接把未審閱的原稿放進正式 static，亦不使用 iframe 繞過功能整合。
+
+## 正式模式（client.app / client.deploy）
+
+| 功能 | 對接方式 |
+| --- | --- |
+| 登入 | POST /login，表單 account、password、csrf |
+| 登出 | POST /logout，csrf |
+| 帳號顯示 | Jinja current_account，不能取 session.account |
+| 服務目錄 | Jinja services 或 GET /api/services（已登入） |
+| 模式 | Jinja backend_mode |
+| CSRF | Jinja csrf_token() |
+| 錯誤 | Jinja error（登入頁），429 可讀 Retry-After |
+| 其他工具 | 契約未核定，不建立正式執行路由 |
+
+Jinja 自動跳脫，不使用 safe 直接渲染使用者文字。
+CSS/JS 使用 url_for('static', filename=...)；既有 CSP 預設只允許同源，
+不任意解除 inline/script 限制，不在瀏覽器保存帳密、後端 Token 或任意 TCP 封包。
+ui_api.mjs 的 UiApi("formal").catalog() 只查詢正式服務目錄。
+
+## 獨立合成功能測試
+
+```powershell
+python -m pip install -r client/requirements-test.txt
+python -m client.sim_demo
+```
+
+開啟 http://127.0.0.1:5001/ui 。使用 demo/demo 或註冊合成帳號。
+原 /sim/api/session 與所有 SIM-001-B API 不變。此頁不含正式視覺設計，
+不是正式 Flask 路由。開兩個獨立瀏覽器設定檔或一般/無痕視窗可測聊天。
+同源 JS 模組 ui_api.mjs 提供 UiApi("simulation").session()/invoke(...)；
+會管理 CSRF 旋轉、固定操作白名單與安全錯誤碼，不自動重送 POST。
+ChatPoller 每 1.5 秒依前次完成時間輪詢，不重疊，以 ID 去重，
+錯誤停止、可取消；重新開始從 ID 0 查詢近期保留訊息。
+sim_ui.mjs 只負責此測試頁的事件與文字呈現，正式視覺整合時可依需求調整。
+生成密碼只顯示、不寫入 localStorage 或日誌。HTTP loopback 明文，後端 TLS。
+不使用真實帳密，不轉發外網。
+
+## 原稿收到後驗收
+
+核對來源與授權、離線資源、表單欄位、CSRF、登入與登出、模式提示、
+服務狀態、錯誤訊息、鍵盤操作、窄視窗、聊天取消與文字跳脫。
+正式後端契約確認後另行整合，不能把 /sim/api 直接當正式 API。
+本階段 CI 檢查 Flask 模板/資源及 Node JS 邏輯，不代表實際瀏覽器渲染驗收。

@@ -49,3 +49,7 @@ HTTP 是 loopback 明文，Flask 至後端使用真實 TLS。測試用合成密�
 UI 組員可依此測試格式製作功能綁定草案，正式欄位仍須後端組核定。
 
 SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions run 48128781451，Windows/Linux Python 3.13 各 Ran 94 tests / OK（新增 9 項）。實際 HTTP 至 TLS 合成服務雙使用者流程、權杖隔離、CSRF、封包拒絕、聊天分頁及正常清理驗證通過；不代表正式 Server/MySQL、瀏覽器 UI 或外網驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48128781451)。
+
+## WEB-004 功能驗證頁
+
+啟動 client.sim_demo 後可開啟 http://127.0.0.1:5001/ui ，透過純功能表單驗證四項合成服務。共用 JS 使用同源相對 URL、CSRF 及可停止輪詢。不是正式視覺原稿或正式 Server API。詳見 [UI_INTEGRATION.md](../UI_INTEGRATION.md)。

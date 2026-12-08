@@ -111,3 +111,10 @@
 - AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。
 - Windows 3.710 秒，Linux 3.104 秒；兩平台均無失敗或跳過紀錄。
 - 僅補登我方文件，不修改受測程式或後端紀錄。下一階段建議 WEB-004：視覺原稿與正式/合成介面契約整合準備。
+
+[2026-12-09] WEB-004｜視覺原稿整合與網頁功能契約
+- 新增 ui_source/README.md、client/UI_INTEGRATION.md：原稿與正式模板隔離、表單/Jinja/API 綁定及驗收規範。
+- 新增 ui_api.mjs、sim_ui.mjs、simulation.html 及獨立 /ui 路由，提供同源 API、CSRF 旋轉、固定操作及可取消聊天輪詢；測試頁不含正式美術設計，不轉發外網。
+- dashboard.html 僅綁定服務目錄名稱及狀態，保持原有樣式；正式未核定操作不開放。不修改 CSS、同儕原稿、server/common、共同協定或根 demolog。
+- CI 新增 Node 22 內建測試，新增 3 項 Python（總數 113）及 7 項 JS 測試，待驗證；不增加 npm 依賴。
+- 原稿尚未收到、正式後端契約與實際瀏覽器渲染尚未驗收。正式/合成入口維持分離，main 不修改。
