@@ -109,3 +109,5 @@ SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions
 ## AUTH-001｜認證狀態強化
 
 新增 [本機認證管理](client/AUTH_STATE.md)：伺服器端 Session、絕對期限、登出撤銷、模式與端點隔離、基本登入頻率限制。保留原 Socket 協定；尚無正式後端 Token 撤銷。新增 16 項測試（總數 110），待 CI。
+
+AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48129699017)。

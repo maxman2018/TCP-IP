@@ -18,3 +18,5 @@
 只保存在目前程序，重新啟動即清除；多程序共享、正式帳號限流、代理可信來源與集中撤銷尚待外網驗收。
 目前登出只撤銷 Flask 本機狀態；同儕尚未提供後端 Token/撤銷契約，不能宣稱已完成 Server 授權。
 合成 sim_demo 保持獨立；不啟用註冊或其他未核定的正式工具。
+
+AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48129699017)。

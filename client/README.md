@@ -109,3 +109,5 @@ SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions
 ## AUTH-001
 
 詳見 [AUTH_STATE.md](AUTH_STATE.md)。既有登入路由不變，正式 Flask Cookie 僅存 sid/CSRF，模板顯示帳號使用 current_account。Session 預設 30 分鐘，登入每直接來源每 60 秒 10 次。舊版 Cookie 需重新登入。
+
+AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48129699017)。

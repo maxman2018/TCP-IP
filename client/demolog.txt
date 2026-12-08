@@ -106,3 +106,8 @@
 - dashboard.html 僅替換帳號 Jinja 綁定為 current_account，不變更視覺與 CSS；原 Socket 封包與正式後端、合成服務均不修改。
 - 新增 16 項測試（總數 110），待 CI；同步 README、Server 對接及部署文件。根 demolog、server/common、protocol.json、CLI、main 不修改。
 - 暫定 30 分鐘/100 Session、10 次/60 秒/直接來源；單程序、代理共享額度、正式後端 Token 及撤銷仍待驗收。
+
+[2026-12-09] AUTH-001｜遠端驗證結果
+- AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。
+- Windows 3.710 秒，Linux 3.104 秒；兩平台均無失敗或跳過紀錄。
+- 僅補登我方文件，不修改受測程式或後端紀錄。下一階段建議 WEB-004：視覺原稿與正式/合成介面契約整合準備。
