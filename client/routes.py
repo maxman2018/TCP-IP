@@ -32,16 +32,15 @@ def register_routes(app):
         return session["csrf"]
 
     def verify_form(fields):
-    """拒絕不必要的內容類型、未知欄位與重複欄位。"""
-    if not request.mimetype:
-        abort(400)
-    if request.mimetype != "application/x-www-form-urlencoded":
-        abort(415)
-    if set(request.form) != set(fields) or any(len(request.form.getlist(k)) != 1 for k in fields):
-        abort(400)
+        """拒絕不必要的內容類型、未知欄位與重複欄位。"""
+        if not request.mimetype:
+            abort(400)
+        if request.mimetype != "application/x-www-form-urlencoded":
+            abort(415)
+        if set(request.form) != set(fields) or any(len(request.form.getlist(k)) != 1 for k in fields):
+            abort(400)
 
-
-def verify_csrf():
+    def verify_csrf():
         """拒絕缺少或不相符的 POST 表單權杖。"""
         expected = session.get("csrf")
         actual = request.form.get("csrf", "")

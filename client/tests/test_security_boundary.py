@@ -117,7 +117,7 @@ class RequestBoundary(unittest.TestCase):
 
     def test_logout_boundary(self):
         self.assertEqual(self.client.post("/login", data=self.form).status_code, 302)
-        self.client.get("/")
+        self.client.get("/dashboard")
         with self.client.session_transaction() as session:
             csrf = session["csrf"]
         self.assertEqual(self.client.post("/logout",

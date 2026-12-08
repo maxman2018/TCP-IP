@@ -7,13 +7,13 @@
 開發時可使用 Flask 內建服務。正式 WSGI 入口使用 Waitress，兩者都固定綁定 loopback。
 外部僅應開放反向代理的 HTTPS 入口，不應開放 5000 或 6000。
 
-## 本機 WSGI 驗證
+## 本機開發驗證
 
 ```powershell
 & .\client\.venv\Scripts\python.exe -m pip install -r client/requirements-deploy.txt
 $env:WEB_PROFILE = "local"
 $env:BACKEND_MODE = "mock"
-& .\client\.venv\Scripts\python.exe -m client.deploy
+& .\client\.venv\Scripts\python.exe -m client.app
 ```
 
 ## 未來 proxy 模式
