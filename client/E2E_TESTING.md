@@ -34,3 +34,7 @@ Linux 安裝瀏覽器可加 --with-deps（需系統安裝權限）。
 各測試有明確 assert，瀏覽器 pageerror 視為失敗。短輪詢停止使用 1.9 秒負向觀測，
 其餘主要使用 Playwright 自動等待。未收到正式視覺原稿，不宣稱正式版 UI 已驗收。
 正式後端、MySQL、手機實機、無障礙完整稽核、長時間壓力及公開部署仍需另外驗證。
+
+## E2E-001-R1｜測試判定修正
+
+首輪 run 48134187558 的 Chromium/Linux 與 Firefox/Linux 日誌各 1/5 PASS、4/5 FAIL。失敗均為對 fieldset 容器呼叫 to_be_disabled：DOM 有 disabled，ARIA 快照中實際按鈕與輸入均 disabled，但 Playwright 將 group 容器判為 enabled。修正為檢查 DOM disabled property 與五個實際操作按鈕，保留原功能與所有五項流程，不降低安全驗收要求。其餘首輪平台結果當時尚未完成；修正版另行執行 CI。

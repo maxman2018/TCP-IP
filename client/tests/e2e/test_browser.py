@@ -66,12 +66,24 @@ class BrowserTest(unittest.TestCase):
         page.locator(f"#{form} [name=password]").fill(password)
         page.locator(f"#{form} button").click()
 
+    @staticmethod
+    def expect_tools(page, enabled):
+        """檢查 fieldset DOM 狀態及實際互動元件，而非容器 ARIA 群組。"""
+        expect(page.locator("#tools")).to_have_js_property("disabled", not enabled)
+        for selector in ("#knowledge-form button", "#chat-form button", "#poll-start",
+                         "#poll-stop", "#password-form button"):
+            assertion = expect(page.locator(selector))
+            if enabled:
+                assertion.to_be_enabled()
+            else:
+                assertion.to_be_disabled()
+
     def sim_login(self, page, base, account="demo", password="demo"):
         page.goto(base + "/ui")
         expect(page.locator("#login-form button")).to_be_enabled()
         self.fill_auth(page, "login-form", account, password)
         expect(page.locator("#status")).to_have_text("合成登入成功")
-        expect(page.locator("#tools")).to_be_enabled()
+        self.expect_tools(page, True)
         expect(page.locator("#login-form [name=password]")).to_have_value("")
 
     def test_formal_tls_login_logout_and_cookie_replay(self):
@@ -99,14 +111,14 @@ class BrowserTest(unittest.TestCase):
             page = self.page(base, narrow=True)
             page.goto(base + "/ui")
             expect(page.locator("#register-form button")).to_be_enabled()
-            expect(page.locator("#tools")).to_be_disabled()
+            self.expect_tools(page, False)
             self.fill_auth(page, "register-form", "browser-peer", "synthetic-pass")
             expect(page.locator("#status")).to_have_text("合成帳號註冊完成")
             expect(page.locator("#register-form [name=password]")).to_have_value("")
             self.fill_auth(page, "login-form", "browser-peer", "wrong-pass")
             expect(page.locator("#status")).to_have_text("操作失敗：SIM_AUTH")
             self.fill_auth(page, "login-form", "browser-peer", "synthetic-pass")
-            expect(page.locator("#tools")).to_be_enabled()
+            self.expect_tools(page, True)
             page.locator("#knowledge-form [name=query]").fill("TCP")
             page.locator("#knowledge-form button").click()
             expect(page.locator("#knowledge-result")).to_contain_text("TCP")
@@ -117,11 +129,11 @@ class BrowserTest(unittest.TestCase):
             for category in (r"[a-z]", r"[A-Z]", r"[0-9]", r"[^a-zA-Z0-9]"):
                 self.assertRegex(password, category)
             page.reload()
-            expect(page.locator("#tools")).to_be_enabled()
+            self.expect_tools(page, True)
             expect(page.locator("#password-result")).to_be_empty()
             page.locator("#logout").click()
             expect(page.locator("#login-form button")).to_be_enabled()
-            expect(page.locator("#tools")).to_be_disabled()
+            self.expect_tools(page, False)
 
     def test_two_users_chat_literal_text_and_stop(self):
         """雙瀏覽器工作階段、文字而非 HTML 渲染，以及停止輪詢的負向觀測。"""
@@ -133,7 +145,7 @@ class BrowserTest(unittest.TestCase):
             self.fill_auth(b, "register-form", "peer", "synthetic-pass")
             expect(b.locator("#status")).to_have_text("合成帳號註冊完成")
             self.fill_auth(b, "login-form", "peer", "synthetic-pass")
-            expect(b.locator("#tools")).to_be_enabled()
+            self.expect_tools(b, True)
             # 無害的測試標記：若錯用 innerHTML，將建立 img 元素。
             marker = '<img src=x onerror="window.__e2e_marker=1">'
             a.locator("#chat-form [name=message]").fill(marker)
@@ -157,9 +169,9 @@ class BrowserTest(unittest.TestCase):
             a.locator("#poll-start").click()
             expect(a.locator("#chat-messages li").last).to_have_text("peer： reply")
             a.locator("#logout").click()
-            expect(a.locator("#tools")).to_be_disabled()
+            self.expect_tools(a, False)
             expect(a.locator("#chat-messages")).to_be_empty()
-            expect(b.locator("#tools")).to_be_enabled()
+            self.expect_tools(b, True)
 
     def test_stale_tab_resyncs_without_replay(self):
         """同一瀏覽器另一分頁登出後，舊頁拒絕且同步登入狀態。"""
@@ -168,7 +180,7 @@ class BrowserTest(unittest.TestCase):
             self.sim_login(a, base)
             b = self.page(base, context=a.context)
             b.goto(base + "/ui")
-            expect(b.locator("#tools")).to_be_enabled()
+            self.expect_tools(b, True)
             a.locator("#logout").click()
             expect(a.locator("#login-form button")).to_be_enabled()
             sent = []
@@ -176,7 +188,7 @@ class BrowserTest(unittest.TestCase):
                  if request.url.endswith("/sim/api/password/generate") else None)
             b.locator("#password-form button").click()
             expect(b.locator("#login-form button")).to_be_enabled()
-            expect(b.locator("#tools")).to_be_disabled()
+            self.expect_tools(b, False)
             expect(b.locator("#password-result")).to_be_empty()
             self.assertEqual(len(sent), 1)
 
@@ -187,7 +199,7 @@ class BrowserTest(unittest.TestCase):
             page.goto(base + "/ui")
             expect(page.locator("#login-form button")).to_be_disabled()
             expect(page.locator("#register-form button")).to_be_disabled()
-            expect(page.locator("#tools")).to_be_disabled()
+            self.expect_tools(page, False)
             expect(page.locator("#login-form")).to_have_attribute("method", "post")
             expect(page.locator("#login-form")).to_have_attribute("action", "/ui")
             response = page.request.post(base + "/ui", form={"account":"synthetic", "password":"synthetic"})
