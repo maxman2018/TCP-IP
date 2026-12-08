@@ -8,3 +8,6 @@ __pycache__/
 !.env.example
 *.pem
 *.key
+
+# QA-002：本機產出的品質基準與覆蓋率不提交。
+.qa-reports/

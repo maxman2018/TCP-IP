@@ -1,0 +1,44 @@
+# QA-002：報告型基準，僅分析我方程式；不對同儕程式進行自動修正。
+name: Frontend Quality Audit
+on:
+  push:
+    branches: [dev/frontend]
+    paths:
+      - 'client/**.py'
+      - 'client/requirements*.txt'
+      - 'security_transport/**.py'
+      - '.github/workflows/frontend-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WEB_PROFILE: local
+      BACKEND_MODE: mock
+      TCP_TLS: '0'
+      DEVELOPER_MODE: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安裝獨立稽核依賴
+        run: python -m pip install -r client/requirements-qa.txt
+      - name: 依賴一致性
+        run: python -m pip check
+      - name: 覆蓋率與安全品質基準
+        run: python -m client.qa.audit
+      - name: 保存品質稽核報告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-quality-audit
+          path: client/.qa-reports/*.json
+          if-no-files-found: warn
+          retention-days: 14

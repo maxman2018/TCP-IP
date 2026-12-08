@@ -127,3 +127,7 @@ DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions r
 ## E2E-001｜真實瀏覽器測試
 
 新增 [瀏覽器驗證指南](client/E2E_TESTING.md) 及獨立 Browser E2E 工作流程。規劃 Linux Chromium/Firefox/WebKit、Windows Chromium，每引擎 5 項流程；與既有 121 Python / 7 Node 回歸分開。修正舊分頁 CSRF 拒絕後重新同步且不重送。待 CI；不代表正式後端或同學視覺原稿驗收。
+
+## QA-002｜品質稽核基準
+
+新增 [品質稽核指南](client/QUALITY_AUDIT.md)、獨立稽核工作流程與 JSON 報告，涵蓋 Python 行/分支覆蓋率、Ruff、Bandit 及部署依賴漏洞。僅分析我方程式，報告型發現不視為安全通過。新增 4 項報告分類測試，待 CI。

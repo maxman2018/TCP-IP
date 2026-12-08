@@ -127,3 +127,7 @@ DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions r
 ## E2E-001
 
 [真實瀏覽器驗證](E2E_TESTING.md) 使用獨立 Playwright 依賴及工作流程，實測正式 TLS 登入模板與合成四功能頁、雙使用者聊天、舊分頁 CSRF、停用 JS。待 CI；未修改同學外觀。
+
+## QA-002｜品質稽核
+
+[QUALITY_AUDIT.md](QUALITY_AUDIT.md) 說明獨立品質環境、掃描範圍及報告判讀。使用 requirements-qa.txt 與 python -m client.qa.audit；不增加正式服務依賴。

@@ -1,0 +1,6 @@
+# QA-002：僅供品質稽核環境，不加入正式執行期依賴。
+-r requirements-test.txt
+coverage>=7.10,<8
+ruff>=0.12,<1
+bandit>=1.8,<2
+pip-audit>=2.9,<3

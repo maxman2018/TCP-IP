@@ -151,3 +151,14 @@
 - 程式基準 62b1c0ff3cd95b3df51c4ac147ed6c3f3e17afc6；既有回歸 run 48134188241，Windows/Linux 各 121 Python + 7 Node PASS，ResourceWarning 0。
 - 首輪瀏覽器 run 48134187558：Linux Chromium / Firefox 各 1 PASS、4 FAIL，均為 fieldset 容器 disabled 判定不符（DOM 確為 disabled，實際子控制項亦 disabled）；其他兩平台當時執行中。保留失敗，不宣稱 E2E 通過。
 - 修正測試改驗證 fieldset DOM property 與五個真實操作按鈕；不修改產品程式、不刪除測試，重新觸發 CI。
+
+[2026-12-09] E2E-001-R1｜階段性驗證補登
+- 首輪 run 48134187558 四組瀏覽器均 1/5 PASS、4/5 FAIL，日誌均為 fieldset 判定問題。
+- R1 run 48134583419：Linux Chromium 5/5（8.428 秒）、Windows Chromium 5/5（8.936 秒）；Firefox/WebKit 當時仍執行中。R1 QA run 48134583465 兩平台 job success。
+- 保留完整矩陣驗收門檻，不因部分成功結案。
+
+[2026-12-09] QA-002｜獨立品質稽核基準
+- 新增 client/qa/audit.py、requirements-qa.txt、QUALITY_AUDIT.md 與獨立 CI；行/分支覆蓋率、Ruff、Bandit、部署依賴 pip-audit，記錄工具版本及 JSON 報告。
+- 發現與工具失敗分離，未稽核依賴不視為安全；報告僅供開發，無自動修正或任意排除安全警告。
+- 新增 4 項報告分類/範圍測試，既有回歸預計 125 Python + 7 Node；待 CI。E2E 仍須核對全矩陣，不將 QA 啟動視為 E2E 通過。
+- 僅修改我方程式與文件，原 CLI、根 demolog、server/common、共同協定、HTML/CSS、main 不修改。ESLint/CodeQL、JS 覆蓋率及安全複審另行處理。
