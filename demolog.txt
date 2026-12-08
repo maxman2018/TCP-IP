@@ -1,2 +1,16 @@
 day1:建立了各個資料夾和發展方向及把工具及該有的環境建置好
 day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效率:，
+
+[2026-12-08] WEB-001｜前端基礎架構
+- 新增 Flask 應用、Jinja 登入／控制台、CSS、Mock/TCP 登入適配及回歸測試。
+- 建立 dev/frontend 分支；保留原有 CLI、後端及共同協定。
+- 提交 f0b476deeeebb3ccd6226e1c82a35cb778b8a608；實機測試待執行。
+
+[2026-12-08] WEB-002｜可維護性、文件治理與部署準備
+- 將集中設定、HTTP 路由、後端適配及 TCP 傳輸拆成 config.py、routes.py、backend.py、tcp_client.py；app.py 僅負責組裝。
+- 補充繁體中文模組說明、函式職責、模板及 CSS 註解，保留既有 CLI。
+- 新增 deploy.py、requirements-deploy.txt、.env.example 與 DEPLOYMENT.md，預留 Waitress/HTTPS 反向代理與 TCP TLS；預設仍為 loopback。
+- 增加安全標頭、模式隔離及 proxy 設定檢查；禁止 mock 或明文 TCP 用於 proxy 模式。
+- 更新根 README.md、前端 README.md 及本紀錄；新增設定與模式回歸測試，共 11 個測試案例待執行。
+- 未修改 server/、common/、protocol.json 或既有 client/client.py；未合併 main、未對外部署。
+- 限制：校方 PDF 尚未完成解析；後端尚不支援 TLS、完整授權與多客戶端；本次未執行實機或外網安全驗收。

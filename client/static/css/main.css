@@ -1,3 +1,4 @@
+/* 共用設計變數：修改顏色時優先調整此處。 */
 :root {
   color-scheme: dark;
   --bg: #111720;
@@ -7,26 +8,33 @@
   --muted: #aab8c8;
   --accent: #a4c7ff;
 }
+/* 全站盒模型與主要版面。 */
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; display: flex; flex-direction: column; }
+/* 頁首、模式標籤與導覽。 */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem max(5vw, 1rem); border-bottom: 1px solid var(--border); }
 .topbar strong, .topbar small { display: block; }
-.topbar small, .muted, footer { color: var(--muted); }
+.topbar small, .muted, /* 共用頁尾。 */
+footer { color: var(--muted); }
 .mode { font-size: .85rem; color: var(--accent); border: 1px solid var(--border); padding: .3rem .7rem; border-radius: .4rem; }
+/* 內容容器、卡片與標題。 */
 main { width: min(1040px, 90%); margin: 3rem auto; flex: 1; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: .8rem; padding: 1.6rem; }
 .login { max-width: 420px; margin: 2rem auto; }
 h1, h2, p { margin-top: 0; }
 .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .13em; color: var(--accent); margin-bottom: .4rem; }
+/* 共用表單及按鈕樣式。 */
 label { display: block; margin-top: 1rem; }
 input:not([type=hidden]) { display: block; width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: .8rem; border-radius: .4rem; font: inherit; }
 button { background: var(--accent); color: #122039; font: inherit; font-weight: 700; border: 0; padding: .7rem 1rem; border-radius: .4rem; cursor: pointer; }
 .login button { width: 100%; margin-top: 1.3rem; }
 button:disabled { background: #344151; color: #b4c1d0; cursor: not-allowed; }
 .secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+/* 鍵盤操作焦點及錯誤提示。 */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .notice, .error { padding: .8rem; border-left: 3px solid var(--accent); background: #222f40; border-radius: .3rem; font-size: .9rem; }
 .error { border-color: #ff9b9b; color: #ffd0d0; }
+/* 控制台與響應式工具網格。 */
 .heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
 footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border); font-size: .8rem; }

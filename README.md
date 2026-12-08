@@ -1,1 +1,58 @@
-# TCP-IP
+# TCP-IP｜網路程式設計期末專題
+
+以 Python TCP Socket 與 JSON 建立多功能服務系統，並以 Flask、HTML、CSS 提供瀏覽器操作介面。
+本文件為全組共用的專案入口；實際功能與評分要求仍以校方文件及組員共同確認的規格為準。
+
+## 系統架構與分工
+
+```text
+Browser ── HTTP ── Flask Web Client ── TCP/JSON ── Backend Server
+                   client/                         server/
+                   前端組                           後端組
+```
+
+| 區域 | 職責 |
+| --- | --- |
+| client/ | CLI、Flask、HTML、CSS、TCP 客戶端及前端測試 |
+| server/ | TCP 伺服器、驗證、工具邏輯及資料庫 |
+| common/ | 共同通訊工具 |
+| protocol.json | 共同協定草案，待全組核定 |
+| school tips/ | 校方專題文件 |
+| demolog.txt | 保留既有紀錄並追加每次開發變更 |
+
+## 目前狀態
+
+前端分支 dev/frontend：已建立登入、登出、控制台骨架、Mock/TCP 適配層及部署準備模組。
+四項工具暫未定義，後端仍為單次登入雛形。本階段尚未取得實機驗收證據。
+目前以 Localhost 為開發目標；外網發布尚未完成，也未獲安全驗收。
+
+## 快速啟動前端（Windows）
+
+從倉庫根目錄執行：
+
+```powershell
+python -m venv client/.venv
+& .\client\.venv\Scripts\python.exe -m pip install -r client/requirements.txt
+$env:WEB_PROFILE = "local"
+$env:BACKEND_MODE = "mock"
+& .\client\.venv\Scripts\python.exe -m client.app
+```
+
+開啟 http://127.0.0.1:5000 ，模擬帳密均為 demo。
+不需要先啟動同儕後端。真實 TCP 測試請參考前端指南。
+
+## 協作規範
+
+前端變更以 client/ 為主；後端由同儕維護。
+共同協定變更須事先確認，避免前後端不相容。
+開發使用獨立分支，確認測試結果再提請合併。
+新增模組需說明職責、輸入輸出、錯誤處理與測試方式。
+每次更新應追加 demolog.txt，必要時同步修訂 README；保留舊紀錄。
+不得提交真實帳密、私鑰、虛擬環境或 Python 暫存檔。
+
+## 文件索引
+
+- [前端開發及操作指南](client/README.md)
+- [部署準備及安全驗收](client/DEPLOYMENT.md)
+- [開發紀錄](demolog.txt)
+- [校方專題文件](school%20tips/)

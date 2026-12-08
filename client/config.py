@@ -1,0 +1,58 @@
+"""集中管理前端設定及部署條件，避免在各模組硬編碼主機與連接埠。"""
+import os
+import secrets
+
+
+def env_bool(name):
+    """解析布林環境變數，錯誤值直接拒絕，避免安全設定拼錯。"""
+    value = os.getenv(name, "0").lower()
+    if value not in ("0", "1", "true", "false"):
+        raise ValueError(f"{name} must be 0/1 or true/false")
+    return value in ("1", "true")
+
+
+def load_config():
+    """讀取環境變數；預設僅供本機模擬測試，未設定金鑰時產生暫時金鑰。"""
+    profile = os.getenv("WEB_PROFILE", "local")
+    secret = os.getenv("WEB_SECRET_KEY")
+    return {
+        "WEB_PROFILE": profile,
+        "SECRET_KEY": secret or secrets.token_hex(32),
+        "SECRET_EXPLICIT": bool(secret),
+        "BACKEND_MODE": os.getenv("BACKEND_MODE", "mock"),
+        "TCP_HOST": os.getenv("TCP_HOST", "127.0.0.1"),
+        "TCP_PORT": int(os.getenv("TCP_PORT", "6000")),
+        "TCP_TIMEOUT": 5,
+        "TCP_TLS": env_bool("TCP_TLS"),
+        "TCP_CA_FILE": os.getenv("TCP_CA_FILE") or None,
+        "TCP_SERVER_NAME": os.getenv("TCP_SERVER_NAME") or None,
+        "WEB_PORT": int(os.getenv("WEB_PORT", "5000")),
+        "MAX_CONTENT_LENGTH": 8192,
+        "SESSION_COOKIE_HTTPONLY": True,
+        "SESSION_COOKIE_SAMESITE": "Lax",
+        "SESSION_COOKIE_SECURE": profile == "proxy",
+        "TRUSTED_HOSTS": [h.strip() for h in os.getenv(
+            "WEB_TRUSTED_HOSTS", "localhost,127.0.0.1"
+        ).split(",") if h.strip()],
+    }
+
+
+def validate_config(config):
+    """驗證設定。proxy 模式不允許 mock、明文 TCP 或臨時金鑰。"""
+    if config["WEB_PROFILE"] not in ("local", "proxy"):
+        raise ValueError("invalid WEB_PROFILE")
+    if config["BACKEND_MODE"] not in ("mock", "tcp"):
+        raise ValueError("invalid BACKEND_MODE")
+    if not (1 <= config["TCP_PORT"] <= 65535 and 1 <= config["WEB_PORT"] <= 65535):
+        raise ValueError("invalid port")
+    if config["TCP_TIMEOUT"] <= 0 or not config["TRUSTED_HOSTS"]:
+        raise ValueError("invalid timeout or trusted hosts")
+    if config["WEB_PROFILE"] == "proxy":
+        if config["BACKEND_MODE"] != "tcp" or not config["TCP_TLS"]:
+            raise ValueError("proxy requires real TCP backend with TLS")
+        key = config["SECRET_KEY"]
+        if not config["SECRET_EXPLICIT"] or not isinstance(key, str) or len(key) < 32:
+            raise ValueError("proxy requires persistent WEB_SECRET_KEY (at least 32 characters)")
+        if not config["SESSION_COOKIE_SECURE"]:
+            raise ValueError("proxy requires Secure cookies")
+        # 此處只驗證配置，不代表後端 TLS、身分驗證或反向代理已通過實測。

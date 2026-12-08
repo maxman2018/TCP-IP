@@ -1,3 +1,4 @@
+{# 共用版型：所有頁面的標題、CSS、模式提示及內容區塊。新增頁面時 extends 此模板。 #}
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -7,11 +8,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
 <body>
+  {# 模式提示不可移除，以區分 mock 與真實 TCP。 #}
   <header class="topbar">
     <div><strong>TCP/IP MULTITOOL</strong><small>Local Network Workstation</small></div>
     <span class="mode">{{ '模擬模式' if backend_mode == 'mock' else 'TCP 模式' }}</span>
   </header>
   <main>{% block content %}{% endblock %}</main>
-  <footer>WEB-001 · 前端開發版本 · Localhost</footer>
+  <footer>WEB-002 · 前端開發版本 · Localhost</footer>
 </body>
 </html>

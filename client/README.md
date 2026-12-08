@@ -1,41 +1,43 @@
-# WEB-001 — Localhost Web Client
+# Web Client — 前端開發指南
 
-前端獨立開發雛形。既有 CLI、server/、common/、根目錄協定皆未修改。
-目前校方兩份 PDF 尚待閱讀，四項工具僅為不可操作的預留區域，非正式規格。
+本目錄由前端組維護。保留原有 CLI client.py，不修改 server/ 或 common/。
+目前 WEB-002 為開發候選版本，尚待執行測試及核對校方 PDF。
 
-## Windows PowerShell（從倉庫根目錄）
+## 職責表
+
+| 檔案 | 職責 |
+| --- | --- |
+| app.py | Flask 工廠、HTTP 防護、開發入口 |
+| config.py | 環境變數、模式與部署設定驗證 |
+| routes.py | 網頁路由、CSRF、登入／登出 |
+| backend.py | Mock/TCP 統一適配介面 |
+| tcp_client.py | Socket、NDJSON、TLS 選項與回應驗證 |
+| deploy.py | Waitress WSGI 入口，僅監聽 loopback |
+| templates/ | Jinja 頁面與共用版型 |
+| static/css/ | 共用設計變數及樣式 |
+| tests/ | 回歸測試 |
+| requirements*.txt | 開發及部署依賴 |
+| .env.example | 無敏感資訊的設定示例，並非自動載入檔 |
+
+## 本機啟動（Windows PowerShell，倉庫根目錄）
 
 ```powershell
 python -m venv client/.venv
 & .\client\.venv\Scripts\python.exe -m pip install -r client/requirements.txt
+$env:WEB_PROFILE = "local"
+$env:BACKEND_MODE = "mock"
 & .\client\.venv\Scripts\python.exe -m client.app
 ```
 
-開啟 http://127.0.0.1:5000 。預設 mock 模式，帳號與密碼均為 demo。
-模擬登入不代表後端驗證。
+開啟 http://127.0.0.1:5000 ，測試帳號與密碼均為 demo。
+Mock 僅供介面測試，不代表真實身分驗證。
 
-## TCP 整合預覽
+## 真實 TCP 登入測試
 
-先在另一個終端機啟動既有後端：
-
-```powershell
-python server/main_sever.py
-```
-
-再於前端終端機（先停止 mock 服務）：
-
-```powershell
-$env:BACKEND_MODE = "tcp"
-$env:TCP_HOST = "127.0.0.1"
-$env:TCP_PORT = "6000"
-& .\client\.venv\Scripts\python.exe -m client.app
-```
-
-使用既有後端的測試帳密。現有後端只處理一次登入，第二次測試須重新啟動後端。
-網頁 session 僅代表本機 UI 登入狀態，不是後端授權權杖；沒有工具請求路由。
-目前 TCP 為明文且 HTTP 僅供本機開發，不得用於正式部署或真實密碼。
-WEB_SECRET_KEY 未設定時，每次啟動會產生新金鑰，舊登入 cookie 會失效。
-回復 mock 模式：`$env:BACKEND_MODE = "mock"`。
+另一個終端機啟動 `python server/main_sever.py`。
+停止前端後設定 `$env:BACKEND_MODE = "tcp"`、`$env:TCP_TLS = "0"`，重新啟動前端。
+預設 TCP 位址 127.0.0.1:6000。現有後端處理一次登入即停止，第二次須重新啟動。
+僅使用測試帳密；既有後端為明文且可能記錄帳密。
 
 ## 測試
 
@@ -43,4 +45,6 @@ WEB_SECRET_KEY 未設定時，每次啟動會產生新金鑰，舊登入 cookie 
 & .\client\.venv\Scripts\python.exe -m unittest discover -s client/tests -v
 ```
 
-此提交附上測試案例，尚未取得 Flask 安裝環境的實際執行證據。
+新增工具時先確認協定與後端授權，擴充 backend.py、routes.py、模板及測試。
+禁止將密碼保存於 Session、Git 或日誌。
+外網部署準備詳見 [DEPLOYMENT.md](DEPLOYMENT.md)。

@@ -1,0 +1,38 @@
+# 部署指南（準備階段，尚未核准外網發布）
+
+## 架構
+
+瀏覽器 → HTTPS 反向代理 → Waitress（127.0.0.1:5000）→ TCP/TLS 後端
+
+開發時可使用 Flask 內建服務。正式 WSGI 入口使用 Waitress，兩者都固定綁定 loopback。
+外部僅應開放反向代理的 HTTPS 入口，不應開放 5000 或 6000。
+
+## 本機 WSGI 驗證
+
+```powershell
+& .\client\.venv\Scripts\python.exe -m pip install -r client/requirements-deploy.txt
+$env:WEB_PROFILE = "local"
+$env:BACKEND_MODE = "mock"
+& .\client\.venv\Scripts\python.exe -m client.deploy
+```
+
+## 未來 proxy 模式
+
+WEB_PROFILE=proxy；BACKEND_MODE=tcp；TCP_TLS=1。
+WEB_SECRET_KEY 由部署者以安全亂數產生並透過環境注入，不可提交。
+WEB_TRUSTED_HOSTS 設定正式網域；TCP_HOST/TCP_PORT 指向已授權的後端。
+若後端使用私有 CA，以 TCP_CA_FILE 指定 CA，TCP_SERVER_NAME 指定憑證名稱。
+正式代理須保留正確 Host，並終止 HTTPS；目前不信任任意 X-Forwarded-*。
+此模式只提供設定門檻、Secure cookie 與驗證憑證的 TLS 客戶端，並未包含完整部署環境。
+
+## 外網發布前必須完成（目前未驗證）
+
+- 後端改用安全密碼儲存，移除固定帳密及敏感日誌，加入登入限流。
+- 後端支援真正的 TLS、多客戶端、授權及工作階段管理。
+- HTTPS 憑證、DNS、反向代理、主機防火牆、更新策略及限流測試。
+- 代理限制請求大小、逾時與並行數；禁止將 local/mock 模式接上公開代理。
+- 確認 Session 到期與撤銷政策、敏感操作授權、依賴安全性、錯誤日誌與監控。
+- 執行整合及安全測試，取得全組同意後才發布。
+
+現有 TCP Server 不支援 TLS，尚不符合上述條件。
+設定驗證通過不代表部署已安全，也不代表實際服務已對外開放。

@@ -1,90 +1,41 @@
-"""Flask frontend; does not implement the peer's backend services."""
-import os
-import secrets
-
-from flask import Flask, abort, redirect, render_template, request, session, url_for
-from .tcp_client import BackendError, login_mock, login_tcp
+"""Flask 應用工廠：組裝設定、路由與共用 HTTP 防護，不含工具運算。"""
+from flask import Flask
+from .config import load_config, validate_config
+from .routes import register_routes
 
 
 def create_app(config=None):
+    """建立 Flask instance；config 供測試覆寫，不必啟動網路即可測試。"""
     app = Flask(__name__)
-    app.config.from_mapping(
-        SECRET_KEY=os.environ.get("WEB_SECRET_KEY") or secrets.token_hex(32),
-        BACKEND_MODE=os.environ.get("BACKEND_MODE", "mock"),
-        TCP_HOST=os.environ.get("TCP_HOST", "127.0.0.1"),
-        TCP_PORT=int(os.environ.get("TCP_PORT", "6000")),
-        TCP_TIMEOUT=5,
-        MAX_CONTENT_LENGTH=8192,
-        SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax",
-    )
+    app.config.from_mapping(load_config())
     if config:
         app.config.update(config)
-    if app.config["BACKEND_MODE"] not in ("mock", "tcp"):
-        raise ValueError("BACKEND_MODE must be mock or tcp")
+    validate_config(app.config)
+    register_routes(app)
 
-    def csrf_token():
-        if "csrf" not in session:
-            session["csrf"] = secrets.token_urlsafe(32)
-        return session["csrf"]
-
-    def verify_csrf():
-        expected = session.get("csrf")
-        actual = request.form.get("csrf", "")
-        if not expected or not secrets.compare_digest(
-            expected.encode("utf-8"), actual.encode("utf-8")
-        ):
-            abort(400)
-
-    @app.context_processor
-    def common_context():
-        return {"csrf_token": csrf_token, "backend_mode": app.config["BACKEND_MODE"]}
-
-    @app.get("/")
-    def index():
-        return redirect(url_for("dashboard" if session.get("account") else "login"))
-
-    @app.route("/login", methods=["GET", "POST"])
-    def login():
-        error = None
-        status = 200
-        if request.method == "POST":
-            verify_csrf()
-            account = request.form.get("account", "").strip()
-            password = request.form.get("password", "")
-            if not account or not password or len(account) > 128 or len(password) > 256:
-                error, status = "請輸入有效的帳號與密碼。", 400
-            else:
-                try:
-                    if app.config["BACKEND_MODE"] == "mock":
-                        ok = login_mock(account, password)
-                    else:
-                        ok = login_tcp(app.config["TCP_HOST"], app.config["TCP_PORT"],
-                                       account, password, app.config["TCP_TIMEOUT"])
-                except BackendError as exc:
-                    error, status = str(exc), 503
-                else:
-                    if ok:
-                        session.clear()
-                        session["account"] = account
-                        return redirect(url_for("dashboard"))
-                    error, status = "帳號或密碼不正確。", 401
-        return render_template("login.html", error=error), status
-
-    @app.get("/dashboard")
-    def dashboard():
-        if not session.get("account"):
-            return redirect(url_for("login"))
-        return render_template("dashboard.html")
-
-    @app.post("/logout")
-    def logout():
-        verify_csrf()
-        session.clear()
-        return redirect(url_for("login"))
+    @app.after_request
+    def security_headers(response):
+        """統一基礎瀏覽器安全標頭；日後新增外部資源須評估 CSP。"""
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+            "base-uri 'self'; form-action 'self'"
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     return app
 
 
+def main():
+    """開發服務固定監聽 loopback；禁止 debug 對外開放。"""
+    app = create_app()
+    if app.config["WEB_PROFILE"] != "local":
+        raise SystemExit("Use python -m client.deploy for proxy profile")
+    app.run(host="127.0.0.1", port=app.config["WEB_PORT"], debug=False)
+
+
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=5000, debug=False)
+    main()

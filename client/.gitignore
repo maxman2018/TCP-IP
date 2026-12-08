@@ -1,4 +1,10 @@
+# Python 暫存與獨立虛擬環境
 __pycache__/
 *.py[cod]
 .venv/
+# 本機環境設定及部署憑證：不得提交實際金鑰
 .env
+.env.*
+!.env.example
+*.pem
+*.key
