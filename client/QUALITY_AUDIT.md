@@ -23,3 +23,9 @@ INCOMPLETE 或工具/測試執行失敗則不通過稽核完整性。
 延後設定覆蓋率門檻，先取得真實基準並排序未覆蓋的重要安全分支。
 不包含真實帳密或封包。原始靜態報告可能包含程式碼片段，僅供倉庫有權限的組員。
 參考 [Ruff](https://docs.astral.sh/ruff/configuration/)、[coverage.py](https://coverage.readthedocs.io/en/latest/commands/cmd_json.html)、[Bandit](https://bandit.readthedocs.io/)、[pip-audit](https://pypi.org/project/pip-audit/)。
+
+## 初始基準與發現
+
+QA-002 初始基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a，run 48135313824 / job 147722105562：Linux 125 tests OK（3.593 秒），coverage 7.18.0、Ruff 0.17.6、Bandit 1.9.4、pip-audit 2.10.1。行 949/1100（86.27%），分支 227/296（76.69%），綜合 1176/1396（84.24%）；Ruff 0，Bandit 3 LOW/MEDIUM confidence B105，部署依賴 8 個、0 已知弱點、0 skip，狀態 FINDINGS。
+三項 B105 核對：client/demo.py:49 為 SECRET_EXPLICIT=False 設定（非硬編碼金鑰）；client/tcp_client.py:27 與 security_transport/demo_server.py:16 為明確的 demo/demo 合成帳密。前者初步判為誤報；後兩者為測試限定已知風險，仍須確認正式部署隔離，不添加 nosec 或刪除警告。最低覆蓋模組：client/deploy.py 0%、security_transport/demo_server.py 27.78%、client/sim_demo.py 60.32%、client/demo.py 66.07%。優先測試啟動與故障路徑，而非為覆蓋率數字改寫程式。
+初始工作完成掃描但上傳階段警告 No files found，未形成 artifact；另有 GitHub Actions Node.js 20 棄用警告（工具鏈維護項）。QA-002-R1 明確允許隱藏目錄內六份指定 JSON、缺失時不以無檔案當成功；重新執行 CI。依賴結果只適用當次解析版本與資料來源，非永久安全證明。

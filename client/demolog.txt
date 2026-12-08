@@ -162,3 +162,9 @@
 - 發現與工具失敗分離，未稽核依賴不視為安全；報告僅供開發，無自動修正或任意排除安全警告。
 - 新增 4 項報告分類/範圍測試，既有回歸預計 125 Python + 7 Node；待 CI。E2E 仍須核對全矩陣，不將 QA 啟動視為 E2E 通過。
 - 僅修改我方程式與文件，原 CLI、根 demolog、server/common、共同協定、HTML/CSS、main 不修改。ESLint/CodeQL、JS 覆蓋率及安全複審另行處理。
+
+[2026-12-09] QA-002｜初始遠端稽核與 R1 證據保存修正
+- QA-002 初始基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a，run 48135313824 / job 147722105562：Linux 125 tests OK（3.593 秒），coverage 7.18.0、Ruff 0.17.6、Bandit 1.9.4、pip-audit 2.10.1。行 949/1100（86.27%），分支 227/296（76.69%），綜合 1176/1396（84.24%）；Ruff 0，Bandit 3 LOW/MEDIUM confidence B105，部署依賴 8 個、0 已知弱點、0 skip，狀態 FINDINGS。
+- 原始日誌：https://github.com/NLight41/TCP-IP_homework/actions/runs/48135313824 。B105：demo.py:49 非金鑰的布林設定初判誤報；tcp_client.py:27 與 demo_server.py:16 固定合成帳密，待 SEC-001 複核部署隔離，不消除原警告。
+- 低覆蓋：deploy.py 0%、demo_server.py 27.78%、sim_demo.py 60.32%、demo.py 66.07%。後續補測啟動/故障路徑。
+- 首輪上傳因隱藏資料夾排除而無 artifact，且 Actions 有 Node.js 20 棄用警告。R1 限定六份 JSON 允許上傳，缺失即失敗；待重跑驗證。保留 FINDINGS，不標示安全驗收 PASS。

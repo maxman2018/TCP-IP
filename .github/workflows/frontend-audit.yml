@@ -39,6 +39,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: frontend-quality-audit
-          path: client/.qa-reports/*.json
-          if-no-files-found: warn
+          # 僅允許六份指定 JSON；不包含 .coverage、環境設定或其他隱藏檔案。
+          include-hidden-files: true
+          path: |
+            client/.qa-reports/coverage.json
+            client/.qa-reports/ruff.json
+            client/.qa-reports/bandit.json
+            client/.qa-reports/dependencies.json
+            client/.qa-reports/tool-versions.json
+            client/.qa-reports/summary.json
+          if-no-files-found: error
           retention-days: 14
