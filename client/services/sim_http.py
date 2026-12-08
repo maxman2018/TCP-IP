@@ -88,6 +88,9 @@ def create_sim_app(client):
     @app.after_request
     def protect(response):
         """回應不快取，不啟用 CORS，避免嵌入與內容類型混淆。"""
+        # 明確設定 ES module MIME，避免平台 MIME 登錄差異造成 nosniff 阻擋。
+        if request.endpoint == "static" and request.view_args.get("filename", "").endswith(".mjs") and response.status_code == 200:
+            response.mimetype = "text/javascript"
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

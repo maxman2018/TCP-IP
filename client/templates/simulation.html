@@ -13,12 +13,12 @@
   <p id="status" role="status" aria-live="polite">正在初始化</p>
   <section>
     <h2>Type 1 帳號管理</h2>
-    <form id="register-form">
+    <form id="register-form" method="post" action="{{ url_for('test_ui') }}">
       <label>測試帳號 <input name="account" required maxlength="128" autocomplete="username"></label>
       <label>測試密碼 <input name="password" type="password" required minlength="8" maxlength="256" autocomplete="new-password"></label>
       <button type="submit" disabled>註冊</button>
     </form>
-    <form id="login-form">
+    <form id="login-form" method="post" action="{{ url_for('test_ui') }}">
       <label>測試帳號 <input name="account" required maxlength="128" autocomplete="username"></label>
       <label>測試密碼 <input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
       <button type="submit" disabled>登入</button>
@@ -29,7 +29,7 @@
     <legend>合成工具（登入後啟用）</legend>
     <section>
       <h2>Type 2 知識查詢</h2>
-      <form id="knowledge-form">
+      <form id="knowledge-form" method="post" action="{{ url_for('test_ui') }}">
         <label>關鍵字 <input name="query" required maxlength="128"></label>
         <button type="submit">查詢</button>
       </form>
@@ -37,7 +37,7 @@
     </section>
     <section>
       <h2>Type 3 聊天</h2>
-      <form id="chat-form">
+      <form id="chat-form" method="post" action="{{ url_for('test_ui') }}">
         <label>訊息 <input name="message" required maxlength="500"></label>
         <button type="submit">發送</button>
       </form>
@@ -47,7 +47,7 @@
     </section>
     <section>
       <h2>Type 4 密碼生成</h2>
-      <form id="password-form">
+      <form id="password-form" method="post" action="{{ url_for('test_ui') }}">
         <label>長度 <input name="length" type="number" min="8" max="64" value="16" required></label>
         {% for category, label in [('lowercase','小寫'),('uppercase','大寫'),('numbers','數字'),('symbols','符號')] %}
         <label><input name="categories" type="checkbox" value="{{ category }}" checked>{{ label }}</label>

@@ -37,8 +37,12 @@ class UiContractTest(unittest.TestCase):
             self.assertIn('id="' + id_ + '"', body)
         self.assertIn('src="/static/js/sim_ui.mjs"', body)
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
-        self.assertEqual(web.get("/static/js/sim_ui.mjs").status_code, 200)
-        self.assertEqual(web.get("/static/js/ui_api.mjs").status_code, 200)
+        for path in ("/static/js/sim_ui.mjs", "/static/js/ui_api.mjs"):
+            with web.get(path) as asset:
+                self.assertEqual(asset.status_code, 200)
+                self.assertEqual(asset.mimetype, "text/javascript")
+        self.assertEqual(body.count('method="post" action="/ui"'), 5)
+        self.assertEqual(web.post("/ui", data={"account": "synthetic"}).status_code, 405)
         self.assertEqual(web.get("/ui_source/README.md").status_code, 404)
         adapter.invoke.assert_not_called()
 

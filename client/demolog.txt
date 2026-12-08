@@ -118,3 +118,8 @@
 - dashboard.html 僅綁定服務目錄名稱及狀態，保持原有樣式；正式未核定操作不開放。不修改 CSS、同儕原稿、server/common、共同協定或根 demolog。
 - CI 新增 Node 22 內建測試，新增 3 項 Python（總數 113）及 7 項 JS 測試，待驗證；不增加 npm 依賴。
 - 原稿尚未收到、正式後端契約與實際瀏覽器渲染尚未驗收。正式/合成入口維持分離，main 不修改。
+
+[2026-12-09] WEB-004-R1｜靜態資源與無 JS 表單安全修正
+- 初次 CI run 48131018873 的 Linux 日誌：113 Python / 7 JS 通過，但靜態資源測試有兩項 ResourceWarning（未關閉 BufferedReader）。
+- 修正測試回應關閉、明確 ES module MIME；功能頁所有表單使用 POST /ui，無 JavaScript 時由 405 拒絕，避免預設 GET 將測試欄位帶入 URL。
+- 補充 MIME 與 fallback 驗證，不增加測試方法數；重新執行 CI。未修改 CSS、根 demolog 或同儕程式。
