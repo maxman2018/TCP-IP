@@ -1,4 +1,5 @@
 """集中管理前端設定及部署條件，避免在各模組硬編碼主機與連接埠。"""
+import math
 import os
 import secrets
 
@@ -22,7 +23,7 @@ def load_config():
         "BACKEND_MODE": os.getenv("BACKEND_MODE", "mock"),
         "TCP_HOST": os.getenv("TCP_HOST", "127.0.0.1"),
         "TCP_PORT": int(os.getenv("TCP_PORT", "6000")),
-        "TCP_TIMEOUT": 5,
+        "TCP_TIMEOUT": float(os.getenv("TCP_TIMEOUT", "5")),
         "TCP_TLS": env_bool("TCP_TLS"),
         "TCP_CA_FILE": os.getenv("TCP_CA_FILE") or None,
         "TCP_SERVER_NAME": os.getenv("TCP_SERVER_NAME") or None,
@@ -45,7 +46,8 @@ def validate_config(config):
         raise ValueError("invalid BACKEND_MODE")
     if not (1 <= config["TCP_PORT"] <= 65535 and 1 <= config["WEB_PORT"] <= 65535):
         raise ValueError("invalid port")
-    if config["TCP_TIMEOUT"] <= 0 or not config["TRUSTED_HOSTS"]:
+    if (not math.isfinite(config["TCP_TIMEOUT"]) or config["TCP_TIMEOUT"] <= 0
+            or not config["TRUSTED_HOSTS"]):
         raise ValueError("invalid timeout or trusted hosts")
     if config["WEB_PROFILE"] == "proxy":
         if config["BACKEND_MODE"] != "tcp" or not config["TCP_TLS"]:

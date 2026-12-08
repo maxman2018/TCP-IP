@@ -61,3 +61,8 @@ $env:BACKEND_MODE = "mock"
 
 前端分支新增 [Frontend QA](.github/workflows/frontend-tests.yml)，使用 Windows/Linux、Python 3.13 執行依賴檢查、語法及前端測試。結果以實際 Actions 執行紀錄為準，不能以提交成功替代測試通過。
 期末目標：2026-12-24 前完成可運行 Localhost MVP；外網部署另行驗收。
+
+## NET-001｜既有協定與傳輸穩固化
+
+維持 type:1、UTF-8 JSON、LF 分隔與原本登入回應，新增獨立 transport.py、大小限制、累積收送期限及錯誤分類。HTML/CSS 暫由 UI 組員維護；本階段不修改模板。
+QA-001 基準已於 Windows/Linux 各通過 11 項測試（[執行紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48109254040)）。NET-001 新增 19 項測試，實際結果以本次 CI 為準。

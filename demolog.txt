@@ -19,3 +19,13 @@ day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效�
 - 新增 .github/workflows/frontend-tests.yml，Windows/Linux Python 3.13，安裝前端與部署依賴、pip check、語法與 unittest。
 - 基準為 WEB-002 2108fb17e7592a2ac64c092789436a02c980ebdd 的 11 個案例；執行結果待 CI 證據。
 - 更新兩份 README，保留既有 HTML/CSS、CLI、server/common 及通訊協定。
+
+[2026-12-09] QA-001｜基準驗證結果
+- GitHub Actions run 48109254040：Windows/Linux 各 Ran 11 tests / OK，基準回歸通過；尚非真實後端整合驗收。
+
+[2026-12-09] NET-001｜舊協定傳輸穩固化
+- 新增 client/transport.py，將 TCP/TLS 收送與登入協定分離；保留 type:1、UTF-8 JSON 與 LF。
+- 新增累積收送期限、請求/回應大小上限、EOF/JSON/TLS/連線錯誤代碼；不重試、不降級明文。
+- TCP_TIMEOUT 集中配置，新增 19 項回歸及合成 loopback 測試（總數 30）；待本次 CI 結果。
+- 更新 README、前端 README 與設定範例；不修改 HTML/CSS、既有 CLI、server/common 或 protocol.json；不部署外網。
+- 完整 TLS Server、開發者頁面與真實後端整合仍未完成。

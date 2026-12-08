@@ -1,7 +1,7 @@
 # Web Client — 前端開發指南
 
 本目錄由前端組維護。保留原有 CLI client.py，不修改 server/ 或 common/。
-目前 WEB-002 為開發候選版本，尚待執行測試及核對校方 PDF。
+目前 NET-001 為開發候選版本；校方 PDF 尚待核對。
 
 ## 職責表
 
@@ -11,7 +11,8 @@
 | config.py | 環境變數、模式與部署設定驗證 |
 | routes.py | 網頁路由、CSRF、登入／登出 |
 | backend.py | Mock/TCP 統一適配介面 |
-| tcp_client.py | Socket、NDJSON、TLS 選項與回應驗證 |
+| tcp_client.py | 既有登入協定及回應驗證 |
+| transport.py | TCP/NDJSON/TLS 收送、大小限制、截止時間與錯誤分類 |
 | deploy.py | Waitress WSGI 入口，僅監聽 loopback |
 | templates/ | Jinja 頁面與共用版型 |
 | static/css/ | 共用設計變數及樣式 |
@@ -52,3 +53,12 @@ Mock 僅供介面測試，不代表真實身分驗證。
 ## 遠端 QA
 
 GitHub Actions 在 dev/frontend 推送與對 main 的 PR 時執行 Windows/Linux 測試，並可於支援的工作流程頁面手動執行。測試僅使用合成資料與本機環境，不連線至同儕的真實後端。
+
+## NET-001 傳輸約定
+
+- 舊協定不變：一條連線一個請求，UTF-8 JSON 加 LF；登入 type:1 不增減欄位。
+- 請求 8192 bytes、回應 65536 bytes（含 LF）；TCP_TIMEOUT 預設 5 秒，共用收送預算，DNS/多位址連線不保證嚴格壁鐘截止。
+- BackendError.code 提供穩定分類，例如 NET_TIMEOUT、NET_EOF、NET_REFUSED、NET_IO、PROTO_JSON、PROTO_LOGIN、PROTO_RESPONSE_SIZE、TLS_CERT、TLS_IO；UI 只顯示安全訊息。
+- 不自動重試、不降級 TLS；現階段只驗證合成後端，不宣稱與同儕最新服務完成整合。
+- 合成 loopback 測試使用臨時 Port，不會消耗現有後端的一次性連線。
+- 開發者頁面日後可讀取錯誤分類及計時，禁止記錄原始帳密或封包。
