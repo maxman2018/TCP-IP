@@ -48,3 +48,5 @@ sim_ui.mjs 只負責此測試頁的事件與文字呈現，正式視覺整合時
 本階段 CI 檢查 Flask 模板/資源及 Node JS 邏輯，不代表實際瀏覽器渲染驗收。
 
 WEB-004-R1：測試頁表單明確使用 POST /ui 作為無 JS 時的拒絕入口（405），避免預設 GET 將欄位寫入 URL；JS 模組以 text/javascript 提供，靜態檔案測試使用 context manager 關閉回應。
+
+WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Actions run 48131298168，Windows/Linux 各 Python 113/113、Node 7/7 PASS；兩平台日誌均無 ResourceWarning。驗證正式模板契約、合成頁資源與 MIME、POST fallback、JS 模式隔離、CSRF、輪詢取消與去重；未驗證實際瀏覽器 DOM 操作、同儕視覺原稿或正式後端。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48131298168)。

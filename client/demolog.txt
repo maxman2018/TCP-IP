@@ -123,3 +123,8 @@
 - 初次 CI run 48131018873 的 Linux 日誌：113 Python / 7 JS 通過，但靜態資源測試有兩項 ResourceWarning（未關閉 BufferedReader）。
 - 修正測試回應關閉、明確 ES module MIME；功能頁所有表單使用 POST /ui，無 JavaScript 時由 405 拒絕，避免預設 GET 將測試欄位帶入 URL。
 - 補充 MIME 與 fallback 驗證，不增加測試方法數；重新執行 CI。未修改 CSS、根 demolog 或同儕程式。
+
+[2026-12-09] WEB-004-R1｜遠端驗證結果
+- WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Actions run 48131298168，Windows/Linux 各 Python 113/113、Node 7/7 PASS；兩平台日誌均無 ResourceWarning。驗證正式模板契約、合成頁資源與 MIME、POST fallback、JS 模式隔離、CSRF、輪詢取消與去重；未驗證實際瀏覽器 DOM 操作、同儕視覺原稿或正式後端。
+- Python：Windows 5.273 秒，Linux 3.418 秒；JS：Windows 431.5974 ms，Linux 103.807721 ms。兩平台無失敗或跳過紀錄。
+- 僅補登我方文件，下一階段建議 DEV-002 或瀏覽器實機驗收；未修改根 demolog、CSS 或後端程式。

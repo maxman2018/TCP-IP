@@ -115,3 +115,5 @@ AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions 
 ## WEB-004｜視覺原稿整合與功能測試頁
 
 新增 [UI 整合規範](client/UI_INTEGRATION.md) 與 [原稿交付區](ui_source/README.md)，共用同源 JS 適配器、可取消聊天輪詢及獨立合成測試頁 http://127.0.0.1:5001/ui（client.sim_demo）。正式工具仍待契約，不改 CSS 或同儕原稿。新增 3 項 Python 測試（總數 113）及 7 項 Node 測試，待 CI。
+
+WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Actions run 48131298168，Windows/Linux 各 Python 113/113、Node 7/7 PASS；兩平台日誌均無 ResourceWarning。驗證正式模板契約、合成頁資源與 MIME、POST fallback、JS 模式隔離、CSRF、輪詢取消與去重；未驗證實際瀏覽器 DOM 操作、同儕視覺原稿或正式後端。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48131298168)。
