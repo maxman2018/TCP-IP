@@ -29,3 +29,7 @@ day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效�
 - TCP_TIMEOUT 集中配置，新增 19 項回歸及合成 loopback 測試（總數 30）；待本次 CI 結果。
 - 更新 README、前端 README 與設定範例；不修改 HTML/CSS、既有 CLI、server/common 或 protocol.json；不部署外網。
 - 完整 TLS Server、開發者頁面與真實後端整合仍未完成。
+
+[2026-12-09] NET-001｜遠端驗證結果
+- NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。
+- 此次只補登文件證據，未修改受測程式碼；main 與同儕程式維持不變。

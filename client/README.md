@@ -62,3 +62,7 @@ GitHub Actions 在 dev/frontend 推送與對 main 的 PR 時執行 Windows/Linux
 - 不自動重試、不降級 TLS；現階段只驗證合成後端，不宣稱與同儕最新服務完成整合。
 - 合成 loopback 測試使用臨時 Port，不會消耗現有後端的一次性連線。
 - 開發者頁面日後可讀取錯誤分類及計時，禁止記錄原始帳密或封包。
+
+### 已取得的測試證據
+
+NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。

@@ -66,3 +66,5 @@ $env:BACKEND_MODE = "mock"
 
 維持 type:1、UTF-8 JSON、LF 分隔與原本登入回應，新增獨立 transport.py、大小限制、累積收送期限及錯誤分類。HTML/CSS 暫由 UI 組員維護；本階段不修改模板。
 QA-001 基準已於 Windows/Linux 各通過 11 項測試（[執行紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48109254040)）。NET-001 新增 19 項測試，實際結果以本次 CI 為準。
+
+NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。 [執行紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48109748309)。
