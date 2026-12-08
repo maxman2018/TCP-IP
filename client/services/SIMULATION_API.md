@@ -1,0 +1,49 @@
+# SIM-001-B｜獨立四功能 HTTP/TLS 測試環境
+
+僅供前端整合與測試，不是正式後端協定，不應部署至外網。
+啟動器不讀取正式 Server 的位址或憑證，每次生成臨時 CA 並配置本機 TLS 埠。
+原 client.app、client.demo 與 ServiceGateway 不變，正式未核定服務仍停用。
+
+## 啟動
+
+從倉庫根目錄：
+
+```powershell
+python -m pip install -r client/requirements-test.txt
+python -m client.sim_demo
+```
+
+預設 HTTP 127.0.0.1:5001（可用 --port 避免衝突）。此入口為 JSON API，非完整 HTML 頁面。
+Ctrl+C 正常停止後清理本機資源；強制終止不保證清理。只使用合成帳密 demo/demo。
+
+## HTTP API（測試用，與正式路由區分）
+
+GET /sim/api/session（或 /）取得 csrf、authenticated。保留 Cookie。
+所有操作使用 POST /sim/api/{service}/{operation}、Content-Type: application/json、X-CSRF-Token。
+登入成功後使用回傳的新 csrf；登出後重新 GET session。後端 Token 不回傳給瀏覽器、不放入 Cookie。
+JSON body 僅為該操作 arguments，不允許由瀏覽器指定 Type、Token、目的 IP、憑證或原始封包。
+
+| service/operation | JSON body | 成功 data |
+| --- | --- | --- |
+| auth/register | {"account":"peer","password":"synthetic-pass"} | {"ok":true} |
+| auth/login | {"account":"demo","password":"demo"} | authenticated、csrf |
+| auth/logout | {} | authenticated:false |
+| knowledge/search | {"query":"TCP"} | items |
+| chat/send | {"message":"hello"} | id |
+| chat/poll | {"after_id":0} | messages、history_gap、next_after_id、has_more |
+| password/generate | {"length":24,"categories":["lowercase","uppercase","numbers","symbols"]} | password |
+
+成功：{"simulation":true,"ok":true,"data":{...}}。失敗：simulation、ok:false、error。
+錯誤 HTTP 400（參數）、401（授權）、403（CSRF）、404（未知服務）、409（衝突）、503（容量/通訊）。
+聊天每頁最多 10 筆；以 next_after_id 查詢下一頁，has_more 表示仍有資料；history_gap 表示部分舊訊息已被淘汰。
+這是短輪詢模型，不是 WebSocket 或 Server 主動推送。單一聊天室，兩端均使用獨立 Cookie。
+HTTP 是 loopback 明文，Flask 至後端使用真實 TLS。測試用合成密碼，不得輸入真實帳密。
+
+## 隔離及限制
+
+正式 Flask 不註冊 /sim/api 路由；合成服務不讀寫 MySQL、不發送正式協定，僅單程序記憶體。
+合成 TLS 封包包含 SIM-001-B 識別，Type 必須與操作相符。瀏覽器無法控制其傳輸目的地。
+伺服器端工作階段上限 100、期限 30 分鐘；正常登出撤銷後端及本機映射。
+若通訊失敗，登出回傳錯誤而不宣稱撤銷成功。無正式限流、並行服務、持久化或多程序支援。
+開發者診斷尚未接入此獨立 API；既有正常 Flask 診斷不受影響。
+UI 組員可依此測試格式製作功能綁定草案，正式欄位仍須後端組核定。

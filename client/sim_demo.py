@@ -1,0 +1,70 @@
+"""SIM-001-B：獨立四功能 HTTP -> TLS 展示入口（JSON API）。
+
+不取代 client.demo 登入頁展示，也不接入同儕 Server。
+所有 listener 固定 127.0.0.1；測試 CA、埠與狀態每次重新建立。
+"""
+import argparse
+from contextlib import contextmanager
+from pathlib import Path
+import socketserver
+import tempfile
+from threading import Thread
+
+from werkzeug.serving import make_server
+from .services.sim_http import create_sim_app
+from .services.sim_wire import SimulationClient, dispatch
+from .services.simulation import SimulationState
+from security_transport.dev_certificates import generate
+from security_transport.tls_server import ProtocolError, server_context, serve_connection
+
+
+class SimulationHandler(socketserver.BaseRequestHandler):
+    """接管一條合成 TLS 連線，處理一筆請求，不輸出原始資料。"""
+    def handle(self):
+        try:
+            serve_connection(self.request, self.server.context,
+                             lambda payload: dispatch(self.server.state, payload), timeout=5)
+        except (OSError, ProtocolError):
+            pass
+
+
+@contextmanager
+def simulation_environment(web_port=5001):
+    """建立臨時 CA、合成 TLS listener 及獨立 HTTP API；正常離開即清理。"""
+    with tempfile.TemporaryDirectory(prefix="tcpip-sim-") as directory:
+        ca, cert, key = generate(Path(directory) / "certs")
+        with socketserver.TCPServer(("127.0.0.1", 0), SimulationHandler) as backend:
+            backend.context = server_context(cert, key)
+            backend.state = SimulationState()
+            app = create_sim_app(SimulationClient(backend.server_address[1], ca))
+            http = make_server("127.0.0.1", web_port, app, threaded=False)
+            worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
+                            name="simulation-tls-backend")
+            try:
+                worker.start()
+                yield http, Path(directory)
+            finally:
+                http.server_close()
+                if worker.is_alive():
+                    backend.shutdown()
+                    worker.join()
+
+
+def main():
+    """本機啟動；不使用正式後端環境變數，不開啟公開監聽。"""
+    parser = argparse.ArgumentParser(description="Local-only four-service simulation API")
+    parser.add_argument("--port", type=int, default=5001)
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("invalid port")
+    with simulation_environment(args.port) as (http, _):
+        print(f"SIMULATION ONLY: http://127.0.0.1:{http.server_port}/sim/api/session", flush=True)
+        print("JSON API; synthetic demo/demo; no real backend.", flush=True)
+        try:
+            http.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

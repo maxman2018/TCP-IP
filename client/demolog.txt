@@ -89,3 +89,9 @@
 [2026-12-09] WEB-003-A/B、SIM-001-A｜遠端驗證結果
 - WEB-003-A/B、SIM-001-A 程式基準 5fff8407167bc2cc7c669635a46c8aba7e0fff02：GitHub Actions run 48127699800，Windows/Linux Python 3.13 各 Ran 85 tests / OK（18 項新增）。服務目錄、正式准入及獨立合成服務行為通過；未驗證合成工具的 HTTP/TCP/TLS 端到端、正式後端、MySQL 或瀏覽器完整功能。
 - 僅補登我方文件，不修改受測程式或後端紀錄。
+
+[2026-12-09] SIM-001-B｜四功能合成 HTTP/TLS 整合
+- 新增 sim_wire.py、sim_http.py、client/sim_demo.py，固定 loopback、臨時 TLS 憑證及合成封包識別；正式 Flask 不註冊合成路由。
+- 伺服器端短效工作階段、CSRF、操作白名單與聊天分頁（每次 10 筆），不把後端權杖放入 Cookie 或回應。
+- 新增 9 項測試（總數 94），包含真實 HTTP/TLS 雙使用者四功能及資源清理，待 CI。同步我方 README、Server 對接及測試 API 文件。
+- 不修改根 demolog、HTML/CSS、server/common、protocol.json、既有正式模式或 main；不部署外網。

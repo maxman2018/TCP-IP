@@ -32,3 +32,7 @@ result = state.invoke("knowledge", "search", {"query": "TCP"}, token=token)
 正式 Server 對接請參閱 [SERVER_INTEGRATION.md](../SERVER_INTEGRATION.md)。
 
 WEB-003-A/B、SIM-001-A 程式基準 5fff8407167bc2cc7c669635a46c8aba7e0fff02：GitHub Actions run 48127699800，Windows/Linux Python 3.13 各 Ran 85 tests / OK（18 項新增）。服務目錄、正式准入及獨立合成服務行為通過；未驗證合成工具的 HTTP/TCP/TLS 端到端、正式後端、MySQL 或瀏覽器完整功能。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48127699800)。
+
+## SIM-001-B｜獨立 HTTP/TLS 整合
+
+新增 sim_wire.py、sim_http.py 與 client/sim_demo.py，提供 [合成網路 API](SIMULATION_API.md)，既有正式 ServiceGateway 仍保持未核定操作停用。合成後端權杖不進入瀏覽器 Cookie，聊天每頁最多 10 筆。測試入口與正式模式完全分開。

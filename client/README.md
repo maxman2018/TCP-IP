@@ -99,3 +99,7 @@ TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions r
 [services/README.md](services/README.md) 定義內部服務識別、准入狀態、唯讀 GET /api/services、Jinja services 與獨立合成服務測試入口。既有登入仍經 backend.authenticate，其他未核定操作不發送 Socket 請求。
 
 WEB-003-A/B、SIM-001-A 程式基準 5fff8407167bc2cc7c669635a46c8aba7e0fff02：GitHub Actions run 48127699800，Windows/Linux Python 3.13 各 Ran 85 tests / OK（18 項新增）。服務目錄、正式准入及獨立合成服務行為通過；未驗證合成工具的 HTTP/TCP/TLS 端到端、正式後端、MySQL 或瀏覽器完整功能。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48127699800)。
+
+## 四功能合成網路環境
+
+安裝測試依賴後執行 `python -m client.sim_demo`；詳見 [SIMULATION_API.md](services/SIMULATION_API.md)。此為獨立 JSON API，非正式 UI 或正式 Server；原有 client.demo 登入展示仍可使用。

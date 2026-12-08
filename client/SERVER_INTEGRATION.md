@@ -144,3 +144,7 @@ python -m client.app
 ## 8. WEB-003-A/B 服務適配入口
 
 前端新增 client/services/registry.py 與 gateway.py。服務目錄 GET /api/services 只供已登入瀏覽器查詢功能狀態，不是 Server API。Gateway 目前只放行既有 auth/login；註冊、知識、聊天、密碼生成仍須共同核定欄位與授權。SIM-001-A 的記憶體合成服務不接入正式傳輸，內部參數不代表正式協定。詳見 [服務說明](services/README.md)。
+
+## 9. SIM-001-B 隔離測試入口
+
+`python -m client.sim_demo` 為合成四功能的 HTTP/TLS API，供前端測試。其 [測試契約](services/SIMULATION_API.md) 不代表同儕正式 Socket 規格；不要求後端採用該封包，原有對接入口維持不變。
