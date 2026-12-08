@@ -172,3 +172,9 @@
 [2026-12-09] QA-002-R1｜稽核證據保存與回歸驗證
 - QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 48135621866 / job 147723189685 成功，125 Python tests OK（3.959 秒）；綜合覆蓋率 84.24%、Ruff 0、Bandit 3 LOW、部署依賴 8 個/0 已知漏洞/0 未稽核，與初始基準一致。FINDINGS 保留。Artifact frontend-quality-audit（ID 16201647279，13052 bytes）上傳成功，保留 14 日。初始 QA-002 程式基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a 的回歸 run 48135313711：Windows/Linux 各 125 Python + 7 Node PASS，無 ResourceWarning；Python 分別 3.776、3.267 秒。E2E-001-R1 的 Firefox/WebKit 尚未取得完整結果，不能結案。
 - 僅補登我方文件，不修改受測程式。下一步先完成 E2E 矩陣，再進行 SEC-001 及低覆蓋啟動路徑測試；不得以稽核流程成功宣稱安全通過。
+
+[2026-12-09] SEC-000｜資安社團網站長期安全架構規劃
+- 使用者提出目前網站架構為後續資安社團網站鋪路，未來納入 CTF 答題與測資系統，須防止核心網站遭未授權入侵及跨區擴散。
+- 新增 SECURITY_ROADMAP.md，規劃 ASVS 5.0 適用控制、威脅模型、核心/挑戰/評測/管理區域隔離、權限、配額、事件監控及上線門檻；CTF-001/002 與 JUDGE-001 為後續規劃，不變更現行四項 Type。
+- 靜態核對發現 client.deploy 未強制 proxy profile；列入 SEC-001/RUN-001 fail-closed 驗證，尚未修正。既有 TLS 不等同雙向服務驗證或正式業務授權。
+- 本次只修改我方規劃文件及 README，未執行新增測試，未啟用 CTF、任意程式執行、外網部署或修改同儕後端與根 demolog/main。

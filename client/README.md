@@ -133,3 +133,7 @@ DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions r
 [QUALITY_AUDIT.md](QUALITY_AUDIT.md) 說明獨立品質環境、掃描範圍及報告判讀。使用 requirements-qa.txt 與 python -m client.qa.audit；不增加正式服務依賴。
 
 QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 48135621866 / job 147723189685 成功，125 Python tests OK（3.959 秒）；綜合覆蓋率 84.24%、Ruff 0、Bandit 3 LOW、部署依賴 8 個/0 已知漏洞/0 未稽核，與初始基準一致。FINDINGS 保留。Artifact frontend-quality-audit（ID 16201647279，13052 bytes）上傳成功，保留 14 日。初始 QA-002 程式基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a 的回歸 run 48135313711：Windows/Linux 各 125 Python + 7 Node PASS，無 ResourceWarning；Python 分別 3.776、3.267 秒。E2E-001-R1 的 Firefox/WebKit 尚未取得完整結果，不能結案。 [R1 稽核](https://github.com/NLight41/TCP-IP_homework/actions/runs/48135621866)；[回歸](https://github.com/NLight41/TCP-IP_homework/actions/runs/48135313711)。
+
+## 長期安全研發基準
+
+[SECURITY_ROADMAP.md](SECURITY_ROADMAP.md)：資安社團平台的威脅模型、信任邊界及待驗收安全控制。優先複審正式啟動、授權與隔離；CTF/測資執行屬後續獨立研發，未實作。
