@@ -18,6 +18,10 @@ def load_config():
     secret = os.getenv("WEB_SECRET_KEY")
     return {
         "WEB_PROFILE": profile,
+        # 開發者 API 預設關閉；權杖不得寫入 Git 或網頁。
+        "DEVELOPER_MODE": env_bool("DEVELOPER_MODE"),
+        "DEVELOPER_TOKEN": os.getenv("DEVELOPER_TOKEN", ""),
+        "DEVELOPER_LOG_LIMIT": int(os.getenv("DEVELOPER_LOG_LIMIT", "100")),
         "SECRET_KEY": secret or secrets.token_hex(32),
         "SECRET_EXPLICIT": bool(secret),
         "BACKEND_MODE": os.getenv("BACKEND_MODE", "mock"),
@@ -49,6 +53,15 @@ def validate_config(config):
     if (not math.isfinite(config["TCP_TIMEOUT"]) or config["TCP_TIMEOUT"] <= 0
             or not config["TRUSTED_HOSTS"]):
         raise ValueError("invalid timeout or trusted hosts")
+    if not 1 <= config["DEVELOPER_LOG_LIMIT"] <= 500:
+        raise ValueError("developer log limit must be 1..500")
+    if config["DEVELOPER_MODE"]:
+        token = config["DEVELOPER_TOKEN"]
+        if config["WEB_PROFILE"] != "local":
+            raise ValueError("developer mode requires local profile")
+        if (not isinstance(token, str) or len(token) < 32 or len(token) > 256
+                or not token.isascii() or not all(c.isalnum() or c in "_-" for c in token)):
+            raise ValueError("developer mode requires a random URL-safe token (32..256 characters)")
     if config["WEB_PROFILE"] == "proxy":
         if config["BACKEND_MODE"] != "tcp" or not config["TCP_TLS"]:
             raise ValueError("proxy requires real TCP backend with TLS")

@@ -6,6 +6,7 @@
 import secrets
 from flask import abort, redirect, render_template, request, session, url_for
 from .backend import authenticate
+from .developer.metrics import observe_login
 from .tcp_client import BackendError
 
 
@@ -53,7 +54,7 @@ def register_routes(app):
                 error, status = "請輸入有效的帳號與密碼。", 400
             else:
                 try:
-                    ok = authenticate(app.config, account, password)
+                    ok = observe_login(app, authenticate, account, password)
                 except BackendError as exc:
                     error, status = str(exc), 503
                 else:

@@ -33,3 +33,10 @@ day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效�
 [2026-12-09] NET-001｜遠端驗證結果
 - NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。
 - 此次只補登文件證據，未修改受測程式碼；main 與同儕程式維持不變。
+
+[2026-12-09] DEV-001｜被動開發者診斷核心
+- 新增 client/developer/：Blueprint、有限觀測緩衝區、獨立權杖與本機存取限制、API v1 文件。
+- 登入適配器新增被動計時及結果分類，Mock、TCP、TLS 模式分開，不主動建立診斷連線、不保存帳密或原始封包。
+- 預設停用；proxy 模式禁止啟用；保留既有登入及傳輸協定，不修改 HTML/CSS、CLI、server/common。
+- 新增 19 個測試（總數 49），更新根 README、前端 README、設定範例；CI 結果待確認。
+- 尚未製作開發者 HTML/CSS、TLS Server、主動健康檢查或外網部署。

@@ -66,3 +66,7 @@ GitHub Actions 在 dev/frontend 推送與對 main 的 PR 時執行 Windows/Linux
 ### 已取得的測試證據
 
 NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。
+
+## 開發者診斷
+
+DEV-001 以 Flask Blueprint 提供唯讀 JSON，預設關閉，須本機顯式啟用及獨立隨機權杖。採用每程序定長記憶體緩衝區，不保存原始請求／回應。詳見 [developer/README.md](developer/README.md)。HTML/CSS 暫由 UI 組員維護。

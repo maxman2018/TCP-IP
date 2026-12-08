@@ -68,3 +68,7 @@ $env:BACKEND_MODE = "mock"
 QA-001 基準已於 Windows/Linux 各通過 11 項測試（[執行紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48109254040)）。NET-001 新增 19 項測試，實際結果以本次 CI 為準。
 
 NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。 [執行紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48109748309)。
+
+## DEV-001｜被動開發者診斷
+
+新增預設停用的本機唯讀 API、有限觀測緩衝區及登入耗時／錯誤統計。UI 組員可依 [Developer API v1](client/developer/README.md) 接續製作頁面。維持既有 Socket 協定，不主動探測後端，不公開部署。本次新增 19 個測試，結果待 CI。

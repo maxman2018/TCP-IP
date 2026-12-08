@@ -2,6 +2,7 @@
 from flask import Flask
 from .config import load_config, validate_config
 from .routes import register_routes
+from .developer import init_developer
 
 
 def create_app(config=None):
@@ -12,6 +13,7 @@ def create_app(config=None):
         app.config.update(config)
     validate_config(app.config)
     register_routes(app)
+    init_developer(app)
 
     @app.after_request
     def security_headers(response):
