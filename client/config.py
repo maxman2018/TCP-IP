@@ -18,6 +18,11 @@ def load_config():
     secret = os.getenv("WEB_SECRET_KEY")
     return {
         "WEB_PROFILE": profile,
+        # 本機 Session 絕對期限及登入嘗試滑動視窗。
+        "AUTH_SESSION_SECONDS": int(os.getenv("AUTH_SESSION_SECONDS", "1800")),
+        "AUTH_SESSION_LIMIT": int(os.getenv("AUTH_SESSION_LIMIT", "100")),
+        "AUTH_LOGIN_ATTEMPTS": int(os.getenv("AUTH_LOGIN_ATTEMPTS", "10")),
+        "AUTH_LOGIN_WINDOW": int(os.getenv("AUTH_LOGIN_WINDOW", "60")),
         # 開發者 API 預設關閉；權杖不得寫入 Git 或網頁。
         "DEVELOPER_MODE": env_bool("DEVELOPER_MODE"),
         "DEVELOPER_TOKEN": os.getenv("DEVELOPER_TOKEN", ""),
@@ -53,6 +58,12 @@ def validate_config(config):
     if (not math.isfinite(config["TCP_TIMEOUT"]) or config["TCP_TIMEOUT"] <= 0
             or not config["TRUSTED_HOSTS"]):
         raise ValueError("invalid timeout or trusted hosts")
+    for key, minimum, maximum in (
+        ("AUTH_SESSION_SECONDS", 60, 86400), ("AUTH_SESSION_LIMIT", 1, 1000),
+        ("AUTH_LOGIN_ATTEMPTS", 1, 100), ("AUTH_LOGIN_WINDOW", 1, 3600),
+    ):
+        if type(config[key]) is not int or not minimum <= config[key] <= maximum:
+            raise ValueError(f"invalid {key}")
     if not 1 <= config["DEVELOPER_LOG_LIMIT"] <= 500:
         raise ValueError("developer log limit must be 1..500")
     if config["DEVELOPER_MODE"]:

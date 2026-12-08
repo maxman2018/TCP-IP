@@ -105,3 +105,7 @@ WEB-003-A/B、SIM-001-A 程式基準 5fff8407167bc2cc7c669635a46c8aba7e0fff02：
 安裝測試依賴後執行 `python -m client.sim_demo`；詳見 [SIMULATION_API.md](services/SIMULATION_API.md)。此為獨立 JSON API，非正式 UI 或正式 Server；原有 client.demo 登入展示仍可使用。
 
 SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions run 48128781451，Windows/Linux Python 3.13 各 Ran 94 tests / OK（新增 9 項）。實際 HTTP 至 TLS 合成服務雙使用者流程、權杖隔離、CSRF、封包拒絕、聊天分頁及正常清理驗證通過；不代表正式 Server/MySQL、瀏覽器 UI 或外網驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48128781451)。
+
+## AUTH-001
+
+詳見 [AUTH_STATE.md](AUTH_STATE.md)。既有登入路由不變，正式 Flask Cookie 僅存 sid/CSRF，模板顯示帳號使用 current_account。Session 預設 30 分鐘，登入每直接來源每 60 秒 10 次。舊版 Cookie 需重新登入。

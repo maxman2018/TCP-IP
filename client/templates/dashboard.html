@@ -3,7 +3,7 @@
 {% block title %}控制台 | TCP/IP Multitool{% endblock %}
 {% block content %}
 <section class="heading">
-  <div><p class="eyebrow">WORKSTATION</p><h1>服務控制台</h1><p class="muted">你好，{{ session.account }}。</p></div>
+  <div><p class="eyebrow">WORKSTATION</p><h1>服務控制台</h1><p class="muted">你好，{{ current_account }}。</p></div>
   <form action="{{ url_for('logout') }}" method="post">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <button class="secondary">登出</button>

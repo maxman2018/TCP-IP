@@ -99,3 +99,10 @@
 [2026-12-09] SIM-001-B｜遠端驗證結果
 - SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions run 48128781451，Windows/Linux Python 3.13 各 Ran 94 tests / OK（新增 9 項）。實際 HTTP 至 TLS 合成服務雙使用者流程、權杖隔離、CSRF、封包拒絕、聊天分頁及正常清理驗證通過；不代表正式 Server/MySQL、瀏覽器 UI 或外網驗收。
 - 僅補登我方文件，不修改受測程式、根 demolog 或同儕後端。
+
+[2026-12-09] AUTH-001｜正式 Flask 本機認證強化
+- 新增 auth_state.py 與 AUTH_STATE.md：伺服器端 Session、隨機 sid、絕對期限、容量、登出撤銷、模式/端點/TLS 隔離與登入滑動視窗限流。
+- 修改 routes.py/config.py/.env.example；登入成功輪替 sid，拒絕舊 Cookie 重放，429 Retry-After 不呼叫後端；通訊錯誤以安全訊息顯示。
+- dashboard.html 僅替換帳號 Jinja 綁定為 current_account，不變更視覺與 CSS；原 Socket 封包與正式後端、合成服務均不修改。
+- 新增 16 項測試（總數 110），待 CI；同步 README、Server 對接及部署文件。根 demolog、server/common、protocol.json、CLI、main 不修改。
+- 暫定 30 分鐘/100 Session、10 次/60 秒/直接來源；單程序、代理共享額度、正式後端 Token 及撤銷仍待驗收。

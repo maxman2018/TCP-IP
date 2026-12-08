@@ -148,3 +148,7 @@ python -m client.app
 ## 9. SIM-001-B 隔離測試入口
 
 `python -m client.sim_demo` 為合成四功能的 HTTP/TLS API，供前端測試。其 [測試契約](services/SIMULATION_API.md) 不代表同儕正式 Socket 規格；不要求後端採用該封包，原有對接入口維持不變。
+
+## 10. AUTH-001 認證邊界
+
+正式 Flask 的本機 Session 現由伺服器端管理，登出撤銷本機 sid；現有 type:1 不變。後端 Token、工具授權及撤銷仍待共同核定，不能把 Flask sid 當成 Server Token。詳見 [AUTH_STATE.md](AUTH_STATE.md)。
