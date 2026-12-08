@@ -168,3 +168,7 @@
 - 原始日誌：https://github.com/NLight41/TCP-IP_homework/actions/runs/48135313824 。B105：demo.py:49 非金鑰的布林設定初判誤報；tcp_client.py:27 與 demo_server.py:16 固定合成帳密，待 SEC-001 複核部署隔離，不消除原警告。
 - 低覆蓋：deploy.py 0%、demo_server.py 27.78%、sim_demo.py 60.32%、demo.py 66.07%。後續補測啟動/故障路徑。
 - 首輪上傳因隱藏資料夾排除而無 artifact，且 Actions 有 Node.js 20 棄用警告。R1 限定六份 JSON 允許上傳，缺失即失敗；待重跑驗證。保留 FINDINGS，不標示安全驗收 PASS。
+
+[2026-12-09] QA-002-R1｜稽核證據保存與回歸驗證
+- QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 48135621866 / job 147723189685 成功，125 Python tests OK（3.959 秒）；綜合覆蓋率 84.24%、Ruff 0、Bandit 3 LOW、部署依賴 8 個/0 已知漏洞/0 未稽核，與初始基準一致。FINDINGS 保留。Artifact frontend-quality-audit（ID 16201647279，13052 bytes）上傳成功，保留 14 日。初始 QA-002 程式基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a 的回歸 run 48135313711：Windows/Linux 各 125 Python + 7 Node PASS，無 ResourceWarning；Python 分別 3.776、3.267 秒。E2E-001-R1 的 Firefox/WebKit 尚未取得完整結果，不能結案。
+- 僅補登我方文件，不修改受測程式。下一步先完成 E2E 矩陣，再進行 SEC-001 及低覆蓋啟動路徑測試；不得以稽核流程成功宣稱安全通過。

@@ -131,3 +131,5 @@ DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions r
 ## QA-002｜品質稽核基準
 
 新增 [品質稽核指南](client/QUALITY_AUDIT.md)、獨立稽核工作流程與 JSON 報告，涵蓋 Python 行/分支覆蓋率、Ruff、Bandit 及部署依賴漏洞。僅分析我方程式，報告型發現不視為安全通過。新增 4 項報告分類測試，待 CI。
+
+QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 48135621866 / job 147723189685 成功，125 Python tests OK（3.959 秒）；綜合覆蓋率 84.24%、Ruff 0、Bandit 3 LOW、部署依賴 8 個/0 已知漏洞/0 未稽核，與初始基準一致。FINDINGS 保留。Artifact frontend-quality-audit（ID 16201647279，13052 bytes）上傳成功，保留 14 日。初始 QA-002 程式基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a 的回歸 run 48135313711：Windows/Linux 各 125 Python + 7 Node PASS，無 ResourceWarning；Python 分別 3.776、3.267 秒。E2E-001-R1 的 Firefox/WebKit 尚未取得完整結果，不能結案。 [R1 稽核](https://github.com/NLight41/TCP-IP_homework/actions/runs/48135621866)；[回歸](https://github.com/NLight41/TCP-IP_homework/actions/runs/48135313711)。
