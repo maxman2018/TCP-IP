@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}登入 | TCP/IP Multitool{% endblock %}
+{% block content %}
+<section class="panel login">
+  <p class="eyebrow">AUTHENTICATION</p>
+  <h1>登入工作站</h1>
+  <p class="muted">請輸入帳號與密碼以進入控制台。</p>
+  {% if backend_mode == 'mock' %}
+  <p class="notice">目前為模擬模式，測試帳號與密碼均為 demo。</p>
+  {% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="account">帳號</label>
+    <input id="account" name="account" maxlength="128" autocomplete="username" required>
+    <label for="password">密碼</label>
+    <input id="password" name="password" type="password" maxlength="256" autocomplete="current-password" required>
+    <button type="submit">登入</button>
+  </form>
+</section>
+{% endblock %}

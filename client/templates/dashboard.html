@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}控制台 | TCP/IP Multitool{% endblock %}
+{% block content %}
+<section class="heading">
+  <div><p class="eyebrow">WORKSTATION</p><h1>服務控制台</h1><p class="muted">你好，{{ session.account }}。</p></div>
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="secondary">登出</button>
+  </form>
+</section>
+<p class="notice">目前僅完成登入介面雛形。各工具功能及後端授權協定尚未確認。</p>
+<div class="tools">
+  {% for n in range(1, 5) %}
+  <article class="panel tool">
+    <p class="eyebrow">MODULE 0{{ n }}</p>
+    <h2>工具 {{ n }}</h2>
+    <p class="muted">待確認功能規格</p>
+    <button disabled>尚未開放</button>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

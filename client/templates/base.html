@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TCP/IP Multitool{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div><strong>TCP/IP MULTITOOL</strong><small>Local Network Workstation</small></div>
+    <span class="mode">{{ '模擬模式' if backend_mode == 'mock' else 'TCP 模式' }}</span>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>WEB-001 · 前端開發版本 · Localhost</footer>
+</body>
+</html>
