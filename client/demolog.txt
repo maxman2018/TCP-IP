@@ -79,3 +79,9 @@
 - 新增 client/SERVER_INTEGRATION.md，標明現有前端適配器、單次 TCP/TLS 傳輸、Server TLS 封裝及聯合測試入口，區分已實作與待核定契約。
 - 記錄聊天長連線限制、後端授權與舊登入相容性；視覺組提供原稿，由我方進行功能整合。
 - 僅更新文件與我方紀錄；未新增工具路由、未修改 server/common、protocol.json、根 demolog 或 main。
+
+[2026-12-09] WEB-003-A/B、SIM-001-A｜服務准入與獨立合成服務
+- 新增 client/services/：不可變 Type 1～4 目錄、正式 Gateway、獨立合成服務及中文整合說明。
+- 保留既有登入適配器，未核定操作一律拒絕派送；新增登入後唯讀 /api/services 及 Jinja services 資料，不修改視覺原稿。
+- 合成服務提供記憶體帳號、短效權杖、知識樣本、聊天室增量查詢與 secrets 密碼生成；不接入正式 Flask/TCP/TLS Demo 或 MySQL。
+- 新增 18 項測試（總數 85）；待 CI。同步 README 與 Server 對接指南。根 demolog、HTML/CSS、server/common、protocol.json、原 CLI 與 main 不修改。

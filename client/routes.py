@@ -4,14 +4,19 @@
 不在此模組直接操作資料庫或 socket。
 """
 import secrets
-from flask import abort, redirect, render_template, request, session, url_for
+from flask import abort, jsonify, redirect, render_template, request, session, url_for
 from .backend import authenticate
 from .developer.metrics import observe_login
 from .tcp_client import BackendError
+from .services.gateway import ServiceGateway
+from .services.registry import service_catalog
 
 
 def register_routes(app):
     """註冊路由及模板共用函式，保留原本 endpoint 名稱。"""
+    # 保留原本適配器測試入口；服務准入由 gateway 統一處理。
+    gateway = ServiceGateway(lambda config, account, password: authenticate(config, account, password))
+
     def csrf_token():
         """為目前瀏覽器產生 CSRF 防偽權杖。"""
         if "csrf" not in session:
@@ -34,7 +39,8 @@ def register_routes(app):
     @app.context_processor
     def common_context():
         """提供所有 Jinja 模板共用的函式與模式資訊。"""
-        return {"csrf_token": csrf_token, "backend_mode": app.config["BACKEND_MODE"]}
+        return {"csrf_token": csrf_token, "backend_mode": app.config["BACKEND_MODE"],
+                "services": service_catalog()}
 
     @app.get("/")
     def index():
@@ -54,7 +60,7 @@ def register_routes(app):
                 error, status = "請輸入有效的帳號與密碼。", 400
             else:
                 try:
-                    ok = observe_login(app, authenticate, account, password)
+                    ok = observe_login(app, gateway.login, account, password)
                 except BackendError as exc:
                     error, status = str(exc), 503
                 else:
@@ -73,6 +79,13 @@ def register_routes(app):
         if not logged_in():
             return redirect(url_for("login"))
         return render_template("dashboard.html")
+
+    @app.get("/api/services")
+    def services_api():
+        """登入後提供服務目錄；不執行工具、不探測後端、不授予 Server 權限。"""
+        if not logged_in():
+            return jsonify({"error": "AUTH_REQUIRED"}), 401
+        return jsonify({"schema_version": 1, "services": service_catalog()})
 
     @app.post("/logout")
     def logout():

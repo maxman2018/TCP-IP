@@ -93,3 +93,7 @@ TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions r
 新增實際 TCP/TLS 階段計時與協商版本，提供一鍵本機合成 TLS 展示入口 `python -m client.demo`（先安裝 client/requirements-test.txt）。不修改同儕服務或 HTML/CSS。新增 6 項測試，總數 67，待 CI 驗證。詳見 [TLS 指南](security_transport/README.md)。
 
 TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions run 48121390480，Windows/Linux Python 3.13 各 Ran 67 tests / OK。新增真實 HTTP 至 TLS 合成後端登入、憑證失敗階段觀測、資料隔離及正常停止清理驗證；不代表正式後端或期末全功能驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48121390480)。
+
+## WEB-003-A/B 與 SIM-001-A｜服務架構
+
+已新增 [服務目錄及適配器](client/services/README.md)，提供登入後唯讀 GET /api/services 與 Jinja services 資料。未核定操作一律禁止正式派送。獨立記憶體合成服務提供四項功能的內部測試，不接入正式 Flask 或 Server，不代表完整合成網路環境。新增 18 項測試（總數 85），待 CI。

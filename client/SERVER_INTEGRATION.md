@@ -140,3 +140,7 @@ python -m client.app
 
 每次前端更新追加 client/demolog.txt；根目錄 demolog.txt 由後端組維護。
 本次僅規劃與標明現有入口，未啟用新 Type、未修改共同協定或 server/。
+
+## 8. WEB-003-A/B 服務適配入口
+
+前端新增 client/services/registry.py 與 gateway.py。服務目錄 GET /api/services 只供已登入瀏覽器查詢功能狀態，不是 Server API。Gateway 目前只放行既有 auth/login；註冊、知識、聊天、密碼生成仍須共同核定欄位與授權。SIM-001-A 的記憶體合成服務不接入正式傳輸，內部參數不代表正式協定。詳見 [服務說明](services/README.md)。
