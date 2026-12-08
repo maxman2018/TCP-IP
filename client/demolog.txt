@@ -95,3 +95,7 @@
 - 伺服器端短效工作階段、CSRF、操作白名單與聊天分頁（每次 10 筆），不把後端權杖放入 Cookie 或回應。
 - 新增 9 項測試（總數 94），包含真實 HTTP/TLS 雙使用者四功能及資源清理，待 CI。同步我方 README、Server 對接及測試 API 文件。
 - 不修改根 demolog、HTML/CSS、server/common、protocol.json、既有正式模式或 main；不部署外網。
+
+[2026-12-09] SIM-001-B｜遠端驗證結果
+- SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions run 48128781451，Windows/Linux Python 3.13 各 Ran 94 tests / OK（新增 9 項）。實際 HTTP 至 TLS 合成服務雙使用者流程、權杖隔離、CSRF、封包拒絕、聊天分頁及正常清理驗證通過；不代表正式 Server/MySQL、瀏覽器 UI 或外網驗收。
+- 僅補登我方文件，不修改受測程式、根 demolog 或同儕後端。
