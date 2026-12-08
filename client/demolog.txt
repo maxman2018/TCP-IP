@@ -69,3 +69,7 @@
 - 新增 client/demo.py，臨時 CA/憑證、loopback TLS 合成後端及 HTTP 服務同程序管理，正常停止清理資源；不探測同儕後端。
 - 新增 6 項測試（總數 67），含真實 TLS 成功與憑證失敗觀測、實際 HTTP 登入及資源清理；待 CI 驗證。
 - 更新相關 README，僅追加我方紀錄；不修改後端 demolog、server/common、原 CLI、HTML/CSS、舊協定或 main。未對外部署。
+
+[2026-12-09] TLS-002｜遠端驗證結果
+- TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions run 48121390480，Windows/Linux Python 3.13 各 Ran 67 tests / OK。新增真實 HTTP 至 TLS 合成後端登入、憑證失敗階段觀測、資料隔離及正常停止清理驗證；不代表正式後端或期末全功能驗收。
+- 僅補登我方文件；後端 demolog 保持原始 blob，不修改受測程式。

@@ -87,3 +87,5 @@ TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions r
 ## 一鍵式 TLS 展示（TLS-002）
 
 安裝 `python -m pip install -r client/requirements-test.txt` 後，執行 `python -m client.demo`。開啟 http://127.0.0.1:5000 ，使用 demo/demo。此入口固定使用臨時憑證及合成後端，預設不開啟 Developer API；不代表真實工具功能完成。Ctrl+C 停止並清理臨時資源。開發者 API 新增階段耗時與實際協商版本，既有欄位維持相容。
+
+TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions run 48121390480，Windows/Linux Python 3.13 各 Ran 67 tests / OK。新增真實 HTTP 至 TLS 合成後端登入、憑證失敗階段觀測、資料隔離及正常停止清理驗證；不代表正式後端或期末全功能驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48121390480)。

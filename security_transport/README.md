@@ -61,3 +61,5 @@ TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions r
 ## TLS-002 一鍵展示
 
 安裝 client/requirements-test.txt 後執行 `python -m client.demo`（可加 --port 5001）。使用臨時目錄及 OS 分配的 TLS 埠；HTTP 與 TCP/TLS 均只監聽 127.0.0.1。正常停止時清理憑證與 listener，強制終止程序不保證完成清理。固定合成帳密 demo/demo，不能用於正式服務。
+
+TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions run 48121390480，Windows/Linux Python 3.13 各 Ran 67 tests / OK。新增真實 HTTP 至 TLS 合成後端登入、憑證失敗階段觀測、資料隔離及正常停止清理驗證；不代表正式後端或期末全功能驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48121390480)。
