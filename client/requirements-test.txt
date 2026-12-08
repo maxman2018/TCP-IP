@@ -1,0 +1,4 @@
+# 測試環境包含部署依賴及臨時 X.509 憑證產生工具。
+# 執行期 TLS 使用標準函式庫 ssl，不要求 cryptography。
+-r requirements-deploy.txt
+cryptography>=44,<50

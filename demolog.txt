@@ -44,3 +44,10 @@ day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效�
 [2026-12-09] DEV-001｜驗證結果
 - DEV-001 程式基準 35874cbfc96a30772f5261be4fdb174dd4ba17b4：GitHub Actions run 48118604520，Windows/Linux Python 3.13 各 49/49 PASS，包含 19 個新增診斷測試。未驗證真實後端、完整 TLS 交握、瀏覽器 UI 或外網部署。
 - 僅補登文件，不修改已受測程式；HTML/CSS、CLI、server/common、protocol.json 與 main 保持不變。
+
+[2026-12-09] TLS-001｜獨立安全傳輸及隔離驗證
+- 新增 security_transport/：TLS Server 封裝、短效測試 CA/憑證工具、loopback 示範後端、中文整合說明。
+- 沿用既有 TLS Client 與舊 JSON/LF/type:1 協定；最低 TLS 1.2、憑證驗證、單次連線、大小限制及 I/O 期限，不回退明文。
+- 測試憑證執行時產生；CA 私鑰不落盤，server.key 不提交。新增測試專用 cryptography 依賴與 12 項測試（總數 61），更新 CI；結果待驗證。
+- 同步 README、前端 README、DEPLOYMENT.md；不修改 HTML/CSS、原始 CLI、server/common、protocol.json 或 main，不對外部署。
+- 正式後端整合、憑證正式治理、公開認證與外網安全仍未完成。

@@ -36,3 +36,7 @@ WEB_TRUSTED_HOSTS 設定正式網域；TCP_HOST/TCP_PORT 指向已授權的後�
 
 現有 TCP Server 不支援 TLS，尚不符合上述條件。
 設定驗證通過不代表部署已安全，也不代表實際服務已對外開放。
+
+## TLS-001 進度
+
+獨立 TLS Server 封裝與本機示範環境已新增（[說明](../security_transport/README.md)）。正式 server/ 仍未接入；不得將示範固定帳密、測試 CA 或本機開發模式轉發至外網。

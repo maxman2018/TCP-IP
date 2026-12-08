@@ -1,0 +1,57 @@
+# TLS-001｜獨立安全傳輸封裝
+
+本套件為隔離研發，不取代 server/main_sever.py，也不變更既有 type:1 / UTF-8 JSON / LF 協定。
+目前 Client 沿用 client/transport.py，Server 使用 tls_server.py。
+執行期使用 Python ssl；測試憑證工具另需 cryptography。
+
+## Windows 本機測試（倉庫根目錄）
+
+```powershell
+python -m venv client/.venv
+& .\client\.venv\Scripts\python.exe -m pip install -r client/requirements-test.txt
+& .\client\.venv\Scripts\python.exe -m security_transport.dev_certificates security_transport/local-certs
+& .\client\.venv\Scripts\python.exe -m security_transport.demo_server --cert security_transport/local-certs/server.pem --key security_transport/local-certs/server.key
+```
+
+另一個 PowerShell 終端機：
+
+```powershell
+$env:WEB_PROFILE = "local"
+$env:BACKEND_MODE = "tcp"
+$env:TCP_HOST = "127.0.0.1"
+$env:TCP_PORT = "6443"
+$env:TCP_TLS = "1"
+$env:TCP_CA_FILE = (Resolve-Path security_transport/local-certs/ca.pem).Path
+$env:TCP_SERVER_NAME = "localhost"
+& .\client\.venv\Scripts\python.exe -m client.app
+```
+
+於 http://127.0.0.1:5000 使用 demo/demo。這是合成 TLS 後端，不是同儕真正的驗證服務。
+測完停止兩個服務，移除臨時憑證目錄（不要刪除其他資料），清除上述環境變數。
+憑證有效期短；不可覆寫既有目錄。CA 私鑰不落盤，server.key 不可提交或散布。
+Windows 私鑰存取權限仍由 ACL 管理。不要將測試 CA 匯入系統信任庫。
+
+## 同儕整合介面（尚未修改現有後端）
+
+```python
+from security_transport.tls_server import server_context, serve_connection
+
+context = server_context(certfile, keyfile)
+# listener 由後端自行建立，handler 接收 dict 並回傳 dict。
+raw, address = listener.accept()
+serve_connection(raw, context, handler, timeout=5)
+```
+
+serve_connection 接管並關閉 raw。後端需處理 SSL/OSError/ProtocolError、並行與授權。
+TLS 交握後才讀取 JSON；TLS 失敗不改走明文。保留原有明文服務供本機 MVP 測試。
+此封裝單次請求、單向 TLS，並非 mTLS。I/O 有期限，任意 handler 執行時間需另行控制。
+固定測試帳密、正式憑證、密碼雜湊、登入限流、後端日誌治理及外網發布仍需獨立驗收。
+
+## 測試
+
+```powershell
+& .\client\.venv\Scripts\python.exe -m unittest discover -s client/tests -v
+```
+
+CI 自動產生臨時憑證，驗證有效憑證、錯誤 CA、錯誤主機名、過期憑證、明文拒絕、
+TLS 1.2/1.3、異常 JSON/長度及 Flask 至 TLS 合成後端。無真實帳密或固定私鑰。
