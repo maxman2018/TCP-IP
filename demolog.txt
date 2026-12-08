@@ -40,3 +40,7 @@ day2:將utils的基礎架構寫好了但:程式還需改正安全性&傳輸效�
 - 預設停用；proxy 模式禁止啟用；保留既有登入及傳輸協定，不修改 HTML/CSS、CLI、server/common。
 - 新增 19 個測試（總數 49），更新根 README、前端 README、設定範例；CI 結果待確認。
 - 尚未製作開發者 HTML/CSS、TLS Server、主動健康檢查或外網部署。
+
+[2026-12-09] DEV-001｜驗證結果
+- DEV-001 程式基準 35874cbfc96a30772f5261be4fdb174dd4ba17b4：GitHub Actions run 48118604520，Windows/Linux Python 3.13 各 49/49 PASS，包含 19 個新增診斷測試。未驗證真實後端、完整 TLS 交握、瀏覽器 UI 或外網部署。
+- 僅補登文件，不修改已受測程式；HTML/CSS、CLI、server/common、protocol.json 與 main 保持不變。

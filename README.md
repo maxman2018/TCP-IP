@@ -72,3 +72,5 @@ NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions r
 ## DEV-001｜被動開發者診斷
 
 新增預設停用的本機唯讀 API、有限觀測緩衝區及登入耗時／錯誤統計。UI 組員可依 [Developer API v1](client/developer/README.md) 接續製作頁面。維持既有 Socket 協定，不主動探測後端，不公開部署。本次新增 19 個測試，結果待 CI。
+
+DEV-001 程式基準 35874cbfc96a30772f5261be4fdb174dd4ba17b4：GitHub Actions run 48118604520，Windows/Linux Python 3.13 各 49/49 PASS，包含 19 個新增診斷測試。未驗證真實後端、完整 TLS 交握、瀏覽器 UI 或外網部署。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48118604520)。

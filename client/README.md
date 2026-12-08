@@ -70,3 +70,5 @@ NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions r
 ## 開發者診斷
 
 DEV-001 以 Flask Blueprint 提供唯讀 JSON，預設關閉，須本機顯式啟用及獨立隨機權杖。採用每程序定長記憶體緩衝區，不保存原始請求／回應。詳見 [developer/README.md](developer/README.md)。HTML/CSS 暫由 UI 組員維護。
+
+DEV-001 程式基準 35874cbfc96a30772f5261be4fdb174dd4ba17b4：GitHub Actions run 48118604520，Windows/Linux Python 3.13 各 49/49 PASS，包含 19 個新增診斷測試。未驗證真實後端、完整 TLS 交握、瀏覽器 UI 或外網部署。
