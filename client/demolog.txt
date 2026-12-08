@@ -135,3 +135,8 @@
 - 合成啟動器新增 --developer（預設關閉、需獨立 DEVELOPER_TOKEN），沿用 loopback/Bearer/代理拒絕，不探測真實後端，不保存帳密、權杖、生成密碼或聊天內容。
 - 新增 8 項 Python 測試（總數 121），保留 7 項 JS；待 CI。更新 README、Developer 與合成 API 文件。
 - 暫未提供正式診斷美術頁、CPU/RAM、持久化日誌或跨程序監控。正式後端契約仍待核定。根 demolog、server/common、protocol.json、HTML/CSS 與 main 不修改。
+
+[2026-12-09] DEV-002｜遠端驗證結果
+- DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions run 48133233414，Windows/Linux 各 Python 121/121、Node 7/7 PASS（新增 8 項 Python）；兩平台日誌無 ResourceWarning。正式 Session/限流總量、最近視窗百分位、合成七操作 HTTP/TLS 觀測、權限隔離及敏感資料遮蔽通過。未驗證正式四功能後端、瀏覽器 DOM、CPU/RAM 或公開部署。
+- Python：Windows 4.073 秒，Linux 3.792 秒；JS：Windows 455.1133 ms，Linux 93.447332 ms；兩平台無失敗或跳過紀錄。
+- 僅補登我方文件；下一階段 E2E-001 真實瀏覽器自動化驗證。根 demolog、後端與共同協定不修改。

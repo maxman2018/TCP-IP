@@ -121,3 +121,5 @@ WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Action
 ## DEV-002｜四功能被動診斷
 
 擴充 [Developer API](client/developer/README.md)，分離正式登入與合成 HTTP 操作統計、延遲百分位、TLS 版本及非敏感狀態總量。合成診斷需明確 --developer 與獨立權杖。新增 8 項 Python（總數 121）與既有 7 項 JS，待 CI。
+
+DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions run 48133233414，Windows/Linux 各 Python 121/121、Node 7/7 PASS（新增 8 項 Python）；兩平台日誌無 ResourceWarning。正式 Session/限流總量、最近視窗百分位、合成七操作 HTTP/TLS 觀測、權限隔離及敏感資料遮蔽通過。未驗證正式四功能後端、瀏覽器 DOM、CPU/RAM 或公開部署。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48133233414)。

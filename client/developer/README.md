@@ -75,3 +75,5 @@ python -m client.sim_demo --developer
 使用同一臨時權杖（勿放入 URL/HTML/Git）向 http://127.0.0.1:5001/developer/api/status
 發送 Authorization: Bearer <TOKEN>。不使用一般帳號 Cookie 進行診斷授權。
 不新增公開監聽，不改原有正式模式。診斷是 JSON 資料介面，未製作正式 Developer Console 外觀。
+
+DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions run 48133233414，Windows/Linux 各 Python 121/121、Node 7/7 PASS（新增 8 項 Python）；兩平台日誌無 ResourceWarning。正式 Session/限流總量、最近視窗百分位、合成七操作 HTTP/TLS 觀測、權限隔離及敏感資料遮蔽通過。未驗證正式四功能後端、瀏覽器 DOM、CPU/RAM 或公開部署。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48133233414)。

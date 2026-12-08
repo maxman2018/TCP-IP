@@ -121,3 +121,5 @@ WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Action
 ## DEV-002
 
 [開發者診斷](developer/README.md) 新增服務操作統計、P50/P95/P99、TLS 版本、Session/限流及合成聊天總量。正式/合成觀測範圍不同；合成診斷用 `python -m client.sim_demo --developer` 並設定 DEVELOPER_TOKEN。預設停用，唯讀且不探測後端。
+
+DEV-002 程式基準 c0ad13968745d9022788e61c3356babeeeee79ed：GitHub Actions run 48133233414，Windows/Linux 各 Python 121/121、Node 7/7 PASS（新增 8 項 Python）；兩平台日誌無 ResourceWarning。正式 Session/限流總量、最近視窗百分位、合成七操作 HTTP/TLS 觀測、權限隔離及敏感資料遮蔽通過。未驗證正式四功能後端、瀏覽器 DOM、CPU/RAM 或公開部署。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48133233414)。
