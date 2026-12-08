@@ -4,6 +4,7 @@
 所有 listener 固定 127.0.0.1；測試 CA、埠與狀態每次重新建立。
 """
 import argparse
+import os
 from contextlib import contextmanager
 from pathlib import Path
 import socketserver
@@ -29,14 +30,16 @@ class SimulationHandler(socketserver.BaseRequestHandler):
 
 
 @contextmanager
-def simulation_environment(web_port=5001):
+def simulation_environment(web_port=5001, *, developer_token=None, developer_limit=100):
     """建立臨時 CA、合成 TLS listener 及獨立 HTTP API；正常離開即清理。"""
     with tempfile.TemporaryDirectory(prefix="tcpip-sim-") as directory:
         ca, cert, key = generate(Path(directory) / "certs")
         with socketserver.TCPServer(("127.0.0.1", 0), SimulationHandler) as backend:
             backend.context = server_context(cert, key)
             backend.state = SimulationState()
-            app = create_sim_app(SimulationClient(backend.server_address[1], ca))
+            app = create_sim_app(SimulationClient(backend.server_address[1], ca),
+                                 developer_token=developer_token, developer_limit=developer_limit,
+                                 state_snapshot=backend.state.snapshot)
             http = make_server("127.0.0.1", web_port, app, threaded=False)
             worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
                             name="simulation-tls-backend")
@@ -54,10 +57,14 @@ def main():
     """本機啟動；不使用正式後端環境變數，不開啟公開監聽。"""
     parser = argparse.ArgumentParser(description="Local-only four-service simulation API")
     parser.add_argument("--port", type=int, default=5001)
+    parser.add_argument("--developer", action="store_true", help="enable local diagnostics using DEVELOPER_TOKEN")
     args = parser.parse_args()
+    token = os.getenv("DEVELOPER_TOKEN", "") if args.developer else None
+    if args.developer and not token:
+        parser.error("--developer requires DEVELOPER_TOKEN")
     if not 1 <= args.port <= 65535:
         parser.error("invalid port")
-    with simulation_environment(args.port) as (http, _):
+    with simulation_environment(args.port, developer_token=token) as (http, _):
         print(f"SIMULATION ONLY: http://127.0.0.1:{http.server_port}/sim/api/session", flush=True)
         print("JSON API; synthetic demo/demo; no real backend.", flush=True)
         try:

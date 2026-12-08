@@ -21,6 +21,10 @@ def register_routes(app):
     sessions = AuthSessions(app.config["AUTH_SESSION_SECONDS"], app.config["AUTH_SESSION_LIMIT"])
     limiter = LoginLimiter(app.config["AUTH_LOGIN_ATTEMPTS"], app.config["AUTH_LOGIN_WINDOW"])
 
+    if app.config["DEVELOPER_MODE"]:
+        app.extensions["developer_state_snapshot"] = lambda: {
+            "sessions": sessions.snapshot(auth_scope(app.config)), "login_limiter": limiter.snapshot()}
+
     def csrf_token():
         """為目前瀏覽器產生 CSRF 防偽權杖。"""
         if "csrf" not in session:

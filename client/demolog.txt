@@ -128,3 +128,10 @@
 - WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Actions run 48131298168，Windows/Linux 各 Python 113/113、Node 7/7 PASS；兩平台日誌均無 ResourceWarning。驗證正式模板契約、合成頁資源與 MIME、POST fallback、JS 模式隔離、CSRF、輪詢取消與去重；未驗證實際瀏覽器 DOM 操作、同儕視覺原稿或正式後端。
 - Python：Windows 5.273 秒，Linux 3.418 秒；JS：Windows 431.5974 ms，Linux 103.807721 ms。兩平台無失敗或跳過紀錄。
 - 僅補登我方文件，下一階段建議 DEV-002 或瀏覽器實機驗收；未修改根 demolog、CSS 或後端程式。
+
+[2026-12-09] DEV-002｜四功能與認證被動診斷
+- 擴充 developer/metrics.py、routes.py、初始化：保留 Schema v1 欄位，新增操作分類、最近視窗 P50/P95/P99、實際 TLS 版本分布、固定拒絕原因與程序運行時間。
+- 正式 AuthSessions/LoginLimiter 加入有限計數及唯讀總量；合成 HTTP 操作觀測、瀏覽器映射、同程序後端與聊天總量，分開標記量測範圍。
+- 合成啟動器新增 --developer（預設關閉、需獨立 DEVELOPER_TOKEN），沿用 loopback/Bearer/代理拒絕，不探測真實後端，不保存帳密、權杖、生成密碼或聊天內容。
+- 新增 8 項 Python 測試（總數 121），保留 7 項 JS；待 CI。更新 README、Developer 與合成 API 文件。
+- 暫未提供正式診斷美術頁、CPU/RAM、持久化日誌或跨程序監控。正式後端契約仍待核定。根 demolog、server/common、protocol.json、HTML/CSS 與 main 不修改。

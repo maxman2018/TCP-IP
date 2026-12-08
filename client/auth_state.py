@@ -40,11 +40,14 @@ class AuthSessions:
         self._capacity = capacity
         self._records = {}
         self._lock = Lock()
+        self._counts = dict(issued=0, rotated=0, expired_pruned=0, revoked=0,
+                            scope_rejected=0, capacity_denied=0)
 
     def _prune(self, now):
         for sid in list(self._records):
             if self._records[sid].expires_at <= now:
                 del self._records[sid]
+                self._counts["expired_pruned"] += 1
 
     def issue(self, account, scope, previous_sid=None):
         """成功登入才輪替 ID；容量不足不移除其他使用者。"""
@@ -53,12 +56,15 @@ class AuthSessions:
             self._prune(now)
             old = isinstance(previous_sid, str) and previous_sid in self._records
             if len(self._records) - int(old) >= self._capacity:
+                self._counts["capacity_denied"] += 1
                 raise SessionCapacityError()
             sid = secrets.token_urlsafe(32)
             while sid in self._records:
                 sid = secrets.token_urlsafe(32)
             if old:
                 del self._records[previous_sid]
+                self._counts["rotated"] += 1
+            self._counts["issued"] += 1
             self._records[sid] = Principal(account, scope, now + self._lifetime)
             return sid
 
@@ -71,14 +77,24 @@ class AuthSessions:
             principal = self._records.get(sid)
             if principal is not None and principal.scope != scope:
                 del self._records[sid]
+                self._counts["scope_rejected"] += 1
                 return None
             return principal
 
     def revoke(self, sid):
         """登出立即撤銷本機映射；舊簽章 Cookie 亦不能重新登入。"""
         with self._lock:
-            if isinstance(sid, str):
-                self._records.pop(sid, None)
+            if isinstance(sid, str) and self._records.pop(sid, None) is not None:
+                self._counts["revoked"] += 1
+
+    def snapshot(self, scope):
+        """只回傳總量；不清除資料、不回傳任何帳號、sid 或端點。"""
+        with self._lock:
+            now = monotonic()
+            return {"capacity": self._capacity,
+                    "active": sum(p.expires_at > now and p.scope == scope for p in self._records.values()),
+                    "expired_waiting_prune": sum(p.expires_at <= now for p in self._records.values()),
+                    "events_total": dict(self._counts)}
 
 
 class LoginLimiter:
@@ -94,6 +110,9 @@ class LoginLimiter:
         self._capacity = capacity
         self._buckets = {}
         self._lock = Lock()
+        self._allowed = 0
+        self._limited = 0
+        self._capacity_denied = 0
 
     def reserve(self, source):
         """原子預留一次嘗試；回傳 0 或建議等待秒數。"""
@@ -111,9 +130,22 @@ class LoginLimiter:
             times = self._buckets.get(key)
             if times is None:
                 if len(self._buckets) >= self._capacity:
+                    self._capacity_denied += 1
+                    self._limited += 1
                     return self._window
                 times = self._buckets[key] = deque()
             if len(times) >= self._attempts:
+                self._limited += 1
                 return max(1, math.ceil(times[0] + self._window - now))
             times.append(now)
+            self._allowed += 1
             return 0
+
+    def snapshot(self):
+        """只顯示整體計數，不包含來源 IP 或帳號。"""
+        with self._lock:
+            now = monotonic()
+            return {"attempts_per_window": self._attempts, "window_seconds": self._window,
+                    "active_sources": sum(bool(t) and t[-1] > now - self._window for t in self._buckets.values()),
+                    "allowed_total": self._allowed, "limited_total": self._limited,
+                    "capacity_denied_total": self._capacity_denied}

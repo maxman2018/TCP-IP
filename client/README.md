@@ -117,3 +117,7 @@ AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions 
 詳見 [UI_INTEGRATION.md](UI_INTEGRATION.md)。ui_source/ 僅供原稿交付；正式模板及靜態資源由前端維護。client.sim_demo 新增 /ui 功能驗證頁，不代表正式外觀。JavaScript 測試可執行 `node --test client/tests/js/ui_api.test.mjs`。
 
 WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Actions run 48131298168，Windows/Linux 各 Python 113/113、Node 7/7 PASS；兩平台日誌均無 ResourceWarning。驗證正式模板契約、合成頁資源與 MIME、POST fallback、JS 模式隔離、CSRF、輪詢取消與去重；未驗證實際瀏覽器 DOM 操作、同儕視覺原稿或正式後端。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48131298168)。
+
+## DEV-002
+
+[開發者診斷](developer/README.md) 新增服務操作統計、P50/P95/P99、TLS 版本、Session/限流及合成聊天總量。正式/合成觀測範圍不同；合成診斷用 `python -m client.sim_demo --developer` 並設定 DEVELOPER_TOKEN。預設停用，唯讀且不探測後端。

@@ -9,7 +9,11 @@ import secrets
 from threading import Lock
 from time import monotonic
 
-from flask import Flask, abort, jsonify, render_template, request, session
+from flask import Flask, abort, jsonify, make_response, render_template, request, session
+from werkzeug.exceptions import HTTPException
+
+from ..developer import init_developer
+from ..transport_trace import capture
 
 from .sim_wire import OPERATIONS
 from .simulation import SimulationError
@@ -57,8 +61,15 @@ class BrowserSessions:
             if isinstance(sid, str):
                 self._records.pop(sid, None)
 
+    def snapshot(self):
+        """只顯示未過期的本機映射數，不宣稱後端權杖有效。"""
+        with self._lock:
+            now = monotonic()
+            return {"active_mappings": sum(expiry > now for _, expiry in self._records.values()),
+                    "capacity": SESSION_LIMIT}
 
-def create_sim_app(client):
+
+def create_sim_app(client, *, developer_token=None, developer_limit=100, state_snapshot=None):
     """獨立本機應用，僅提供測試 JSON API，無正式路由或外網模式。"""
     root = Path(__file__).resolve().parents[1]
     app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static",
@@ -69,6 +80,21 @@ def create_sim_app(client):
                       SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=8192,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
     store = BrowserSessions()
+    if developer_token is not None:
+        if (not isinstance(developer_token, str) or not 32 <= len(developer_token) <= 256
+                or not developer_token.isascii()
+                or not all(c.isalnum() or c in "_-" for c in developer_token)):
+            raise ValueError("invalid simulation developer token")
+        if type(developer_limit) is not int or not 1 <= developer_limit <= 500:
+            raise ValueError("invalid simulation developer capacity")
+        app.config.update(WEB_PROFILE="local", BACKEND_MODE="simulation", TCP_TLS=True,
+                          TCP_TIMEOUT=5, DEVELOPER_MODE=True, DEVELOPER_TOKEN=developer_token,
+                          DEVELOPER_LOG_LIMIT=developer_limit)
+        init_developer(app)
+        def developer_snapshot():
+            return {"browser_sessions": store.snapshot(),
+                    "synthetic_backend": state_snapshot() if state_snapshot else None}
+        app.extensions["developer_state_snapshot"] = developer_snapshot
 
     def failure(code, status):
         return jsonify({"simulation": True, "ok": False, "error": code}), status
@@ -114,9 +140,37 @@ def create_sim_app(client):
 
     @app.post("/sim/api/<service>/<operation>")
     def invoke(service, operation):
-        """固定操作白名單；僅接受 JSON 參數與 CSRF header。"""
+        """只觀測已知操作；不保存 URL 參數或成功回應內容。"""
         if (service, operation) not in OPERATIONS:
             return failure("SIM_UNKNOWN", 404)
+        buffer = app.extensions.get("developer_observations")
+        if buffer is None:
+            return invoke_operation(service, operation)
+        started = monotonic()
+        with capture() as trace:
+            try:
+                response = make_response(invoke_operation(service, operation))
+            except HTTPException as exc:
+                buffer.record("tls", "denied" if 400 <= exc.code < 500 else "error",
+                              (monotonic() - started) * 1000, "HTTP_REJECTED",
+                              trace=trace, operation=service + "/" + operation)
+                raise
+            except Exception:
+                buffer.record("tls", "error", (monotonic() - started) * 1000,
+                              trace=trace, operation=service + "/" + operation)
+                raise
+            code = response.status_code
+            outcome = "accepted" if 200 <= code < 300 else ("denied" if 400 <= code < 500 else "error")
+            reason = None
+            if outcome != "accepted":
+                payload = response.get_json(silent=True)
+                reason = payload.get("error") if isinstance(payload, dict) else "HTTP_REJECTED"
+            buffer.record("tls", outcome, (monotonic() - started) * 1000, reason,
+                          trace=trace, operation=service + "/" + operation)
+            return response
+
+    def invoke_operation(service, operation):
+        """保留原合成業務流程，觀測器不變更回應或授權決策。"""
         expected = session.get("csrf", "")
         supplied = request.headers.get("X-CSRF-Token", "")
         if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):

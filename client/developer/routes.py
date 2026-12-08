@@ -5,6 +5,9 @@
 """
 import ipaddress
 import secrets
+from time import monotonic
+
+from ..services.registry import service_catalog
 
 from flask import Blueprint, abort, current_app, jsonify, request
 
@@ -40,8 +43,15 @@ def restrict_access():
 def status():
     """回傳白名單設定及被動觀測快照；不建立任何 socket 或執行指令。"""
     config = current_app.config
+    simulation = config["BACKEND_MODE"] == "simulation"
+    snapshot = current_app.extensions.get("developer_state_snapshot")
     return jsonify({
         "schema_version": 1,
+        "environment": "simulation" if simulation else "formal",
+        "measurement_scope": "simulation_http_operation" if simulation else "login_adapter",
+        "runtime": {"uptime_seconds": round(max(0, monotonic() - current_app.extensions["developer_started"]), 3)},
+        "service_catalog": service_catalog(),
+        "state": snapshot() if snapshot else {},
         "scope": "local_process",
         "monitoring": "passive",
         "backend_status": "not_probed",

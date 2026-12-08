@@ -49,3 +49,29 @@ loopback 檢查不是代理隔離的替代品，應同時保護權杖及監聽�
 ## TLS-002：相容的 Schema v1 擴充
 
 事件新增 phase_ms（connect、handshake、send、receive）及 tls_version（實際協商版本或 null）。失敗階段仍記錄耗時，未執行階段不出現；Mock 不產生網路階段。connect 含名稱解析/建立連線，receive 含遠端處理等待；不是純 RTT。原欄位不變，UI 可選擇呈現新欄位。
+
+## DEV-002｜四功能及安全狀態觀測
+
+保留 Schema v1 既有欄位，新增 environment、measurement_scope、runtime.uptime_seconds、
+service_catalog、state。正式模式仍以登入適配器為計時範圍；合成模式則量測已知 HTTP
+操作（包含 CSRF/授權拒絕及本機 Session 處理），兩者不可直接比較。
+service_catalog 仍是正式契約狀態，並不因合成成功而開放正式工具。
+observations 新增 by_operation、latency（最近視窗 nearest-rank P50/P95/P99，空視窗 null）、
+tls_versions（實際協商版本）、reasons（固定拒絕/錯誤代碼）。原 errors 仍只計 error。
+events 新增 reason_code；不記錄未知操作原文。mode=tls 表示配置，不表示已連線；
+未嘗試網路的拒絕沒有 phase_ms 或實際版本（phase_ms 為空物件）。
+TLS 階段屬最近一次傳輸；若同操作內有補償撤銷，可能反映最後一次交換。
+正式 state.sessions 提供符合目前認證範圍的有效 Session 數與容量、生命週期累積計數；
+expired_pruned 僅計已實際清除者。login_limiter 提供允許/拒絕次數與近期來源總數，
+不提供任何帳號或 IP。合成 state 僅提供本機映射數與同程序合成後端的帳號、
+有效權杖及聊天總數，不回傳內容或任何識別碼。各子快照不是全域原子交易。
+所有資料為本程序記憶體；不提供 CPU/RAM、正式 Server 健康探測或永久日誌。
+
+合成診斷預設停用。明確使用以下本機指令：
+```powershell
+$env:DEVELOPER_TOKEN = (python -c "import secrets; print(secrets.token_urlsafe(32))")
+python -m client.sim_demo --developer
+```
+使用同一臨時權杖（勿放入 URL/HTML/Git）向 http://127.0.0.1:5001/developer/api/status
+發送 Authorization: Bearer <TOKEN>。不使用一般帳號 Cookie 進行診斷授權。
+不新增公開監聽，不改原有正式模式。診斷是 JSON 資料介面，未製作正式 Developer Console 外觀。

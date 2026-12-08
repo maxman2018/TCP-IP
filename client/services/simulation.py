@@ -47,6 +47,15 @@ class SimulationState:
         self._messages = deque(maxlen=100)
         self._next_message = 1
 
+    def snapshot(self):
+        """同程序合成狀態的唯讀總量，不回傳聊天、帳號或權杖。"""
+        with self._lock:
+            now = monotonic()
+            return {"accounts_count": len(self._users),
+                    "active_backend_sessions": sum(expiry > now for _, expiry in self._sessions.values()),
+                    "chat": {"retained_messages": len(self._messages),
+                             "sent_total": self._next_message - 1, "capacity": self._messages.maxlen}}
+
     @staticmethod
     def _fields(arguments, names):
         """只接受該操作的指定參數，不接受多餘欄位或任意 JSON。"""

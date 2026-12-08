@@ -53,3 +53,7 @@ SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions
 ## WEB-004 功能驗證頁
 
 啟動 client.sim_demo 後可開啟 http://127.0.0.1:5001/ui ，透過純功能表單驗證四項合成服務。共用 JS 使用同源相對 URL、CSRF 及可停止輪詢。不是正式視覺原稿或正式 Server API。詳見 [UI_INTEGRATION.md](../UI_INTEGRATION.md)。
+
+## DEV-002（可選診斷）
+
+可使用 `python -m client.sim_demo --developer` 與獨立 DEVELOPER_TOKEN 開啟本機唯讀診斷。只回傳固定操作名稱、延遲、實際 TLS 版本及合成狀態總量，非正式 Server 資訊。詳見 [Developer API](../developer/README.md)。

@@ -19,7 +19,21 @@ KNOWN_CODES = frozenset({
     "NET_000", "NET_TIMEOUT", "NET_REFUSED", "NET_EOF", "NET_IO", "NET_CONFIG",
     "PROTO_REQUEST", "PROTO_REQUEST_SIZE", "PROTO_RESPONSE_SIZE", "PROTO_JSON",
     "PROTO_LOGIN", "TLS_CONFIG", "TLS_CERT", "TLS_IO",
+    "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY",
+    "SIM_CSRF", "SIM_ALREADY_AUTHENTICATED", "SIM_TRANSPORT", "SIM_PROTOCOL",
+    "HTTP_REJECTED",
 })
+
+# 固定操作名稱，不允許使用者輸入成為事件標籤。
+OPERATIONS = frozenset({"login", "auth/register", "auth/login", "auth/logout",
+                        "knowledge/search", "chat/send", "chat/poll", "password/generate"})
+
+
+def latency_summary(values):
+    """最近視窗的 nearest-rank 百分位；空樣本回傳 null。"""
+    ordered = sorted(values)
+    return {f"p{p}_ms": ordered[max(0, math.ceil(p * len(ordered) / 100) - 1)]
+            if ordered else None for p in (50, 95, 99)}
 
 
 class ObservationBuffer:
@@ -31,8 +45,12 @@ class ObservationBuffer:
         self._sequence = 0
         self._limit = limit
 
-    def record(self, mode, outcome, duration_ms, code=None, *, trace=None):
-        """寫入一筆登入適配器結果；僅保留白名單欄位。"""
+    def record(self, mode, outcome, duration_ms, code=None, *, trace=None, operation="login"):
+        """寫入一筆操作結果；僅保留白名單欄位。"""
+        operation = operation if isinstance(operation, str) and operation in OPERATIONS else "unknown"
+        duration_ms = (duration_ms if type(duration_ms) in (int, float)
+                       and math.isfinite(duration_ms) and duration_ms >= 0 else 0)
+        reason = code if isinstance(code, str) and code in KNOWN_CODES else ("SYS_UNKNOWN" if code is not None else None)
         if mode not in ("mock", "tcp", "tls"):
             mode = "unknown"
         if outcome not in ("accepted", "denied", "error"):
@@ -53,10 +71,11 @@ class ObservationBuffer:
             self._events.append({
                 "sequence": self._sequence,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "operation": "login",
+                "operation": operation,
                 "mode": mode,
                 "outcome": outcome,
                 "error_code": code,
+                "reason_code": reason if outcome != "accepted" else None,
                 "duration_ms": round(max(0, duration_ms), 3),
                 "phase_ms": phases,
                 "tls_version": version,
@@ -71,6 +90,13 @@ class ObservationBuffer:
         errors = Counter(e["error_code"] for e in events if e["error_code"])
         modes = Counter(e["mode"] for e in events)
         durations = [e["duration_ms"] for e in events]
+        by_operation = {}
+        for operation in sorted({e["operation"] for e in events}):
+            subset = [e for e in events if e["operation"] == operation]
+            outcomes = Counter(e["outcome"] for e in subset)
+            by_operation[operation] = {"count": len(subset),
+                "outcomes": {k: outcomes[k] for k in ("accepted", "denied", "error")},
+                "latency": latency_summary([e["duration_ms"] for e in subset])}
         return {
             "capacity": self._limit,
             "observed_total": total,
@@ -80,6 +106,10 @@ class ObservationBuffer:
             "by_mode": dict(modes),
             "errors": dict(errors),
             "mean_duration_ms": round(sum(durations) / len(durations), 3) if durations else None,
+            "latency": latency_summary(durations),
+            "by_operation": by_operation,
+            "tls_versions": dict(Counter(e["tls_version"] for e in events if e["tls_version"])),
+            "reasons": dict(Counter(e["reason_code"] for e in events if e["reason_code"])),
             "events": events,
         }
 
