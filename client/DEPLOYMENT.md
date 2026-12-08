@@ -44,3 +44,7 @@ WEB_TRUSTED_HOSTS 設定正式網域；TCP_HOST/TCP_PORT 指向已授權的後�
 ## AUTH-001 部署限制
 
 本機 Session/登入限流為單程序記憶體；反向代理直接來源可能共享限流額度。正式部署前需核定可信代理、集中狀態、帳號限流及後端權杖撤銷，不可直接視為公開服務驗收完成。
+
+## SEC-001 正式部署門檻（取代舊本機 WSGI 驗證指令）
+
+`python -m client.deploy` 只允許 proxy 設定，不再支援 local/mock。一般本機開發使用 `python -m client.app`。正式模式必須使用 TCP/TLS、明確持久金鑰、明確 Host 白名單、host-only Secure HttpOnly Cookie，且不得啟用 debug/test/developer。Waitress 固定 loopback，限制 4 執行緒、64 連線、16 KiB 標頭、最多 8 KiB 本文、15 秒閒置清理；不採信轉送標頭。反向代理 HTTPS、HSTS、真實來源限流與部署安全驗收仍未完成。

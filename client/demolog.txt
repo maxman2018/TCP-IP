@@ -178,3 +178,10 @@
 - 新增 SECURITY_ROADMAP.md，規劃 ASVS 5.0 適用控制、威脅模型、核心/挑戰/評測/管理區域隔離、權限、配額、事件監控及上線門檻；CTF-001/002 與 JUDGE-001 為後續規劃，不變更現行四項 Type。
 - 靜態核對發現 client.deploy 未強制 proxy profile；列入 SEC-001/RUN-001 fail-closed 驗證，尚未修正。既有 TLS 不等同雙向服務驗證或正式業務授權。
 - 本次只修改我方規劃文件及 README，未執行新增測試，未啟用 CTF、任意程式執行、外網部署或修改同儕後端與根 demolog/main。
+
+[2026-12-09] SEC-001-A/B — 正式部署 fail-closed 與 HTTP 邊界強化
+- 新增專案安全控制追蹤（非 ASVS 合規聲明）。
+- 正式入口拒絕 local/mock、debug/test/developer、明文 TCP、弱化 Cookie 設定；重新驗證配置，固定 loopback 與 Waitress 資源限制，不採信轉送標頭。
+- 強化 Cookie、Host 白名單、表單欄位與類型、過大本文、明示跨站寫入及安全標頭。
+- 新增 14 項安全負向測試；CI 待驗。此前提交腳本語法錯誤，未造成遠端異動。
+- 未修改同儕後端/共同協定/HTML/CSS，未啟用 CTF 或外網部署。代理、實際 TLS 後端、壓力與獨立安全驗收仍待完成。

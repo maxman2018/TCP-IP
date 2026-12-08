@@ -1,5 +1,6 @@
 """集中管理前端設定及部署條件，避免在各模組硬編碼主機與連接埠。"""
 import math
+import re
 import os
 import secrets
 
@@ -38,6 +39,11 @@ def load_config():
         "TCP_SERVER_NAME": os.getenv("TCP_SERVER_NAME") or None,
         "WEB_PORT": int(os.getenv("WEB_PORT", "5000")),
         "MAX_CONTENT_LENGTH": 8192,
+        "MAX_FORM_MEMORY_SIZE": 8192,
+        "MAX_FORM_PARTS": 16,
+        "SESSION_COOKIE_NAME": "__Host-tcpip_session" if profile == "proxy" else "session",
+        "SESSION_COOKIE_PATH": "/",
+        "SESSION_COOKIE_DOMAIN": None,
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": profile == "proxy",
@@ -79,6 +85,31 @@ def validate_config(config):
         key = config["SECRET_KEY"]
         if not config["SECRET_EXPLICIT"] or not isinstance(key, str) or len(key) < 32:
             raise ValueError("proxy requires persistent WEB_SECRET_KEY (at least 32 characters)")
-        if not config["SESSION_COOKIE_SECURE"]:
-            raise ValueError("proxy requires Secure cookies")
+        # 正式入口只允許明確安全設定，不接受字串等 truthy 替代值。
+        if config["TCP_TLS"] is not True or config["SECRET_EXPLICIT"] is not True:
+            raise ValueError("proxy requires explicit TLS and persistent secret")
+        if config["DEVELOPER_MODE"] is not False or config.get("DEBUG"):
+            raise ValueError("proxy rejects developer/debug mode")
+        if config.get("SECRET_KEY_FALLBACKS"):
+            raise ValueError("proxy rejects fallback signing keys")
+        if (config["SESSION_COOKIE_SECURE"] is not True
+                or config["SESSION_COOKIE_HTTPONLY"] is not True
+                or config["SESSION_COOKIE_SAMESITE"] not in ("Lax", "Strict")
+                or config.get("SESSION_COOKIE_DOMAIN") is not None
+                or config.get("SESSION_COOKIE_PATH") != "/"
+                or config.get("SESSION_COOKIE_NAME") != "__Host-tcpip_session"):
+            raise ValueError("proxy requires host-only Secure HttpOnly session cookie")
+        hosts = config["TRUSTED_HOSTS"]
+        if not isinstance(hosts, (list, tuple)) or not hosts:
+            raise ValueError("proxy requires explicit trusted hosts")
+        for host in hosts:
+            if (not isinstance(host, str) or len(host) > 253
+                    or not all(re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label)
+                               for label in host.split("."))):
+                raise ValueError("proxy trusted hosts must be exact DNS names or IPv4")
+        for name, maximum in (("MAX_CONTENT_LENGTH", 8192),
+                              ("MAX_FORM_MEMORY_SIZE", 8192), ("MAX_FORM_PARTS", 16)):
+            value = config.get(name)
+            if type(value) is not int or not 1 <= value <= maximum:
+                raise ValueError("proxy request limits exceed policy")
         # 此處只驗證配置，不代表後端 TLS、身分驗證或反向代理已通過實測。

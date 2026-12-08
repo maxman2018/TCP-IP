@@ -137,3 +137,7 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 ## SEC-000｜長期安全架構方向
 
 本專題亦為後續資安社團網站的基礎。[安全架構與威脅模型](client/SECURITY_ROADMAP.md) 記錄 ASVS 導向安全目標、正式平台與 CTF/測資隔離、研發優先順序及部署門檻。未來 CTF/評測功能不納入現行四項 Type 的正式契約；本階段未啟用不可信執行或公開部署。
+
+### SEC-001 安全控制
+
+正式 WSGI 入口僅允許 proxy + TCP/TLS；local/mock 請使用 `python -m client.app`。安全控制追蹤：[client/SECURITY_CONTROLS.md](client/SECURITY_CONTROLS.md)。尚未核准對外部署。

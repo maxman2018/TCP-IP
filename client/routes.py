@@ -31,7 +31,17 @@ def register_routes(app):
             session["csrf"] = secrets.token_urlsafe(32)
         return session["csrf"]
 
-    def verify_csrf():
+    def verify_form(fields):
+    """拒絕不必要的內容類型、未知欄位與重複欄位。"""
+    if not request.mimetype:
+        abort(400)
+    if request.mimetype != "application/x-www-form-urlencoded":
+        abort(415)
+    if set(request.form) != set(fields) or any(len(request.form.getlist(k)) != 1 for k in fields):
+        abort(400)
+
+
+def verify_csrf():
         """拒絕缺少或不相符的 POST 表單權杖。"""
         expected = session.get("csrf")
         actual = request.form.get("csrf", "")
@@ -71,6 +81,7 @@ def register_routes(app):
         status = 200
         retry_after = 0
         if request.method == "POST":
+            verify_form(("csrf", "account", "password"))
             verify_csrf()
             account = request.form.get("account", "").strip()
             password = request.form.get("password", "")
@@ -122,6 +133,7 @@ def register_routes(app):
     @app.post("/logout")
     def logout():
         """驗證 CSRF 後撤銷本機映射，尚不代表後端 Token 撤銷。"""
+        verify_form(("csrf",))
         verify_csrf()
         sessions.revoke(session.get("sid"))
         session.clear()

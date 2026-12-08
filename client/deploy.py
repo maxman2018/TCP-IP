@@ -1,16 +1,30 @@
-"""正式 WSGI 服務入口（部署準備模組，不會自動對外發布）。
-
-Waitress 固定監聽 loopback；日後由同一主機上的 HTTPS 反向代理轉送。
-部署前必須完成 DEPLOYMENT.md 的安全驗收，不可直接轉發至開發模式。
-"""
+"""正式部署入口；只在本機接收 HTTPS 反向代理轉送。"""
 from .app import create_app
+from .config import validate_config
+
+
+def deployment_options(app):
+    """監聽前再次檢查，不以轉送標頭作為可信來源。"""
+    config = app.config
+    if config["WEB_PROFILE"] != "proxy" or config.get("DEBUG") or config.get("TESTING"):
+        raise ValueError("deployment requires non-debug proxy profile")
+    validate_config(config)
+    return {
+        "host": "127.0.0.1", "port": config["WEB_PORT"],
+        "threads": 4, "connection_limit": 64,
+        "channel_timeout": 15, "cleanup_interval": 5,
+        "max_request_header_size": 16384,
+        "max_request_body_size": config["MAX_CONTENT_LENGTH"],
+        "trusted_proxy": None, "clear_untrusted_proxy_headers": True,
+        "expose_tracebacks": False,
+    }
 
 
 def main():
-    """啟動 Waitress，沿用集中設定；不接受公開監聽位址。"""
     from waitress import serve
     app = create_app()
-    serve(app, host="127.0.0.1", port=app.config["WEB_PORT"], threads=4)
+    options = deployment_options(app)
+    serve(app, **options)
 
 
 if __name__ == "__main__":

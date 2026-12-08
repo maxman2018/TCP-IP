@@ -137,3 +137,7 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 ## 長期安全研發基準
 
 [SECURITY_ROADMAP.md](SECURITY_ROADMAP.md)：資安社團平台的威脅模型、信任邊界及待驗收安全控制。優先複審正式啟動、授權與隔離；CTF/測資執行屬後續獨立研發，未實作。
+
+### SEC-001 安全控制
+
+正式 WSGI 入口僅允許 proxy + TCP/TLS；local/mock 請使用 `python -m client.app`。安全控制追蹤：[SECURITY_CONTROLS.md](SECURITY_CONTROLS.md)。尚未核准對外部署。
