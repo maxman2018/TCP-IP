@@ -78,3 +78,5 @@ DEV-001 程式基準 35874cbfc96a30772f5261be4fdb174dd4ba17b4：GitHub Actions r
 ## TLS-001｜獨立 TLS 雙端驗證
 
 新增 [security_transport](security_transport/README.md) 的 TLS Server 封裝、隔離示範後端與測試憑證工具；沿用原 Client 及既有協定，不修改同儕 Server。新增 12 項測試，總數 61，CI 結果待確認。MVP 明文 loopback 模式保持可用，外網尚未部署。
+
+TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions run 48119757585，Windows/Linux Python 3.13 各 Ran 61 tests / OK，包含 TLS 1.2/1.3、憑證負向測試、真實 loopback 與 Flask 到合成 TLS 後端。無跳過紀錄；不代表同儕正式後端、正式憑證或外網驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48119757585)。

@@ -55,3 +55,5 @@ TLS 交握後才讀取 JSON；TLS 失敗不改走明文。保留原有明文服�
 
 CI 自動產生臨時憑證，驗證有效憑證、錯誤 CA、錯誤主機名、過期憑證、明文拒絕、
 TLS 1.2/1.3、異常 JSON/長度及 Flask 至 TLS 合成後端。無真實帳密或固定私鑰。
+
+TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions run 48119757585，Windows/Linux Python 3.13 各 Ran 61 tests / OK，包含 TLS 1.2/1.3、憑證負向測試、真實 loopback 與 Flask 到合成 TLS 後端。無跳過紀錄；不代表同儕正式後端、正式憑證或外網驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48119757585)。
