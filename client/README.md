@@ -83,3 +83,7 @@ TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions r
 ## 開發紀錄分工
 
 我方 WEB、QA、NET、DEV、TLS、部署準備及文件更新均追加至 [client/demolog.txt](demolog.txt)，保留原有紀錄；根目錄 [demolog.txt](../demolog.txt) 由後端組維護，不再混合寫入。
+
+## 一鍵式 TLS 展示（TLS-002）
+
+安裝 `python -m pip install -r client/requirements-test.txt` 後，執行 `python -m client.demo`。開啟 http://127.0.0.1:5000 ，使用 demo/demo。此入口固定使用臨時憑證及合成後端，預設不開啟 Developer API；不代表真實工具功能完成。Ctrl+C 停止並清理臨時資源。開發者 API 新增階段耗時與實際協商版本，既有欄位維持相容。

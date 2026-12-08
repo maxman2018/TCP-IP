@@ -9,6 +9,8 @@ import socket
 import ssl
 import time
 
+from .transport_trace import phase, negotiated
+
 # 位元組上限包含 LF；此處只限制前端，後端須自行實作對應防護。
 MAX_REQUEST = 8192
 MAX_RESPONSE = 65536
@@ -68,9 +70,11 @@ def read_line(conn, deadline):
 
 def exchange(conn, data, deadline):
     """送出完整請求後讀取一筆回應；共用同一個單調時鐘截止時間。"""
-    conn.settimeout(remaining(deadline))
-    conn.sendall(data)
-    return read_line(conn, deadline)
+    with phase("send"):
+        conn.settimeout(remaining(deadline))
+        conn.sendall(data)
+    with phase("receive"):
+        return read_line(conn, deadline)
 
 
 def reject_constant(_value):
@@ -98,10 +102,15 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
 
     deadline = time.monotonic() + timeout
     try:
-        with socket.create_connection((host, port), timeout=remaining(deadline)) as raw:
+        with phase("connect"):
+            raw = socket.create_connection((host, port), timeout=remaining(deadline))
+        with raw:
             raw.settimeout(remaining(deadline))
             if context:
-                with context.wrap_socket(raw, server_hostname=server_name or host) as conn:
+                with phase("handshake"):
+                    conn = context.wrap_socket(raw, server_hostname=server_name or host)
+                with conn:
+                    negotiated(conn.version())
                     line = exchange(conn, data, deadline)
             else:
                 line = exchange(raw, data, deadline)

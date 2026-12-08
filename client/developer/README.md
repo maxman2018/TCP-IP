@@ -45,3 +45,7 @@ Invoke-RestMethod http://127.0.0.1:5000/developer/api/status -Headers @{Authoriz
 proxy 模式禁止啟用；本機模式也不得由反向代理或通道轉發開發者路由。
 loopback 檢查不是代理隔離的替代品，應同時保護權杖及監聽介面。
 未來需要跨程序監控、TLS 階段計時或真實後端狀態時另行擴充。
+
+## TLS-002：相容的 Schema v1 擴充
+
+事件新增 phase_ms（connect、handshake、send、receive）及 tls_version（實際協商版本或 null）。失敗階段仍記錄耗時，未執行階段不出現；Mock 不產生網路階段。connect 含名稱解析/建立連線，receive 含遠端處理等待；不是純 RTT。原欄位不變，UI 可選擇呈現新欄位。

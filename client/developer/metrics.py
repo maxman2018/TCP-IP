@@ -5,11 +5,14 @@
 統計屬於目前程序的最近 N 筆資料，不是整個系統的永久日誌。
 """
 from collections import Counter, deque
+from copy import deepcopy
+import math
 from datetime import datetime, timezone
 from threading import Lock
 from time import monotonic
 
 from ..transport import BackendError
+from ..transport_trace import capture, PHASES, TLS_VERSIONS
 
 # 只允許既知代碼進入診斷資料；未知代碼統一折疊，避免意外洩漏文字。
 KNOWN_CODES = frozenset({
@@ -28,7 +31,7 @@ class ObservationBuffer:
         self._sequence = 0
         self._limit = limit
 
-    def record(self, mode, outcome, duration_ms, code=None):
+    def record(self, mode, outcome, duration_ms, code=None, *, trace=None):
         """寫入一筆登入適配器結果；僅保留白名單欄位。"""
         if mode not in ("mock", "tcp", "tls"):
             mode = "unknown"
@@ -38,6 +41,13 @@ class ObservationBuffer:
             code = code if isinstance(code, str) and code in KNOWN_CODES else "SYS_UNKNOWN"
         else:
             code = None
+        # 僅保存可信的固定階段欄位及有限數值；拒絕任意額外資料。
+        trace = trace or {}
+        phases = {k: v for k, v in trace.get("phases", {}).items()
+                  if k in PHASES and type(v) in (int, float) and math.isfinite(v) and v >= 0}
+        version = trace.get("tls_version")
+        if mode != "tls" or version not in TLS_VERSIONS:
+            version = None
         with self._lock:
             self._sequence += 1
             self._events.append({
@@ -48,12 +58,14 @@ class ObservationBuffer:
                 "outcome": outcome,
                 "error_code": code,
                 "duration_ms": round(max(0, duration_ms), 3),
+                "phase_ms": phases,
+                "tls_version": version,
             })
 
     def snapshot(self):
         """建立一致的獨立快照；回傳有限視窗統計，不暴露內部可變物件。"""
         with self._lock:
-            events = [dict(event) for event in self._events]
+            events = deepcopy(list(self._events))
             total = self._sequence
         counts = Counter(e["outcome"] for e in events)
         errors = Counter(e["error_code"] for e in events if e["error_code"])
@@ -85,14 +97,16 @@ def observe_login(app, authenticate, account, password):
     if mode == "tcp" and app.config["TCP_TLS"]:
         mode = "tls"
     started = monotonic()
-    try:
-        result = authenticate(app.config, account, password)
-    except BackendError as exc:
-        buffer.record(mode, "error", (monotonic() - started) * 1000, exc.code)
-        raise
-    except Exception:
-        # 不吞掉程式錯誤，不將例外文字送入診斷緩衝區。
-        buffer.record(mode, "error", (monotonic() - started) * 1000)
-        raise
-    buffer.record(mode, "accepted" if result else "denied", (monotonic() - started) * 1000)
-    return result
+    with capture() as trace:
+        try:
+            result = authenticate(app.config, account, password)
+        except BackendError as exc:
+            buffer.record(mode, "error", (monotonic() - started) * 1000, exc.code, trace=trace)
+            raise
+        except Exception:
+            # 不吞掉程式錯誤，不將例外文字送入診斷緩衝區。
+            buffer.record(mode, "error", (monotonic() - started) * 1000, trace=trace)
+            raise
+        buffer.record(mode, "accepted" if result else "denied",
+                      (monotonic() - started) * 1000, trace=trace)
+        return result
