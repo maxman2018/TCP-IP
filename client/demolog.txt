@@ -1,0 +1,65 @@
+# 前端與安全傳輸研發紀錄
+# 維護範圍：Flask、TCP Client、TLS 獨立封裝、QA、Developer API、部署準備及我方文件。
+# 根目錄 demolog.txt 保留後端組既有紀錄；不得在此改寫其他組員的紀錄。
+# 2026-12-09 由根目錄遷移 WEB-001 至 TLS-001 的完整原始紀錄，歷史內容未改寫。
+
+[2026-12-08] WEB-001｜前端基礎架構
+- 新增 Flask 應用、Jinja 登入／控制台、CSS、Mock/TCP 登入適配及回歸測試。
+- 建立 dev/frontend 分支；保留原有 CLI、後端及共同協定。
+- 提交 f0b476deeeebb3ccd6226e1c82a35cb778b8a608；實機測試待執行。
+
+[2026-12-08] WEB-002｜可維護性、文件治理與部署準備
+- 將集中設定、HTTP 路由、後端適配及 TCP 傳輸拆成 config.py、routes.py、backend.py、tcp_client.py；app.py 僅負責組裝。
+- 補充繁體中文模組說明、函式職責、模板及 CSS 註解，保留既有 CLI。
+- 新增 deploy.py、requirements-deploy.txt、.env.example 與 DEPLOYMENT.md，預留 Waitress/HTTPS 反向代理與 TCP TLS；預設仍為 loopback。
+- 增加安全標頭、模式隔離及 proxy 設定檢查；禁止 mock 或明文 TCP 用於 proxy 模式。
+- 更新根 README.md、前端 README.md 及本紀錄；新增設定與模式回歸測試，共 11 個測試案例待執行。
+- 未修改 server/、common/、protocol.json 或既有 client/client.py；未合併 main、未對外部署。
+- 限制：校方 PDF 尚未完成解析；後端尚不支援 TLS、完整授權與多客戶端；本次未執行實機或外網安全驗收。
+
+[2026-12-09] QA-001｜自動化測試基準
+- 新增 .github/workflows/frontend-tests.yml，Windows/Linux Python 3.13，安裝前端與部署依賴、pip check、語法與 unittest。
+- 基準為 WEB-002 2108fb17e7592a2ac64c092789436a02c980ebdd 的 11 個案例；執行結果待 CI 證據。
+- 更新兩份 README，保留既有 HTML/CSS、CLI、server/common 及通訊協定。
+
+[2026-12-09] QA-001｜基準驗證結果
+- GitHub Actions run 48109254040：Windows/Linux 各 Ran 11 tests / OK，基準回歸通過；尚非真實後端整合驗收。
+
+[2026-12-09] NET-001｜舊協定傳輸穩固化
+- 新增 client/transport.py，將 TCP/TLS 收送與登入協定分離；保留 type:1、UTF-8 JSON 與 LF。
+- 新增累積收送期限、請求/回應大小上限、EOF/JSON/TLS/連線錯誤代碼；不重試、不降級明文。
+- TCP_TIMEOUT 集中配置，新增 19 項回歸及合成 loopback 測試（總數 30）；待本次 CI 結果。
+- 更新 README、前端 README 與設定範例；不修改 HTML/CSS、既有 CLI、server/common 或 protocol.json；不部署外網。
+- 完整 TLS Server、開發者頁面與真實後端整合仍未完成。
+
+[2026-12-09] NET-001｜遠端驗證結果
+- NET-001 程式基準 ab4ede5c80dff0ba18cc9720f67e3f5e2bc9dd48：GitHub Actions run 48109748309，Windows 與 Linux Python 3.13 各 Ran 30 tests / OK。測試包含合成 loopback 與 Flask test_client，不等同真實後端、瀏覽器、完整 TLS 交握或外網部署驗收。
+- 此次只補登文件證據，未修改受測程式碼；main 與同儕程式維持不變。
+
+[2026-12-09] DEV-001｜被動開發者診斷核心
+- 新增 client/developer/：Blueprint、有限觀測緩衝區、獨立權杖與本機存取限制、API v1 文件。
+- 登入適配器新增被動計時及結果分類，Mock、TCP、TLS 模式分開，不主動建立診斷連線、不保存帳密或原始封包。
+- 預設停用；proxy 模式禁止啟用；保留既有登入及傳輸協定，不修改 HTML/CSS、CLI、server/common。
+- 新增 19 個測試（總數 49），更新根 README、前端 README、設定範例；CI 結果待確認。
+- 尚未製作開發者 HTML/CSS、TLS Server、主動健康檢查或外網部署。
+
+[2026-12-09] DEV-001｜驗證結果
+- DEV-001 程式基準 35874cbfc96a30772f5261be4fdb174dd4ba17b4：GitHub Actions run 48118604520，Windows/Linux Python 3.13 各 49/49 PASS，包含 19 個新增診斷測試。未驗證真實後端、完整 TLS 交握、瀏覽器 UI 或外網部署。
+- 僅補登文件，不修改已受測程式；HTML/CSS、CLI、server/common、protocol.json 與 main 保持不變。
+
+[2026-12-09] TLS-001｜獨立安全傳輸及隔離驗證
+- 新增 security_transport/：TLS Server 封裝、短效測試 CA/憑證工具、loopback 示範後端、中文整合說明。
+- 沿用既有 TLS Client 與舊 JSON/LF/type:1 協定；最低 TLS 1.2、憑證驗證、單次連線、大小限制及 I/O 期限，不回退明文。
+- 測試憑證執行時產生；CA 私鑰不落盤，server.key 不提交。新增測試專用 cryptography 依賴與 12 項測試（總數 61），更新 CI；結果待驗證。
+- 同步 README、前端 README、DEPLOYMENT.md；不修改 HTML/CSS、原始 CLI、server/common、protocol.json 或 main，不對外部署。
+- 正式後端整合、憑證正式治理、公開認證與外網安全仍未完成。
+
+[2026-12-09] TLS-001｜遠端驗證結果
+- TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions run 48119757585，Windows/Linux Python 3.13 各 Ran 61 tests / OK，包含 TLS 1.2/1.3、憑證負向測試、真實 loopback 與 Flask 到合成 TLS 後端。無跳過紀錄；不代表同儕正式後端、正式憑證或外網驗收。
+- 僅補登文件，未修改受測程式，未部署外網。
+
+[2026-12-09] DOC-001｜前後端開發紀錄分離
+- 將我方既有 WEB/QA/NET/DEV/TLS 紀錄完整遷移至 client/demolog.txt。
+- 根目錄 demolog.txt 恢復為原始後端組紀錄（與分支基準原檔完全一致）。
+- README 與 client/README.md 更新紀錄索引及維護分工；未修改任何執行程式、協定、測試或 UI。
+- 後續我方更新一律追加 client/demolog.txt；後端組繼續自行維護根目錄 demolog.txt。

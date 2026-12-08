@@ -18,7 +18,8 @@ Browser ── HTTP ── Flask Web Client ── TCP/JSON ── Backend Serve
 | common/ | 共同通訊工具 |
 | protocol.json | 共同協定草案，待全組核定 |
 | school tips/ | 校方專題文件 |
-| demolog.txt | 保留既有紀錄並追加每次開發變更 |
+| demolog.txt | 後端組既有開發紀錄，由後端組維護 |
+| client/demolog.txt | 我方 Flask、TCP Client、TLS、QA、診斷與部署研發紀錄 |
 
 ## 目前狀態
 
@@ -47,14 +48,15 @@ $env:BACKEND_MODE = "mock"
 共同協定變更須事先確認，避免前後端不相容。
 開發使用獨立分支，確認測試結果再提請合併。
 新增模組需說明職責、輸入輸出、錯誤處理與測試方式。
-每次更新應追加 demolog.txt，必要時同步修訂 README；保留舊紀錄。
+我方每次更新應追加 client/demolog.txt，必要時同步修訂 README；根目錄 demolog.txt 由後端組獨立維護，保留各自歷史紀錄。跨組整合事項由各組記錄自己的變更與驗證證據。
 不得提交真實帳密、私鑰、虛擬環境或 Python 暫存檔。
 
 ## 文件索引
 
 - [前端開發及操作指南](client/README.md)
 - [部署準備及安全驗收](client/DEPLOYMENT.md)
-- [開發紀錄](demolog.txt)
+- [後端開發紀錄](demolog.txt)
+- [前端與安全傳輸開發紀錄](client/demolog.txt)
 - [校方專題文件](school%20tips/)
 
 ## QA-001｜自動化驗證
