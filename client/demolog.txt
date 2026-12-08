@@ -187,3 +187,5 @@
 - 未修改同儕後端/共同協定/HTML/CSS，未啟用 CTF 或外網部署。代理、實際 TLS 後端、壓力與獨立安全驗收仍待完成。
 
 - SEC-001-A/B R1：提交後逐檔核對發現巢狀路由函式縮排錯誤，已修正；登出測試改由 dashboard 取得 CSRF，移除舊 local WSGI 指令。待 CI。
+
+- SEC-001-A/B R1 驗證（受測提交 922b43fb3d3a13b144189b1d758e0d060f6623c5）：QA 48138120669 Linux/Windows 各 Python 139/139 + JS 7/7；稽核 48138120777 綜合 85.40%（行 996/1142、分支 256/324）、Ruff 0、Bandit 既有 LOW 3、8 項部署依賴當次無已知漏洞，artifact 16202828095 / 13464 bytes，FINDINGS。E2E 48138120714 查核時 Chromium 雙平台驗收步驟成功，Firefox/WebKit 與完整 job 待核；前輪 48134583419 Firefox/WebKit 已取消。正式代理/後端及壓力測試仍未驗收，不核准外網部署。

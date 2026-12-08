@@ -4,14 +4,14 @@
 
 | 控制 | 要求 | 驗證方式 | 本次提交狀態 |
 |---|---|---|---|
-| SC-DEP-01 | 正式入口僅接受 proxy + TCP/TLS、非 debug/test | 啟動前拒絕測試、重新驗證設定 | 待 CI |
-| SC-DEP-02 | 固定 loopback、有限連線/執行緒/標頭/本文大小、閒置逾時 | Waitress Adjustments 與選項驗證 | 待 CI；壓力測試未完成 |
-| SC-SES-01 | 正式 Cookie host-only、Secure、HttpOnly、SameSite | 設定負向測試、Set-Cookie | 待 CI |
-| SC-HTTP-01 | 明確 Host 白名單、拒絕萬用規則 | 設定及請求負向測試 | 待 CI |
-| SC-HTTP-02 | 拒絕額外/重複欄位與不必要的表單類型 | 登入、登出負向測試 | 待 CI |
-| SC-HTTP-03 | 跨站寫入拒絕、CSRF 獨立驗證 | Fetch Metadata / 既有 CSRF 測試 | 待 CI |
-| SC-HTTP-04 | CSP、COOP、Permissions-Policy | 錯誤回應標頭測試 | 待 CI |
-| SC-AUTH-01 | 本機 Session 撤銷及隔離 | 既有 AUTH/WEB 回歸 | 待本次 CI |
+| SC-DEP-01 | 正式入口僅接受 proxy + TCP/TLS、非 debug/test | 啟動前拒絕測試、重新驗證設定 | 回歸通過 |
+| SC-DEP-02 | 固定 loopback、有限連線/執行緒/標頭/本文大小、閒置逾時 | Waitress Adjustments 與選項驗證 | 回歸通過；壓力測試未完成 |
+| SC-SES-01 | 正式 Cookie host-only、Secure、HttpOnly、SameSite | 設定負向測試、Set-Cookie | 回歸通過 |
+| SC-HTTP-01 | 明確 Host 白名單、拒絕萬用規則 | 設定及請求負向測試 | 回歸通過 |
+| SC-HTTP-02 | 拒絕額外/重複欄位與不必要的表單類型 | 登入、登出負向測試 | 回歸通過 |
+| SC-HTTP-03 | 跨站寫入拒絕、CSRF 獨立驗證 | Fetch Metadata / 既有 CSRF 測試 | 回歸通過 |
+| SC-HTTP-04 | CSP、COOP、Permissions-Policy | 錯誤回應標頭測試 | 回歸通過 |
+| SC-AUTH-01 | 本機 Session 撤銷及隔離 | 既有 AUTH/WEB 回歸 | 回歸通過 |
 | SC-NET-01 | 真實後端 TLS 與授權 | 後端交付後聯合驗收 | 阻塞 |
 | SC-EDGE-01 | HTTPS、HSTS、可信代理、校園防火牆 | 真實代理/網路隔離驗證 | 阻塞 |
 | SC-CTF-01 | 核心平台、題目、評測與管理隔離 | 獨立威脅模型與環境驗收 | 尚未實作 |
@@ -21,3 +21,11 @@
 
 參考：https://owasp.org/www-project-application-security-verification-standard/  
 https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
+
+## SEC-001-A/B R1 驗證證據
+
+- 受測提交：`922b43fb3d3a13b144189b1d758e0d060f6623c5`。
+- Frontend QA [48138120669](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120669)：Linux / Windows 各 Python 139/139、JS 7/7 通過；新增安全測試 14 項。
+- Quality Audit [48138120777](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120777)：行 996/1142、分支 256/324，綜合 85.40%；Ruff 0，Bandit LOW 3（既有 B105，仍需保留複審），部署依賴 8 項當次未發現已知漏洞；報告 artifact 16202828095（13464 bytes），稽核狀態 FINDINGS，不是無風險宣告。
+- Browser E2E [48138120714](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120714)：查核時 Linux/Windows Chromium 驗收步驟成功；完整 job 與 Firefox/WebKit 尚待核對。前一輪 48134583419 的 Firefox/WebKit 已取消，不能視為通過。
+- 本次使用 Flask test_client、Waitress Adjustments 與既有合成服務；未實測正式代理、正式後端、資源壓力及 CTF 隔離。
