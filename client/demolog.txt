@@ -73,3 +73,9 @@
 [2026-12-09] TLS-002｜遠端驗證結果
 - TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions run 48121390480，Windows/Linux Python 3.13 各 Ran 67 tests / OK。新增真實 HTTP 至 TLS 合成後端登入、憑證失敗階段觀測、資料隔離及正常停止清理驗證；不代表正式後端或期末全功能驗收。
 - 僅補登我方文件；後端 demolog 保持原始 blob，不修改受測程式。
+
+[2026-12-09] WEB-003-P｜功能規劃與 Server 對接契約入口
+- 記錄 Type 1 帳號管理、Type 2 TCP/IP 或 Python 程式庫知識、Type 3 即時聊天、Type 4 密碼生成器及暫定 MySQL 帳號儲存。
+- 新增 client/SERVER_INTEGRATION.md，標明現有前端適配器、單次 TCP/TLS 傳輸、Server TLS 封裝及聯合測試入口，區分已實作與待核定契約。
+- 記錄聊天長連線限制、後端授權與舊登入相容性；視覺組提供原稿，由我方進行功能整合。
+- 僅更新文件與我方紀錄；未新增工具路由、未修改 server/common、protocol.json、根 demolog 或 main。

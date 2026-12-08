@@ -3,6 +3,10 @@
 本目錄由前端組維護。保留原有 CLI client.py，不修改 server/ 或 common/。
 目前 TLS-001 已通過 Windows/Linux 各 61 項 CI 測試；校方 PDF 與真實後端整合尚待核對。
 
+## Server 對接入口
+
+後端組及前端整合者請優先參閱 [SERVER_INTEGRATION.md](SERVER_INTEGRATION.md)。現有前端登入入口為 backend.authenticate，通用單次傳輸為 transport.request_json；Server TLS 封裝入口在 security_transport/tls_server.py。四項 Type 的功能對應已納入規劃，詳細欄位及聊天連線模式未核定。視覺組提供原稿，我方負責功能綁定與正式模板整合。
+
 ## 職責表
 
 | 檔案 | 職責 |

@@ -3,6 +3,10 @@
 以 Python TCP Socket 與 JSON 建立多功能服務系統，並以 Flask、HTML、CSS 提供瀏覽器操作介面。
 本文件為全組共用的專案入口；實際功能與評分要求仍以校方文件及組員共同確認的規格為準。
 
+## 前後端對接入口
+
+後端組請先閱讀 [Server 對接指南與 Type 1～4 規劃](client/SERVER_INTEGRATION.md)，包含現有通訊契約、TLS Server 封裝入口、待確認欄位與聯合測試流程。Type 1 帳號管理、Type 2 TCP/IP 或 Python 程式庫知識、Type 3 即時聊天、Type 4 密碼生成器；MySQL 暫定儲存帳號與密碼雜湊。詳細協定尚待共同確認。
+
 ## 系統架構與分工
 
 ```text
@@ -24,7 +28,7 @@ Browser ── HTTP ── Flask Web Client ── TCP/JSON ── Backend Serve
 ## 目前狀態
 
 前端分支 dev/frontend：已建立登入、登出、控制台骨架、Mock/TCP 適配層及部署準備模組。
-四項工具暫未定義，後端仍為單次登入雛形。本階段尚未取得實機驗收證據。
+四項功能對應已確認，詳細 JSON 契約與後端授權待共同核定；分支內的後端仍為單次登入雛形。本階段尚未取得實機驗收證據。
 目前以 Localhost 為開發目標；外網發布尚未完成，也未獲安全驗收。
 
 ## 快速啟動前端（Windows）
@@ -53,6 +57,7 @@ $env:BACKEND_MODE = "mock"
 
 ## 文件索引
 
+- [Server 對接指南與功能規劃](client/SERVER_INTEGRATION.md)
 - [前端開發及操作指南](client/README.md)
 - [部署準備及安全驗收](client/DEPLOYMENT.md)
 - [後端開發紀錄](demolog.txt)
