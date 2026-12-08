@@ -97,3 +97,5 @@ TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions r
 ## WEB-003-A/B 與 SIM-001-A｜服務架構
 
 已新增 [服務目錄及適配器](client/services/README.md)，提供登入後唯讀 GET /api/services 與 Jinja services 資料。未核定操作一律禁止正式派送。獨立記憶體合成服務提供四項功能的內部測試，不接入正式 Flask 或 Server，不代表完整合成網路環境。新增 18 項測試（總數 85），待 CI。
+
+WEB-003-A/B、SIM-001-A 程式基準 5fff8407167bc2cc7c669635a46c8aba7e0fff02：GitHub Actions run 48127699800，Windows/Linux Python 3.13 各 Ran 85 tests / OK（18 項新增）。服務目錄、正式准入及獨立合成服務行為通過；未驗證合成工具的 HTTP/TCP/TLS 端到端、正式後端、MySQL 或瀏覽器完整功能。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48127699800)。
