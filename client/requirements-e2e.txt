@@ -1,0 +1,3 @@
+# E2E-001：瀏覽器測試專用依賴，不加入正式服務環境。
+-r requirements-test.txt
+playwright==1.65.3

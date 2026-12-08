@@ -50,3 +50,7 @@ sim_ui.mjs 只負責此測試頁的事件與文字呈現，正式視覺整合時
 WEB-004-R1：測試頁表單明確使用 POST /ui 作為無 JS 時的拒絕入口（405），避免預設 GET 將欄位寫入 URL；JS 模組以 text/javascript 提供，靜態檔案測試使用 context manager 關閉回應。
 
 WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Actions run 48131298168，Windows/Linux 各 Python 113/113、Node 7/7 PASS；兩平台日誌均無 ResourceWarning。驗證正式模板契約、合成頁資源與 MIME、POST fallback、JS 模式隔離、CSRF、輪詢取消與去重；未驗證實際瀏覽器 DOM 操作、同儕視覺原稿或正式後端。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48131298168)。
+
+## E2E-001
+
+[瀏覽器測試](E2E_TESTING.md) 用於驗證真正 DOM 操作。舊分頁遭 SIM_CSRF 拒絕時，停止輪詢、清除舊結果並重新讀取 Session，不自動重送有副作用的操作。正式視覺原稿收到後須重新執行相應驗收。

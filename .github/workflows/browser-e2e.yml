@@ -1,0 +1,51 @@
+# E2E-001：瀏覽器測試獨立於既有 Python/Node 回歸，不使用正式 Server。
+name: Frontend Browser E2E
+on:
+  push:
+    branches: [dev/frontend]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: ${{ matrix.os }} / ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            browser: chromium
+          - os: ubuntu-latest
+            browser: firefox
+          - os: ubuntu-latest
+            browser: webkit
+          - os: windows-latest
+            browser: chromium
+    env:
+      WEB_PROFILE: local
+      BACKEND_MODE: mock
+      TCP_TLS: '0'
+      DEVELOPER_MODE: '0'
+      E2E_BROWSER: ${{ matrix.browser }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安裝瀏覽器測試專用依賴
+        run: python -m pip install -r client/requirements-e2e.txt
+      - name: 安裝 Linux 瀏覽器及系統依賴
+        if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: 安裝 Windows 瀏覽器
+        if: runner.os == 'Windows'
+        run: python -m playwright install ${{ matrix.browser }}
+      - name: 真實瀏覽器驗收
+        run: python -m unittest discover -s client/tests/e2e -v

@@ -23,7 +23,8 @@ function clearResults() {
 }
 
 function showError(err) {
-  if (err?.status === 401 && authenticated) {
+  // 其他分頁登入/登出會輪替 CSRF；先清除舊畫面再重新同步，不重送操作。
+  if ((err?.status === 401 && authenticated) || err?.code === "SIM_CSRF") {
     authenticated = false;
     clearResults();
     ready = false;

@@ -1,0 +1,199 @@
+"""E2E-001：真實瀏覽器、HTTP 與隔離 TLS 合成服務。
+
+不使用真實帳密、不探測同儕 Server、不保留含工作階段的 trace 或截圖。
+由環境變數 E2E_BROWSER 選擇單一瀏覽器；缺少瀏覽器視為測試失敗。
+"""
+from contextlib import contextmanager, ExitStack
+import os
+import re
+from threading import Thread
+import unittest
+
+from playwright.sync_api import sync_playwright, expect
+
+from client.demo import demo_environment
+from client.sim_demo import simulation_environment
+
+
+@contextmanager
+def running(environment):
+    """使用 OS 指派的本機埠；不啟動其他專案程序。"""
+    with environment(0) as (http, directory):
+        worker = Thread(target=http.serve_forever, kwargs={"poll_interval": 0.05})
+        worker.start()
+        try:
+            yield f"http://127.0.0.1:{http.server_port}"
+        finally:
+            http.shutdown()
+            worker.join(5)
+            if worker.is_alive():
+                raise RuntimeError("HTTP test server failed to stop")
+    if directory.exists():
+        raise RuntimeError("temporary TLS directory was not cleaned")
+
+
+class BrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        stack = ExitStack()
+        cls.addClassCleanup(stack.close)
+        cls.playwright = stack.enter_context(sync_playwright())
+        name = os.getenv("E2E_BROWSER", "chromium")
+        if name not in ("chromium", "firefox", "webkit"):
+            raise ValueError("unsupported E2E_BROWSER")
+        cls.browser = getattr(cls.playwright, name).launch(headless=True)
+        stack.callback(cls.browser.close)
+        print(f"E2E engine={name} version={cls.browser.version}", flush=True)
+
+    def page(self, base, *, javascript=True, narrow=False, context=None):
+        """每個使用者獨立 Cookie；拒絕測試頁意外請求其他網站。"""
+        if context is None:
+            context = self.browser.new_context(java_script_enabled=javascript,
+                viewport={"width": 375 if narrow else 1280, "height": 800})
+            self.addCleanup(context.close)
+            context.route("**/*", lambda route: route.continue_()
+                          if route.request.url.startswith(base + "/") else route.abort())
+        page = context.new_page()
+        page.set_default_timeout(10000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        self.addCleanup(lambda: self.assertEqual(errors, [], "browser JavaScript error"))
+        return page
+
+    @staticmethod
+    def fill_auth(page, form, account, password):
+        page.locator(f"#{form} [name=account]").fill(account)
+        page.locator(f"#{form} [name=password]").fill(password)
+        page.locator(f"#{form} button").click()
+
+    def sim_login(self, page, base, account="demo", password="demo"):
+        page.goto(base + "/ui")
+        expect(page.locator("#login-form button")).to_be_enabled()
+        self.fill_auth(page, "login-form", account, password)
+        expect(page.locator("#status")).to_have_text("合成登入成功")
+        expect(page.locator("#tools")).to_be_enabled()
+        expect(page.locator("#login-form [name=password]")).to_have_value("")
+
+    def test_formal_tls_login_logout_and_cookie_replay(self):
+        """正式模板以 TLS demo 後端驗證；撤銷後重放舊 Cookie 仍失敗。"""
+        with running(demo_environment) as base:
+            page = self.page(base)
+            page.goto(base + "/dashboard")
+            expect(page).to_have_url(base + "/login")
+            page.locator("#account").fill("demo")
+            page.locator("#password").fill("demo")
+            page.get_by_role("button", name="登入", exact=True).click()
+            expect(page).to_have_url(base + "/dashboard")
+            expect(page.get_by_text("你好，demo。")).to_be_visible()
+            expect(page.get_by_role("button", name="尚未開放")).to_have_count(4)
+            old = page.context.cookies()
+            page.get_by_role("button", name="登出", exact=True).click()
+            expect(page).to_have_url(base + "/login")
+            page.context.add_cookies(old)
+            page.goto(base + "/dashboard")
+            expect(page).to_have_url(base + "/login")
+
+    def test_simulation_register_knowledge_password_and_reload(self):
+        """窄視窗下透過真正 DOM 執行註冊、登入、查詢、密碼生成與重新載入。"""
+        with running(simulation_environment) as base:
+            page = self.page(base, narrow=True)
+            page.goto(base + "/ui")
+            expect(page.locator("#register-form button")).to_be_enabled()
+            expect(page.locator("#tools")).to_be_disabled()
+            self.fill_auth(page, "register-form", "browser-peer", "synthetic-pass")
+            expect(page.locator("#status")).to_have_text("合成帳號註冊完成")
+            expect(page.locator("#register-form [name=password]")).to_have_value("")
+            self.fill_auth(page, "login-form", "browser-peer", "wrong-pass")
+            expect(page.locator("#status")).to_have_text("操作失敗：SIM_AUTH")
+            self.fill_auth(page, "login-form", "browser-peer", "synthetic-pass")
+            expect(page.locator("#tools")).to_be_enabled()
+            page.locator("#knowledge-form [name=query]").fill("TCP")
+            page.locator("#knowledge-form button").click()
+            expect(page.locator("#knowledge-result")).to_contain_text("TCP")
+            page.locator("#password-form [name=length]").fill("24")
+            page.locator("#password-form button").click()
+            expect(page.locator("#password-result")).to_have_text(re.compile(r"^.{24}$"))
+            password = page.locator("#password-result").inner_text()
+            for category in (r"[a-z]", r"[A-Z]", r"[0-9]", r"[^a-zA-Z0-9]"):
+                self.assertRegex(password, category)
+            page.reload()
+            expect(page.locator("#tools")).to_be_enabled()
+            expect(page.locator("#password-result")).to_be_empty()
+            page.locator("#logout").click()
+            expect(page.locator("#login-form button")).to_be_enabled()
+            expect(page.locator("#tools")).to_be_disabled()
+
+    def test_two_users_chat_literal_text_and_stop(self):
+        """雙瀏覽器工作階段、文字而非 HTML 渲染，以及停止輪詢的負向觀測。"""
+        with running(simulation_environment) as base:
+            a, b = self.page(base), self.page(base)
+            self.sim_login(a, base)
+            b.goto(base + "/ui")
+            expect(b.locator("#register-form button")).to_be_enabled()
+            self.fill_auth(b, "register-form", "peer", "synthetic-pass")
+            expect(b.locator("#status")).to_have_text("合成帳號註冊完成")
+            self.fill_auth(b, "login-form", "peer", "synthetic-pass")
+            expect(b.locator("#tools")).to_be_enabled()
+            # 無害的測試標記：若錯用 innerHTML，將建立 img 元素。
+            marker = '<img src=x onerror="window.__e2e_marker=1">'
+            a.locator("#chat-form [name=message]").fill(marker)
+            a.locator("#chat-form button").click()
+            expect(a.locator("#status")).to_have_text("訊息已發送")
+            polls = []
+            b.on("request", lambda request: polls.append(request.url)
+                 if request.url.endswith("/sim/api/chat/poll") else None)
+            b.locator("#poll-start").click()
+            expect(b.locator("#chat-messages li")).to_have_text(["demo： " + marker])
+            expect(b.locator("#chat-messages img")).to_have_count(0)
+            self.assertIsNone(b.evaluate("window.__e2e_marker || null"))
+            b.locator("#poll-stop").click()
+            count = len(polls)
+            # 負向測試：超過原 1.5 秒週期仍無下一筆請求。
+            b.wait_for_timeout(1900)
+            self.assertEqual(len(polls), count)
+            b.locator("#chat-form [name=message]").fill("reply")
+            b.locator("#chat-form button").click()
+            expect(b.locator("#status")).to_have_text("訊息已發送")
+            a.locator("#poll-start").click()
+            expect(a.locator("#chat-messages li").last).to_have_text("peer： reply")
+            a.locator("#logout").click()
+            expect(a.locator("#tools")).to_be_disabled()
+            expect(a.locator("#chat-messages")).to_be_empty()
+            expect(b.locator("#tools")).to_be_enabled()
+
+    def test_stale_tab_resyncs_without_replay(self):
+        """同一瀏覽器另一分頁登出後，舊頁拒絕且同步登入狀態。"""
+        with running(simulation_environment) as base:
+            a = self.page(base)
+            self.sim_login(a, base)
+            b = self.page(base, context=a.context)
+            b.goto(base + "/ui")
+            expect(b.locator("#tools")).to_be_enabled()
+            a.locator("#logout").click()
+            expect(a.locator("#login-form button")).to_be_enabled()
+            sent = []
+            b.on("request", lambda request: sent.append(request.url)
+                 if request.url.endswith("/sim/api/password/generate") else None)
+            b.locator("#password-form button").click()
+            expect(b.locator("#login-form button")).to_be_enabled()
+            expect(b.locator("#tools")).to_be_disabled()
+            expect(b.locator("#password-result")).to_be_empty()
+            self.assertEqual(len(sent), 1)
+
+    def test_without_javascript_remains_disabled(self):
+        """JS 未載入時不把測試帳密以 GET 傳送；原始表單 POST 僅拒絕。"""
+        with running(simulation_environment) as base:
+            page = self.page(base, javascript=False)
+            page.goto(base + "/ui")
+            expect(page.locator("#login-form button")).to_be_disabled()
+            expect(page.locator("#register-form button")).to_be_disabled()
+            expect(page.locator("#tools")).to_be_disabled()
+            expect(page.locator("#login-form")).to_have_attribute("method", "post")
+            expect(page.locator("#login-form")).to_have_attribute("action", "/ui")
+            response = page.request.post(base + "/ui", form={"account":"synthetic", "password":"synthetic"})
+            self.assertEqual(response.status, 405)
+            self.assertEqual(page.url, base + "/ui")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
