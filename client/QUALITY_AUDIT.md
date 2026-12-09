@@ -31,3 +31,8 @@ QA-002 初始基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a，run 48135313824 /
 初始工作完成掃描但上傳階段警告 No files found，未形成 artifact；另有 GitHub Actions Node.js 20 棄用警告（工具鏈維護項）。QA-002-R1 明確允許隱藏目錄內六份指定 JSON、缺失時不以無檔案當成功；重新執行 CI。依賴結果只適用當次解析版本與資料來源，非永久安全證明。
 
 QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 48135621866 / job 147723189685 成功，125 Python tests OK（3.959 秒）；綜合覆蓋率 84.24%、Ruff 0、Bandit 3 LOW、部署依賴 8 個/0 已知漏洞/0 未稽核，與初始基準一致。FINDINGS 保留。Artifact frontend-quality-audit（ID 16201647279，13052 bytes）上傳成功，保留 14 日。初始 QA-002 程式基準 c2a0f8ba4b0c47a0ddca41cd99c035bc84df093a 的回歸 run 48135313711：Windows/Linux 各 125 Python + 7 Node PASS，無 ResourceWarning；Python 分別 3.776、3.267 秒。E2E-001-R1 的 Firefox/WebKit 尚未取得完整結果，不能結案。 [R1 稽核](https://github.com/NLight41/TCP-IP_homework/actions/runs/48135621866)；[回歸](https://github.com/NLight41/TCP-IP_homework/actions/runs/48135313711)。
+
+
+## SEC-001-C｜實際 CI 證據補核（2026-12-09）
+- 受測 SHA：`63ab39d67f49e5299639fc2e03122e8c85f94471`。QA run 48221694040：Linux 150/150 Python（4.026 s）、Windows 150/150（5.590 s），各 JS 7/7、0 fail、0 skip。Audit run 48221694016 / job 148023218129：150 Python OK（4.062 s），行 1058/1205、分支 281/350、綜合 86.1093%；Ruff 0、Bandit 3 LOW/MEDIUM confidence B105（demo.py:49、tcp_client.py:27、demo_server.py:16），部署依賴 8、當次已知漏洞 0、skip 0，FINDINGS。Artifact 16244773852 / 13950 bytes，日誌回報 SHA256 de8e88420ee62b7c35356c339c1fac7044e827831f92b7e64220f6facf1eb959（未獨立下載重算）。
+- Browser run 48221694101：Linux Chromium 5/5（7.503 s）、Windows Chromium 5/5（10.204 s）、Linux WebKit 5/5（16.573 s）；Firefox job 148023218797 查核時 in_progress、日誌 BlobNotFound，未驗收。舊 job 147733152669 最後 GET /ui 200 後約 14 分 35 秒取消。完整 E2E 未通過；正式安全驗收仍未完成。

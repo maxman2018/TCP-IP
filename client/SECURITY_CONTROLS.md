@@ -34,8 +34,13 @@ https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
 
 | 控制 | 要求 | 驗證 | 狀態 |
 |---|---|---|---|
-| SC-AUTH-02 | 舊 sid 有效性與輪替原子提交 | 並行輪替、登出先完成、到期與舊 Cookie | 待 CI |
-| SC-AUTH-03 | 來源與全程序滑動視窗 | 多來源並行、IPv4-mapped 正規化與視窗釋放 | 待 CI |
-| SC-RES-01 | 非等待式同時認證限制及重複請求拒絕 | 受控並行 HTTP、滿載與錯誤釋放 | 待 CI |
+| SC-AUTH-02 | 舊 sid 有效性與輪替原子提交 | 並行輪替、登出先完成、到期與舊 Cookie | Python 回歸通過；完整安全驗收待完成 |
+| SC-AUTH-03 | 來源與全程序滑動視窗 | 多來源並行、IPv4-mapped 正規化與視窗釋放 | Python 回歸通過；完整安全驗收待完成 |
+| SC-RES-01 | 非等待式同時認證限制及重複請求拒絕 | 受控並行 HTTP、滿載與錯誤釋放 | Python 回歸通過；完整安全驗收待完成 |
 
 本次不代表完整競態、分散式、DDoS 或慢速連線防禦驗收；詳見 AUTH_STATE.md。上一輪 E2E 48138120714 已核對 Linux/Windows Chromium 與 Linux WebKit job success；Firefox cancelled，不視為通過。
+
+
+## SEC-001-C｜實際 CI 證據補核（2026-12-09）
+- 受測 SHA：`63ab39d67f49e5299639fc2e03122e8c85f94471`。QA run 48221694040：Linux 150/150 Python（4.026 s）、Windows 150/150（5.590 s），各 JS 7/7、0 fail、0 skip。Audit run 48221694016 / job 148023218129：150 Python OK（4.062 s），行 1058/1205、分支 281/350、綜合 86.1093%；Ruff 0、Bandit 3 LOW/MEDIUM confidence B105（demo.py:49、tcp_client.py:27、demo_server.py:16），部署依賴 8、當次已知漏洞 0、skip 0，FINDINGS。Artifact 16244773852 / 13950 bytes，日誌回報 SHA256 de8e88420ee62b7c35356c339c1fac7044e827831f92b7e64220f6facf1eb959（未獨立下載重算）。
+- Browser run 48221694101：Linux Chromium 5/5（7.503 s）、Windows Chromium 5/5（10.204 s）、Linux WebKit 5/5（16.573 s）；Firefox job 148023218797 查核時 in_progress、日誌 BlobNotFound，未驗收。舊 job 147733152669 最後 GET /ui 200 後約 14 分 35 秒取消。完整 E2E 未通過；正式安全驗收仍未完成。

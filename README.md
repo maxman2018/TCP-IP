@@ -145,3 +145,6 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 ## SEC-001-C
 
 新增認證競態與資源准入控制（[安全控制](client/SECURITY_CONTROLS.md)），預設全程序每分鐘 60 次登入及最多 2 筆同時認證；正式後端與公開部署仍待驗收。
+
+
+E2E-002-R1 / CI-001-R1：瀏覽器阻塞診斷候選，四矩陣及完整安全門檻保留，詳見 [E2E_TESTING.md](client/E2E_TESTING.md)。未完成驗收。

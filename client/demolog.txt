@@ -195,3 +195,13 @@
 - 舊 sid 輪替採用原子 compare-and-swap；登出、到期或另一輪替先提交則遲到請求回 409，舊 sid 在呼叫後端前亦拒絕。保留既有表單、Session 及 Socket 協定。
 - 增加全程序登入頻率（預設 60/60 秒）、IPv4-mapped 正規化與同時認證准入（預設 2，proxy 上限 2），重疊同 sid/CSRF 429、滿載 503、Retry-After: 1，finally 釋放；只記錄有界狀態及非敏感計數。
 - 新增 11 項測試，預計 Python 150 + JS 7，待 CI。未完整處理舊 sid 登出晚於輪替、匿名循序重放、瀏覽器回應排序、代理來源共享、分散式狀態、慢速連線及壓力。未修改同儕後端、HTML/CSS、共同協定、根 demolog 或 main，未公開部署。
+
+
+## SEC-001-C｜實際 CI 證據補核（2026-12-09）
+- 受測 SHA：`63ab39d67f49e5299639fc2e03122e8c85f94471`。QA run 48221694040：Linux 150/150 Python（4.026 s）、Windows 150/150（5.590 s），各 JS 7/7、0 fail、0 skip。Audit run 48221694016 / job 148023218129：150 Python OK（4.062 s），行 1058/1205、分支 281/350、綜合 86.1093%；Ruff 0、Bandit 3 LOW/MEDIUM confidence B105（demo.py:49、tcp_client.py:27、demo_server.py:16），部署依賴 8、當次已知漏洞 0、skip 0，FINDINGS。Artifact 16244773852 / 13950 bytes，日誌回報 SHA256 de8e88420ee62b7c35356c339c1fac7044e827831f92b7e64220f6facf1eb959（未獨立下載重算）。
+- Browser run 48221694101：Linux Chromium 5/5（7.503 s）、Windows Chromium 5/5（10.204 s）、Linux WebKit 5/5（16.573 s）；Firefox job 148023218797 查核時 in_progress、日誌 BlobNotFound，未驗收。舊 job 147733152669 最後 GET /ui 200 後約 14 分 35 秒取消。完整 E2E 未通過；正式安全驗收仍未完成。
+
+[2026-12-09] E2E-002-R1 / CI-001-R1｜診斷候選
+- 以上 SEC-001-C 證據已補核。固定 no-JS 細粒度階段、HTTP shutdown、context/browser close 標記及堆疊診斷；保留原安全 assertions，新增所有表單 POST/action 與 response URL 驗證。操作與整體期限、程序樹及暫存隔離，逾時非零退出。Mozilla Bug 1942990 僅相關線索，尚未確認根因。
+- 三工作流程升級 Node24 相容 Actions、pip cache，push 僅排除純 demolog/兩份 README；PR/手動完整驗證，保留四瀏覽器及 fail-fast:false。未改分支保護，rulesets 403；正式 Required Checks 政策待驗。無 continue-on-error、無歷史重寫。
+- 本提交候選 CI Run ID 尚未產生；測試結果待查核，不能標記 PASS。提交 SHA 由後續證據補登（提交不可包含自身 SHA）。下一步：讀取 Firefox 階段標記、必要時針對根因修正，驗證四矩陣、逾時與清理，再准入 SEC-001-D。未修改產品、同儕、根 demolog 或 main。

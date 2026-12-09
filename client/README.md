@@ -145,3 +145,6 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 ## SEC-001-C
 
 本機認證增加舊 sid 原子輪替、全程序登入頻率及非等待式認證准入。詳見 [AUTH_STATE.md](AUTH_STATE.md) 與 [SECURITY_CONTROLS.md](SECURITY_CONTROLS.md)。
+
+
+E2E-002-R1 / CI-001-R1：使用 `python -m client.tests.e2e.run_bounded` 執行有界瀏覽器測試；詳見 [E2E_TESTING.md](E2E_TESTING.md)。Firefox 待驗，SEC-001-D 暫停准入。

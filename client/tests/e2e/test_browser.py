@@ -5,6 +5,7 @@
 """
 from contextlib import contextmanager, ExitStack
 import os
+import faulthandler
 import re
 from threading import Thread
 import unittest
@@ -16,6 +17,19 @@ from client.sim_demo import simulation_environment
 
 
 @contextmanager
+def stage(name):
+    """固定階段名稱，不輸出 URL 參數、帳密或瀏覽器內容。"""
+    print(f"E2E_STAGE begin {name}", flush=True)
+    try:
+        yield
+    except BaseException:
+        print(f"E2E_STAGE failed {name}", flush=True)
+        raise
+    else:
+        print(f"E2E_STAGE end {name}", flush=True)
+
+
+@contextmanager
 def running(environment):
     """使用 OS 指派的本機埠；不啟動其他專案程序。"""
     with environment(0) as (http, directory):
@@ -24,10 +38,12 @@ def running(environment):
         try:
             yield f"http://127.0.0.1:{http.server_port}"
         finally:
-            http.shutdown()
-            worker.join(5)
+            with stage("http.shutdown"):
+                http.shutdown()
+                worker.join(5)
             if worker.is_alive():
                 raise RuntimeError("HTTP test server failed to stop")
+    print("E2E_STAGE environment.closed", flush=True)
     if directory.exists():
         raise RuntimeError("temporary TLS directory was not cleaned")
 
@@ -41,8 +57,12 @@ class BrowserTest(unittest.TestCase):
         name = os.getenv("E2E_BROWSER", "chromium")
         if name not in ("chromium", "firefox", "webkit"):
             raise ValueError("unsupported E2E_BROWSER")
-        cls.browser = getattr(cls.playwright, name).launch(headless=True)
-        stack.callback(cls.browser.close)
+        cls.browser = getattr(cls.playwright, name).launch(headless=True, timeout=30000)
+        def close_browser():
+            with stage("browser.close"):
+                cls.browser.close()
+        stack.callback(close_browser)
+        expect.set_options(timeout=5000)
         print(f"E2E engine={name} version={cls.browser.version}", flush=True)
 
     def page(self, base, *, javascript=True, narrow=False, context=None):
@@ -50,11 +70,17 @@ class BrowserTest(unittest.TestCase):
         if context is None:
             context = self.browser.new_context(java_script_enabled=javascript,
                 viewport={"width": 375 if narrow else 1280, "height": 800})
-            self.addCleanup(context.close)
+            def close_context():
+                with stage("context.close"):
+                    context.close()
+            self.addCleanup(close_context)
+            context.set_default_timeout(10000)
+            context.set_default_navigation_timeout(15000)
             context.route("**/*", lambda route: route.continue_()
                           if route.request.url.startswith(base + "/") else route.abort())
         page = context.new_page()
         page.set_default_timeout(10000)
+        page.set_default_navigation_timeout(15000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         self.addCleanup(lambda: self.assertEqual(errors, [], "browser JavaScript error"))
@@ -195,17 +221,41 @@ class BrowserTest(unittest.TestCase):
     def test_without_javascript_remains_disabled(self):
         """JS 未載入時不把測試帳密以 GET 傳送；原始表單 POST 僅拒絕。"""
         with running(simulation_environment) as base:
-            page = self.page(base, javascript=False)
-            page.goto(base + "/ui")
-            expect(page.locator("#login-form button")).to_be_disabled()
-            expect(page.locator("#register-form button")).to_be_disabled()
-            self.expect_tools(page, False)
-            expect(page.locator("#login-form")).to_have_attribute("method", "post")
-            expect(page.locator("#login-form")).to_have_attribute("action", "/ui")
-            response = page.request.post(base + "/ui", form={"account":"synthetic", "password":"synthetic"})
-            self.assertEqual(response.status, 405)
-            self.assertEqual(page.url, base + "/ui")
+            with stage("nojs.context"):
+                page = self.page(base, javascript=False)
+            with stage("nojs.navigation"):
+                page.goto(base + "/ui", timeout=15000)
+            with stage("nojs.login.disabled"):
+                expect(page.locator("#login-form button")).to_be_disabled()
+            with stage("nojs.register.disabled"):
+                expect(page.locator("#register-form button")).to_be_disabled()
+            with stage("nojs.fieldset.property"):
+                expect(page.locator("#tools")).to_have_js_property("disabled", True)
+            for selector in ("#knowledge-form button", "#chat-form button", "#poll-start",
+                             "#poll-stop", "#password-form button"):
+                with stage("nojs.tool." + selector):
+                    expect(page.locator(selector)).to_be_disabled()
+            with stage("nojs.forms"):
+                for selector in ("#login-form", "#register-form", "#knowledge-form",
+                                 "#chat-form", "#password-form"):
+                    expect(page.locator(selector)).to_have_attribute("method", "post")
+                    expect(page.locator(selector)).to_have_attribute("action", "/ui")
+            with stage("nojs.post"):
+                response = page.request.post(base + "/ui", timeout=10000,
+                                             form={"account":"synthetic", "password":"synthetic"})
+                try:
+                    self.assertEqual(response.status, 405)
+                    self.assertEqual(response.url, base + "/ui")
+                finally:
+                    response.dispose()
+            with stage("nojs.url"):
+                self.assertEqual(page.url, base + "/ui")
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    # 獨立程序執行時提供不含變數值的堆疊診斷。
+    faulthandler.dump_traceback_later(45, repeat=True)
+    try:
+        unittest.main(verbosity=2)
+    finally:
+        faulthandler.cancel_dump_traceback_later()
