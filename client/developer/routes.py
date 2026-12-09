@@ -8,6 +8,7 @@ import secrets
 from time import monotonic
 
 from ..config import valid_developer_token
+from ..security_events import record_security_event
 from ..services.registry import service_catalog
 
 from flask import Blueprint, abort, current_app, jsonify, request
@@ -22,6 +23,7 @@ def restrict_access():
     token = config.get("DEVELOPER_TOKEN")
     if (config.get("DEVELOPER_MODE") is not True or config.get("WEB_PROFILE") != "local"
             or not valid_developer_token(token)):
+        record_security_event(current_app, "DEVELOPER_DENIED")
         abort(404)
     try:
         local = ipaddress.ip_address(request.remote_addr or "").is_loopback
@@ -31,10 +33,12 @@ def restrict_access():
     forwarded = any(name.lower() == "forwarded" or name.lower().startswith("x-forwarded-")
                     for name in request.headers.keys())
     if not local or forwarded:
+        record_security_event(current_app, "DEVELOPER_DENIED")
         abort(404)
     expected = "Bearer " + token
     supplied = request.headers.get("Authorization", "")
     if not secrets.compare_digest(expected.encode("utf-8"), supplied.encode("utf-8")):
+        record_security_event(current_app, "DEVELOPER_DENIED")
         response = jsonify({"error": "developer authorization required"})
         response.status_code = 401
         response.headers["WWW-Authenticate"] = "Bearer"
@@ -66,3 +70,9 @@ def status():
         },
         "observations": current_app.extensions["developer_observations"].snapshot(),
     })
+
+
+@developer.get("/developer/api/security")
+def security_status():
+    """New read-only snapshot; the existing Blueprint authorization applies."""
+    return jsonify(current_app.extensions["security_events"].snapshot())

@@ -13,6 +13,7 @@ from flask import Flask, abort, jsonify, make_response, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from ..developer import init_developer
+from ..security_events import init_security_events, record_security_event
 from ..transport_trace import capture
 
 from .sim_wire import OPERATIONS
@@ -79,6 +80,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
                       SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
                       SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=8192,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
+    init_security_events(app)
     store = BrowserSessions()
     if developer_token is not None:
         if (not isinstance(developer_token, str) or not 32 <= len(developer_token) <= 256
@@ -97,6 +99,14 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         app.extensions["developer_state_snapshot"] = developer_snapshot
 
     def failure(code, status):
+        # Only internal fixed codes map into the independent security monitor.
+        event = {"SIM_UNKNOWN": "SIM_OPERATION_DENIED", "SIM_CSRF": "CSRF_REJECTED",
+                 "SIM_INPUT": "SIM_INPUT_DENIED", "SIM_AUTH": "ACCESS_DENIED",
+                 "SIM_ALREADY_AUTHENTICATED": "SESSION_CONFLICT",
+                 "SIM_ACCOUNT_EXISTS": "SIM_INPUT_DENIED", "SIM_CAPACITY": "SESSION_CAPACITY",
+                 "SIM_TRANSPORT": "SIM_TRANSPORT_ERROR"}.get(code)
+        if event is not None:
+            record_security_event(app, event)
         return jsonify({"simulation": True, "ok": False, "error": code}), status
 
     @app.before_request
@@ -109,7 +119,11 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         forwarded = any(k.lower() == "forwarded" or k.lower().startswith("x-forwarded-")
                         for k in request.headers.keys())
         if not local or forwarded:
+            record_security_event(app, "SIM_SOURCE_DENIED")
             abort(404)
+        if request.content_length is not None and request.content_length > app.config["MAX_CONTENT_LENGTH"]:
+            record_security_event(app, "BODY_LIMIT")
+            abort(413)
 
     @app.after_request
     def protect(response):

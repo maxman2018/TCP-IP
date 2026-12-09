@@ -79,3 +79,9 @@ R1 候選：QA 子程序強制 PYTHONUTF8=1、PYTHONIOENCODING=utf-8，不變更
 
 ## QA-002-R4-R1｜TLS 錯誤分類回歸修復（2026-12-09）
 R4 SHA ae624a206a35bfb622c6e90684652917d7f2c214，QA run 48241063650 / Linux job 148087964110：Ran 223 tests（7.255s），4 failures（過期憑證、錯誤 CA、錯誤 hostname、TLS 觀測憑證失敗），實際 TLS_CONFIG vs 預期 TLS_CERT；Linux audit run 48241063653 / job 148087963579 亦失敗。其餘 job 查核時未完成。原因為 SSLCertVerificationError 的 ValueError 多重繼承被新增內層設定例外攔截；拒絕仍生效，但錯誤語意回歸。R1 先重新拋出 ssl.SSLError 至原外層 TLS 分類，保留原斷言與所有測試，新增一項專門分類回歸（預期 224 Python）。不降低 TLS 驗證、不重送明文、不修改 CI 門檻；舊失敗紀錄保留，R1 待 CI。SEC-001-D 尚未開始。
+
+## QA-002-R4-R1｜遠端完整驗收（2026-12-09）
+受測 SHA a262f0044e894e75ab05e1b12eebc101bcafc3e2；QA 48241239246 Linux job 148088547535 224 Python（5.708s）、Windows job 148088547955 224（9.338s），各 7 JS、0 fail/skip。Audit 48241239123 Linux job 148088547241 224（8.087s）、Windows job 148088546852 224（9.797s），CP950 探測通過、兩平台 96.76829268292683%（1236/1266 行、351/374 分支），config.py/transport.py 100%、simulation.py 98.7578%、developer/routes.py 95%，Ruff 0、B105 LOW/MEDIUM 1、8 部署依賴 0 已知漏洞/0 skip、FINDINGS。Browser 48241239151 Linux Chromium/Firefox/WebKit 5/5（8.404/14.369/16.614s）、Windows Chromium 5/5（11.595s）；四組 fault probe PASS、remaining_live=0、六檔清理、監聽埠關閉、無關程序存活、一般失敗保留。8/8 jobs success，R4-R1 恢復原 TLS_CERT 分類測試，遠端限定 PASS。QA-002 結束數字導向補強；仍有未覆蓋及正式部署限制。實機於 SEC-001-IR 後。
+
+## SEC-001-D1｜被動安全事件監測候選（2026-12-09）
+新增每 Flask instance 獨立 security_events：固定 18 種內部決策代碼、256 筆事件環（容量參數上限 1024）、每代碼 60s 單調時鐘視窗且保留至門檻數量、63-bit 飽和計數、Lock、唯讀快照；recent_count_capped 不宣稱精確超門檻次數。風險等級及門檻為初始研發策略，非攻擊者判定。事件僅序號、UTC 時間、固定 code/severity/response，不接收 IP、帳密、token、URL、header/body 或 exception。現有正式及合成應用決策點記錄拒絕、限流、容量、配置或傳輸異常；合成 body 上限在入口顯式拒絕。新 GET /developer/api/security 由既有 Blueprint 授權保護，disabled/proxy 不註冊；成功讀取不新增事件；既有診斷 API 契約維持。observe_only，無新增主動封鎖、外部探測、任意執行、封鎖名單或分散式持久化；不替代既有拒絕/限流，不宣稱涵蓋 HTTP server 層、所有 framework 拒絕或外部服務。新增 13 項候選測試（預期 237 Python），包含門檻時間邊界、環淘汰、計數飽和、並行、隔離、授權、無新增封鎖及真實 Flask 測試路徑。待完整 CI；D2 再評估事件政策及受控回應，不提前實機。

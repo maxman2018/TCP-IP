@@ -69,3 +69,6 @@ https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
 
 ## QA-002-R4｜剩餘安全邊界強化候選
 嚴格驗證 config/transport 的 port、timeout、布林模式與診斷容量；避免 bool 或 truthy 字串誤作安全配置，拒絕非有限與無法轉浮點整數；傳輸設定及 TLS 建構例外映射既有錯誤碼，拒絕後不連線/不重試。診斷路由在每次請求驗證明確啟用與有效格式 token，拒絕配置誤改（包含空 token）；並非防任意程序內惡意修改或驗證 token 熵。合成服務拒絕無法編碼 UTF-8 的文字、token 碰撞不覆寫既有 session。新增 22 項候選 Python 回歸（預期 223），涵蓋上述缺口、請求大小、連線錯誤、所有權、帳號/Session 容量與到期、聊天保留窗口及密碼參數；容量測試替換雜湊以隔離成本，既有真實 scrypt/TLS/E2E 保留。無新增網路操作、無正式協定欄位更動。仍不保證 DNS 壁鐘上限、任意超大 timeout 的 OS 支援、完全攻擊覆蓋或正式服務部署。待完整 CI；SEC-001-D 待此輪遠端核對後接續，實機維持既有 SHA。
+
+## SEC-001-D1｜被動安全事件監測候選（2026-12-09）
+新增每 Flask instance 獨立 security_events：固定 18 種內部決策代碼、256 筆事件環（容量參數上限 1024）、每代碼 60s 單調時鐘視窗且保留至門檻數量、63-bit 飽和計數、Lock、唯讀快照；recent_count_capped 不宣稱精確超門檻次數。風險等級及門檻為初始研發策略，非攻擊者判定。事件僅序號、UTC 時間、固定 code/severity/response，不接收 IP、帳密、token、URL、header/body 或 exception。現有正式及合成應用決策點記錄拒絕、限流、容量、配置或傳輸異常；合成 body 上限在入口顯式拒絕。新 GET /developer/api/security 由既有 Blueprint 授權保護，disabled/proxy 不註冊；成功讀取不新增事件；既有診斷 API 契約維持。observe_only，無新增主動封鎖、外部探測、任意執行、封鎖名單或分散式持久化；不替代既有拒絕/限流，不宣稱涵蓋 HTTP server 層、所有 framework 拒絕或外部服務。新增 13 項候選測試（預期 237 Python），包含門檻時間邊界、環淘汰、計數飽和、並行、隔離、授權、無新增封鎖及真實 Flask 測試路徑。待完整 CI；D2 再評估事件政策及受控回應，不提前實機。

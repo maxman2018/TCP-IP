@@ -3,6 +3,7 @@ from flask import Flask, abort, request
 from .config import load_config, validate_config
 from .routes import register_routes
 from .developer import init_developer
+from .security_events import init_security_events, record_security_event
 
 
 def create_app(config=None, *, isolated=False):
@@ -16,6 +17,7 @@ def create_app(config=None, *, isolated=False):
         app.config.update(config)
     validate_config(app.config)
     initial_profile = app.config["WEB_PROFILE"]
+    init_security_events(app)
     register_routes(app)
     init_developer(app)
 
@@ -23,6 +25,7 @@ def create_app(config=None, *, isolated=False):
     def request_boundary():
         """部署設定失效或模式漂移時先拒絕；不得降級為 Mock。"""
         if app.config.get("WEB_PROFILE") != initial_profile:
+            record_security_event(app, "CONFIG_REJECTED")
             abort(503)
         if initial_profile == "proxy":
             try:
@@ -30,12 +33,15 @@ def create_app(config=None, *, isolated=False):
                 if app.config.get("TESTING"):
                     raise ValueError("proxy rejects testing mode")
             except (ValueError, TypeError, KeyError):
+                record_security_event(app, "CONFIG_REJECTED")
                 abort(503)
         if (request.content_length is not None
                 and request.content_length > app.config["MAX_CONTENT_LENGTH"]):
+            record_security_event(app, "BODY_LIMIT")
             abort(413)
         if (request.method not in ("GET", "HEAD", "OPTIONS")
                 and request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site"):
+            record_security_event(app, "CROSS_SITE")
             abort(403)
 
     @app.after_request

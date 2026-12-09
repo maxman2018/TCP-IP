@@ -10,6 +10,7 @@ from .developer.metrics import observe_login
 from .tcp_client import BackendError
 from .services.gateway import ServiceGateway
 from .services.registry import service_catalog
+from .security_events import record_security_event
 from .auth_state import (AuthSessions, LoginLimiter, LoginAdmission, SessionCapacityError,
                          SessionConflictError, auth_scope)
 
@@ -38,10 +39,13 @@ def register_routes(app):
     def verify_form(fields):
         """拒絕不必要的內容類型、未知欄位與重複欄位。"""
         if not request.mimetype:
+            record_security_event(app, "FORM_REJECTED")
             abort(400)
         if request.mimetype != "application/x-www-form-urlencoded":
+            record_security_event(app, "FORM_REJECTED")
             abort(415)
         if set(request.form) != set(fields) or any(len(request.form.getlist(k)) != 1 for k in fields):
+            record_security_event(app, "FORM_REJECTED")
             abort(400)
 
     def verify_csrf():
@@ -51,6 +55,7 @@ def register_routes(app):
         if not expected or not secrets.compare_digest(
             expected.encode("utf-8"), actual.encode("utf-8")
         ):
+            record_security_event(app, "CSRF_REJECTED")
             abort(400)
 
     def principal():
@@ -76,30 +81,39 @@ def register_routes(app):
         """回傳 sid、錯誤、HTTP 狀態與 Retry-After；不在鎖內進行網路操作。"""
         retry = limiter.reserve(request.remote_addr)
         if retry:
+            record_security_event(app, "AUTH_RATE_LIMIT")
             return None, "登入嘗試過於頻繁，請稍後再試。", 429, retry
         scope = auth_scope(app.config)
         previous = session.get("sid")
         if previous is not None and sessions.lookup(previous, scope) is None:
+            record_security_event(app, "SESSION_CONFLICT")
             return None, "登入工作階段已失效，請重新整理後登入。", 409, 0
         key = ("sid", previous) if previous is not None else ("csrf", session["csrf"])
         with admission.reserve(key) as reason:
             if reason == "duplicate":
+                record_security_event(app, "AUTH_DUPLICATE")
                 return None, "已有登入請求正在處理。", 429, 1
             if reason == "busy":
+                record_security_event(app, "AUTH_BUSY")
                 return None, "認證服務暫時忙碌，請稍後再試。", 503, 1
             try:
                 ok = observe_login(app, gateway.login, account, password)
             except BackendError:
+                record_security_event(app, "AUTH_BACKEND_ERROR")
                 return None, "後端暫時無法完成登入。", 503, 0
             if not ok:
+                record_security_event(app, "AUTH_DENIED")
                 return None, "帳號或密碼不正確。", 401, 0
             if scope != auth_scope(app.config):
+                record_security_event(app, "CONFIG_REJECTED")
                 return None, "認證設定已變更，請重新登入。", 503, 0
             try:
                 sid = sessions.issue(account, scope, previous)
             except SessionConflictError:
+                record_security_event(app, "SESSION_CONFLICT")
                 return None, "登入工作階段已失效，請重新整理後登入。", 409, 0
             except SessionCapacityError:
+                record_security_event(app, "SESSION_CAPACITY")
                 return None, "登入工作階段已達容量上限。", 503, 0
             return sid, None, 302, 0
 
@@ -120,6 +134,7 @@ def register_routes(app):
             account = request.form.get("account", "").strip()
             password = request.form.get("password", "")
             if not account or not password or len(account) > 128 or len(password) > 256:
+                record_security_event(app, "FORM_REJECTED")
                 error, status = "請輸入有效的帳號與密碼。", 400
             else:
                 sid, error, status, retry_after = perform_login(account, password)
@@ -143,6 +158,7 @@ def register_routes(app):
     def services_api():
         """登入後提供服務目錄；不執行工具、不探測後端、不授予 Server 權限。"""
         if not logged_in():
+            record_security_event(app, "ACCESS_DENIED")
             return jsonify({"error": "AUTH_REQUIRED"}), 401
         return jsonify({"schema_version": 1, "services": service_catalog()})
 
