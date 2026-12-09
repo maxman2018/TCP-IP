@@ -89,7 +89,7 @@ def serve_connection(raw, context, handler, timeout=5):
     單次請求完成即關閉連線，不用於長連線或 pipelining。
     """
     with raw:
-        if (not isinstance(timeout, (int, float)) or not math.isfinite(timeout)
+        if (type(timeout) not in (int, float) or not math.isfinite(timeout)
                 or timeout <= 0):
             raise ValueError("invalid TLS timeout")
         deadline = time.monotonic() + timeout

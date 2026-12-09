@@ -74,7 +74,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
     root = Path(__file__).resolve().parents[1]
     app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static",
                 template_folder=str(root / "templates"))
-    app.config.update(SECRET_KEY=secrets.token_hex(32),
+    app.config.update(DEBUG=False, SECRET_KEY=secrets.token_hex(32),
                       SESSION_COOKIE_NAME="tcpip_sim_session",
                       SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
                       SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=8192,
@@ -173,7 +173,8 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         """保留原合成業務流程，觀測器不變更回應或授權決策。"""
         expected = session.get("csrf", "")
         supplied = request.headers.get("X-CSRF-Token", "")
-        if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):
+        if (request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site"
+                or not expected or not secrets.compare_digest(expected.encode(), supplied.encode())):
             return failure("SIM_CSRF", 403)
         arguments = request.get_json(silent=True)
         if not isinstance(arguments, dict):
