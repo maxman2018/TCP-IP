@@ -10,6 +10,8 @@ from threading import Lock
 from time import monotonic
 from types import MappingProxyType
 
+from .security_risk import assess
+
 # (severity, threshold within WINDOW_SECONDS). Fixed policy; no user input.
 POLICY = MappingProxyType({
     "CONFIG_REJECTED": ("HIGH", 1),
@@ -94,6 +96,7 @@ class SecurityEvents:
                 "counters_saturated": self._total == MAX_COUNT,
                 "retained": len(self._events),
                 "rules": rules,
+                "assessment": assess(rules),
                 "events": [dict(event) for event in self._events],
             }
 
