@@ -156,3 +156,5 @@ R2 四組瀏覽器及回歸已全部通過；R3 新增 `python -m client.tests.e
 E2E-002／CI-001 已於 R3 完成限定技術驗收。首次本機 Clone 與獨立合成測試請參考 [LOCAL_TESTING.md](LOCAL_TESTING.md)。LOCAL-001-A 隔離修正待 CI；不必等待正式 Server 或視覺原稿。
 
 LOCAL-001-A 完整 CI 通過；SEC-001-PRE 集中公開合成 fixture，正式模式執行期拒絕降級，待 CI。`demo/demo` 本機操作維持不變。[安全控制](SECURITY_CONTROLS.md)。
+
+SEC-001-PRE 已完成限定技術驗收：兩平台各 157 Python/7 JS、四組瀏覽器各 5/5、四組異常回收均 PASS；Bandit 由 3 降為 1（公開合成 fixture，無規則排除），品質報告 FINDINGS。首次本機驗收建議固定受測 SHA `06221a7f4cd80069170752da443cd7f0570a33c4`，詳見 LOCAL_TESTING.md（以受測 SHA 替換舊示例）及 demolog.txt；人工實機尚未驗收，不宣稱正式部署完成。
