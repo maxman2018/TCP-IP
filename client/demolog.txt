@@ -221,3 +221,12 @@ R2 僅在無 JS 測試改用 page.evaluate 同步原生 DOM 讀取：唯一 #too
 - 受測程式提交 0b5266256774f17fce79c495e0056dbaa71117d1，QA run 48223713126、Browser run 48223713320（Firefox job 148030058445）、Audit run 48223713188 均已建立；首次查核七組工作 in_progress，未宣稱測試通過。
 - SEC-001-C 舊 Firefox job 148023218797 最終 cancelled；R1 job 148027605198 failure（exit 124），保留歷史。main 5eb1a155468a5b0e8ce0f6d8b4ab08b3375fa598、根 demolog blob 19a838c70b15a2d67f35c58aaa583e4831e984dd 未變；R2 僅五個我方測試及文件檔案異動。
 - 本次純紀錄補登，不改受測程式；完整矩陣、異常清理及分支保護相容性仍待驗。下一步核對 R2 最終日誌，不提前准入 SEC-001-D。
+
+[2026-12-09] E2E-002-R2｜最終矩陣補登
+## E2E-002-R2｜完整矩陣實際證據（2026-12-09）
+受測 SHA 0b5266256774f17fce79c495e0056dbaa71117d1。QA run 48223713126：Windows 150/150 Python（3.732 s）及 7/7 JS、Linux 150/150 Python（4.312 s）及 7/7 JS，無 fail/skip。Browser run 48223713320：Linux Chromium job 148030058785 5/5（7.410 s）、Windows Chromium job 148030058828 5/5（7.706 s）、Linux WebKit job 148030058837 5/5（13.051 s）、Linux Firefox job 148030058445 5/5（11.408 s）。四組均完成所有 nojs 標記、HTTP/TLS environment.closed、context.close、browser.close；Firefox property 約 5.7 ms（階段結束時間差），原阻塞操作已解除。Audit run 48223713188 / job 148030057856：150 Python（3.332 s）OK，綜合 86.1093%（行 1058/1205、分支 281/350）、Ruff 0、Bandit 3 LOW B105、部署依賴 8、當次已知漏洞 0/skip 0、FINDINGS，artifact 16247330348 / 13951 bytes。七工作 success，日誌未見 Node20 棄用警告。正常清理通過，不等同強制終止回收已完整驗證。
+[2026-12-09] E2E-002-R3｜異常資源回收驗收候選
+## E2E-002-R3｜異常回收驗收候選
+現行 killpg 無法證明已另建程序群組的瀏覽器後代全部停止；改用固定版本 psutil 7.2.2（僅 E2E 依賴）追蹤 PID 與建立時間，暫停、重複列舉、終止並核對實際存活狀態；若無法確認即失敗，禁止依名稱終止全機程序。保留 180 秒正式監督期限與 124 逾時碼。新增獨立 fault_probe：雙合成 HTTP/TLS 環境、真實瀏覽器載入、至少四個 loopback listener、兩組共六個臨時憑證/私鑰檔案及已知程序身分；故意停止進展，40 秒期限後驗證 124、所有記錄程序停止、埠無法連線、獨立暫存目錄移除、無關對照程序仍存活、一般退出碼 17 保留。收據不保存憑證內容、帳密或權杖；不發布 artifact。四組瀏覽器均額外執行此步驟（2 分鐘 CI step 期限），原五項流程不變。測試依賴：https://pypi.org/project/psutil/7.2.2/ 。
+限制：這是受控、已觀測程序樹故障注入，不是 OS Job Object/cgroup 強隔離證明；瞬間逃逸、提前脫離父程序、CI runner 強制取消及權限受限程序仍不能宣稱完全回收。未修改產品、共同契約或正式部署依賴。待 R3 CI 原始證據，SEC-001-D 暫不准入。
+- 候選 SHA 與 CI Run ID 於後續補登，未驗收前不宣告 PASS；下一步核對四組 fault probe、原五項流程、回歸與稽核，再評估結案。

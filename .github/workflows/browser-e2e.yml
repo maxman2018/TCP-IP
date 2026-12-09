@@ -57,3 +57,6 @@ jobs:
       - name: 真實瀏覽器驗收
         timeout-minutes: 4
         run: python -m client.tests.e2e.run_bounded
+      - name: 異常資源回收故障注入
+        timeout-minutes: 2
+        run: python -m client.tests.e2e.fault_probe

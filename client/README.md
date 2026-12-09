@@ -150,3 +150,5 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 E2E-002-R1 / CI-001-R1：使用 `python -m client.tests.e2e.run_bounded` 執行有界瀏覽器測試；詳見 [E2E_TESTING.md](E2E_TESTING.md)。Firefox 待驗，SEC-001-D 暫停准入。
 
 E2E-002-R2：已定位 Firefox 無 JS 時 fieldset property assertion 阻塞，改以同步原生 DOM 判定保留安全標準；待完整 CI。[診斷證據](E2E_TESTING.md)。
+
+R2 四組瀏覽器及回歸已全部通過；R3 新增 `python -m client.tests.e2e.fault_probe` 真實故障注入，待 CI。[驗證紀錄](E2E_TESTING.md)。
