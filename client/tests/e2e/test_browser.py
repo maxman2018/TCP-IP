@@ -230,7 +230,22 @@ class BrowserTest(unittest.TestCase):
             with stage("nojs.register.disabled"):
                 expect(page.locator("#register-form button")).to_be_disabled()
             with stage("nojs.fieldset.property"):
-                expect(page.locator("#tools")).to_have_js_property("disabled", True)
+                # Firefox 停用 JS 時，to_have_js_property 的非同步比較可能無限等待。
+                # 使用瀏覽器除錯介面的同步原生 DOM 讀取，不重新啟用頁面腳本。
+                # 同時確認唯一 fieldset、原生布林 property 及原始 disabled 屬性。
+                state = page.evaluate("""() => {
+                    const nodes = document.querySelectorAll("#tools");
+                    const element = nodes[0];
+                    return {
+                        count: nodes.length,
+                        fieldset: element instanceof HTMLFieldSetElement,
+                        disabled: element?.disabled === true,
+                        attribute: element?.hasAttribute("disabled") === true
+                    };
+                }""")
+                self.assertEqual(state, {
+                    "count": 1, "fieldset": True, "disabled": True, "attribute": True,
+                })
             for selector in ("#knowledge-form button", "#chat-form button", "#poll-start",
                              "#poll-stop", "#password-form button"):
                 with stage("nojs.tool." + selector):
