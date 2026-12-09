@@ -65,3 +65,6 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 3
         run: python -m client.qa.history_secret_scan
+      - name: 固定合成效能基準
+        timeout-minutes: 2
+        run: python -m client.qa.perf_baseline
