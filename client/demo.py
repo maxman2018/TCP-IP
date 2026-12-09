@@ -36,6 +36,8 @@ def demo_environment(web_port=5000, *, developer_token=None):
     停止時先關閉 HTTP，再結束 TLS listener 與執行緒，最後清除臨時憑證。
     TLS 示範依序處理連線，單次 I/O 預算五秒；不提供正式並行服務。
     """
+    if type(web_port) is not int or not 0 <= web_port <= 65535:
+        raise ValueError("invalid demonstration HTTP port")
     with tempfile.TemporaryDirectory(prefix="tcpip-demo-") as directory:
         ca, cert, key = generate(Path(directory) / "certs")
         with socketserver.TCPServer(("127.0.0.1", 0), DemoHandler) as backend:
@@ -54,16 +56,21 @@ def demo_environment(web_port=5000, *, developer_token=None):
                 "SESSION_COOKIE_NAME": "tcpip_demo_session",
             }, isolated=True)
             http = make_server("127.0.0.1", web_port, app, threaded=False)
-            worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
-                            name="tls-demo-backend")
+            worker = None
             try:
+                worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
+                                name="tls-demo-backend")
                 worker.start()
                 yield http, Path(directory)
             finally:
-                http.server_close()
-                if worker.is_alive():
-                    backend.shutdown()
-                    worker.join()
+                # HTTP 關閉失敗也須嘗試停止已啟動的 TLS worker。
+                # 未啟動的 worker 不呼叫 shutdown（會等待 serve_forever）。
+                try:
+                    http.server_close()
+                finally:
+                    if worker is not None and worker.is_alive():
+                        backend.shutdown()
+                        worker.join()
 
 
 def main():

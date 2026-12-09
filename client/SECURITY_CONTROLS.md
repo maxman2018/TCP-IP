@@ -63,3 +63,6 @@ https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
 
 ## QA-002-R2｜安全導向覆蓋率補強候選
 以既有 coverage 未覆蓋分支排序：TLS 期限、非法資料/大小、回應編碼、socket 所有權；app proxy 配置錯誤、開發入口；sim_http 非法來源、CSRF、無效 JSON、工作階段容量、後端權杖撤銷與異常觀測。發現合成 app 繼承 FLASK_DEBUG、未明確拒絕 Sec-Fetch-Site cross-site；本輪關閉 DEBUG 並在合成操作 CSRF 邊界拒絕 cross-site（即使提供有效 CSRF），TLS timeout 拒絕 bool。新增 22 項候選回歸（預期 186 Python；以實際 CI 為準），不調整共同協定、不變更前端原稿、正式認證或掃描範圍。測試使用合成資料、socketpair 或 mock；既有真實 TLS/E2E 矩陣維持。未驗證正式後端、實機新版本、完整惡意請求覆蓋；待 CI，不以覆蓋率取代安全驗收。
+
+## QA-002-R3｜展示生命週期候選（2026-12-09）
+兩展示工廠在 HTTP 已建立後的 Thread 建構失敗原未進入 finally；HTTP close 發生例外時原可能略過 TLS worker shutdown。修復：Thread 建構移入受保護區域、巢狀 finally 保證嘗試停止已啟動 worker、未啟動不呼叫阻塞 shutdown、直接工廠埠型別與範圍先驗證（保留 port 0 測試用途）。新增 15 項測試（預期 201 Python），涵蓋實際 loopback listener/臨時憑證回收、埠衝突不破壞對照 listener、部分憑證產生失敗、TLS context 失敗、worker constructor/start failure、close 後回報錯誤、CLI interrupt/參數、合成 handler 拒絕及獨立 TLS/憑證 CLI。沒有改動共通協定、正式認證、原稿、掃描範圍或 CI 門檻；既有真實 TLS/E2E 全矩陣保留。HTTP close 未實際釋放 socket、shutdown 本身失敗、強制中止或任意 handler 無限阻塞不保證由此 finally 解決；既有外部監督器範圍亦有限。新候選待 CI；下一輪 QA-002-R4 補強剩餘安全分支。

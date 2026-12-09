@@ -64,3 +64,9 @@ R1 候選：QA 子程序強制 PYTHONUTF8=1、PYTHONIOENCODING=utf-8，不變更
 
 ## QA-002-R2｜安全導向覆蓋率補強候選
 以既有 coverage 未覆蓋分支排序：TLS 期限、非法資料/大小、回應編碼、socket 所有權；app proxy 配置錯誤、開發入口；sim_http 非法來源、CSRF、無效 JSON、工作階段容量、後端權杖撤銷與異常觀測。發現合成 app 繼承 FLASK_DEBUG、未明確拒絕 Sec-Fetch-Site cross-site；本輪關閉 DEBUG 並在合成操作 CSRF 邊界拒絕 cross-site（即使提供有效 CSRF），TLS timeout 拒絕 bool。新增 22 項候選回歸（預期 186 Python；以實際 CI 為準），不調整共同協定、不變更前端原稿、正式認證或掃描範圍。測試使用合成資料、socketpair 或 mock；既有真實 TLS/E2E 矩陣維持。未驗證正式後端、實機新版本、完整惡意請求覆蓋；待 CI，不以覆蓋率取代安全驗收。
+
+## QA-002-R2｜遠端完整驗收（2026-12-09）
+受測 SHA ecefc7bb8d095863b75792f123aac640eff9eaa1；QA run 48236120849：Linux job 148071529748 186 Python（3.461s）+7 JS、Windows job 148071530160 186 Python（5.872s）+7 JS、0 fail/skip。Audit run 48236120812：Linux job 148071530333 186 Python（3.971s），Windows job 148071530586 186 Python（7.615s），兩平台實際 parser CP950 模擬與 UTF-8 探測成功；兩平台綜合 89.69849246231156%（1119/1230 行、309/362 分支），tls_server.py 100%、app.py 95.4545%、sim_http.py 99.0148%、Ruff 0、Bandit B105 LOW/MEDIUM 1、8 部署依賴 0 已知漏洞/0 skip，FINDINGS。Browser run 48236120801：Linux Chromium job 148071529670 5/5（8.957s）、WebKit 148071529980 5/5（15.919s）、Firefox 148071530019 5/5（10.779s）、Windows Chromium 148071530099 5/5（10.116s）；四組均 nojs.url、fault probe 40s 預期逾時、remaining_live=0、六檔清理/監聽埠關閉/無關程序存活/一般異常保留。8/8 jobs success，限定遠端 PASS。Coverage 不等同完整安全證明。使用者同意 SEC-001-IR 完成後才集中實機驗收，不提前同步或要求本機回歸。
+
+## QA-002-R3｜展示生命週期候選（2026-12-09）
+兩展示工廠在 HTTP 已建立後的 Thread 建構失敗原未進入 finally；HTTP close 發生例外時原可能略過 TLS worker shutdown。修復：Thread 建構移入受保護區域、巢狀 finally 保證嘗試停止已啟動 worker、未啟動不呼叫阻塞 shutdown、直接工廠埠型別與範圍先驗證（保留 port 0 測試用途）。新增 15 項測試（預期 201 Python），涵蓋實際 loopback listener/臨時憑證回收、埠衝突不破壞對照 listener、部分憑證產生失敗、TLS context 失敗、worker constructor/start failure、close 後回報錯誤、CLI interrupt/參數、合成 handler 拒絕及獨立 TLS/憑證 CLI。沒有改動共通協定、正式認證、原稿、掃描範圍或 CI 門檻；既有真實 TLS/E2E 全矩陣保留。HTTP close 未實際釋放 socket、shutdown 本身失敗、強制中止或任意 handler 無限阻塞不保證由此 finally 解決；既有外部監督器範圍亦有限。新候選待 CI；下一輪 QA-002-R4 補強剩餘安全分支。

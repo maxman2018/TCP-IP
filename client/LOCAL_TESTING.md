@@ -110,3 +110,6 @@ Get-Content $QaLog -Encoding UTF8
 Write-Host "Quality audit exit code: $AuditExit"
 ```
 若 audit 失敗，保留當次報告及日誌；不要使用前次 summary 或把 INCOMPLETE 當成無漏洞。此為建議保存方式，實機輸出仍待驗證。
+
+## 集中實機驗收決策（2026-12-09）
+使用者同意待 SEC-001-IR 完成後再以完整遠端驗收的固定 SHA 進行下一次本機驗收；目前維持 06221a7 本機基準，不要求中途 fetch 或人工操作。屆時必須重新驗證原生 CP950 QA、UTF-8 日誌保存、功能/故障回歸及人工網頁流程。

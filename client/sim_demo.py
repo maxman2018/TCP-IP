@@ -32,6 +32,8 @@ class SimulationHandler(socketserver.BaseRequestHandler):
 @contextmanager
 def simulation_environment(web_port=5001, *, developer_token=None, developer_limit=100):
     """建立臨時 CA、合成 TLS listener 及獨立 HTTP API；正常離開即清理。"""
+    if type(web_port) is not int or not 0 <= web_port <= 65535:
+        raise ValueError("invalid demonstration HTTP port")
     with tempfile.TemporaryDirectory(prefix="tcpip-sim-") as directory:
         ca, cert, key = generate(Path(directory) / "certs")
         with socketserver.TCPServer(("127.0.0.1", 0), SimulationHandler) as backend:
@@ -41,16 +43,21 @@ def simulation_environment(web_port=5001, *, developer_token=None, developer_lim
                                  developer_token=developer_token, developer_limit=developer_limit,
                                  state_snapshot=backend.state.snapshot)
             http = make_server("127.0.0.1", web_port, app, threaded=False)
-            worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
-                            name="simulation-tls-backend")
+            worker = None
             try:
+                worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
+                                name="simulation-tls-backend")
                 worker.start()
                 yield http, Path(directory)
             finally:
-                http.server_close()
-                if worker.is_alive():
-                    backend.shutdown()
-                    worker.join()
+                # HTTP 關閉失敗也須嘗試停止已啟動的 TLS worker。
+                # 未啟動的 worker 不呼叫 shutdown（會等待 serve_forever）。
+                try:
+                    http.server_close()
+                finally:
+                    if worker is not None and worker.is_alive():
+                        backend.shutdown()
+                        worker.join()
 
 
 def main():
