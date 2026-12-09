@@ -170,3 +170,5 @@ QA-002-R3 遠端 8/8 PASS，201 Python/7 JS，綜合 Linux 94.2020%／Windows 94
 QA-002-R4-R1 遠端 8/8 PASS（224 Python/7 JS，96.7683%）；SEC-001-D1 候選新增唯讀 `/developer/api/security` 被動安全事件監測，詳見 SECURITY_CONTROLS.md 與 demolog.txt。實機延後至 SEC-001-IR。
 
 SEC-001-D1 遠端 8/8 PASS（237 Python/7 JS，96.8281%）；SEC-001-D2 候選於既有安全診斷快照新增六類風險關聯分析，observe_only，不新增封鎖，待 CI。詳見 SECURITY_CONTROLS.md 與 demolog.txt。
+
+SEC-001-D2 遠端 8/8 PASS（249 Python/7 JS，96.9170%）；SEC-001-D3 實驗性登入冷卻候選，AUTH_DEFENSE_ENABLED 預設關閉、僅 local/mock，待 CI/D4/IR，勿用於正式部署。詳見 SECURITY_CONTROLS.md 與 demolog.txt。

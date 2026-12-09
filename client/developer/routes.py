@@ -75,4 +75,8 @@ def status():
 @developer.get("/developer/api/security")
 def security_status():
     """New read-only snapshot; the existing Blueprint authorization applies."""
-    return jsonify(current_app.extensions["security_events"].snapshot())
+    result = current_app.extensions["security_events"].snapshot()
+    defense = current_app.extensions.get("login_defense")
+    if defense is not None:
+        result["defense"] = defense.snapshot(current_app.config)
+    return jsonify(result)

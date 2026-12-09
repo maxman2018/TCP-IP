@@ -11,6 +11,7 @@ from .tcp_client import BackendError
 from .services.gateway import ServiceGateway
 from .services.registry import service_catalog
 from .security_events import record_security_event
+from .security_defense import LoginDefense, direct_loopback
 from .auth_state import (AuthSessions, LoginLimiter, LoginAdmission, SessionCapacityError,
                          SessionConflictError, auth_scope)
 
@@ -24,6 +25,8 @@ def register_routes(app):
     limiter = LoginLimiter(app.config["AUTH_LOGIN_ATTEMPTS"], app.config["AUTH_LOGIN_WINDOW"],
                            global_attempts=app.config["AUTH_GLOBAL_ATTEMPTS"])
     admission = LoginAdmission(app.config["AUTH_INFLIGHT_LIMIT"])
+    defense = LoginDefense(app.config.get("AUTH_DEFENSE_ENABLED", False))
+    app.extensions["login_defense"] = defense
 
     if app.config["DEVELOPER_MODE"]:
         app.extensions["developer_state_snapshot"] = lambda: {
@@ -96,6 +99,13 @@ def register_routes(app):
             if reason == "busy":
                 record_security_event(app, "AUTH_BUSY")
                 return None, "認證服務暫時忙碌，請稍後再試。", 503, 1
+            # Existing limits and admission remain authoritative. No aggregate
+            # D2 alert or caller-supplied identity can trigger this cooldown.
+            defense_key = (defense.fingerprint(key)
+                           if defense.eligible(app.config) and direct_loopback(request) else None)
+            cooldown = defense.retry_after(defense_key)
+            if cooldown:
+                return None, "登入暫時受限，請稍後再試。", 429, cooldown
             try:
                 ok = observe_login(app, gateway.login, account, password)
             except BackendError:
@@ -103,6 +113,8 @@ def register_routes(app):
                 return None, "後端暫時無法完成登入。", 503, 0
             if not ok:
                 record_security_event(app, "AUTH_DENIED")
+                if scope == auth_scope(app.config) and defense.eligible(app.config):
+                    defense.denied(defense_key)
                 return None, "帳號或密碼不正確。", 401, 0
             if scope != auth_scope(app.config):
                 record_security_event(app, "CONFIG_REJECTED")
@@ -115,6 +127,7 @@ def register_routes(app):
             except SessionCapacityError:
                 record_security_event(app, "SESSION_CAPACITY")
                 return None, "登入工作階段已達容量上限。", 503, 0
+            defense.accepted(defense_key)
             return sid, None, 302, 0
 
     @app.get("/")

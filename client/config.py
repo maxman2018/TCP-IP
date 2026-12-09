@@ -28,6 +28,8 @@ def load_config(environ=None):
         "AUTH_LOGIN_WINDOW": int(source.get("AUTH_LOGIN_WINDOW", "60")),
         "AUTH_GLOBAL_ATTEMPTS": int(source.get("AUTH_GLOBAL_ATTEMPTS", "60")),
         "AUTH_INFLIGHT_LIMIT": int(source.get("AUTH_INFLIGHT_LIMIT", "2")),
+        # 實驗性防禦僅准入 local/mock；預設關閉。
+        "AUTH_DEFENSE_ENABLED": env_bool("AUTH_DEFENSE_ENABLED", source),
         # 開發者 API 預設關閉；權杖不得寫入 Git 或網頁。
         "DEVELOPER_MODE": env_bool("DEVELOPER_MODE", source),
         "DEVELOPER_TOKEN": source.get("DEVELOPER_TOKEN", ""),
@@ -86,6 +88,11 @@ def validate_config(config):
         raise ValueError("invalid timeout or trusted hosts")
     if type(config["TCP_TLS"]) is not bool or type(config["DEVELOPER_MODE"]) is not bool:
         raise ValueError("invalid boolean configuration")
+    enabled = config.get("AUTH_DEFENSE_ENABLED", False)
+    if type(enabled) is not bool:
+        raise ValueError("invalid AUTH_DEFENSE_ENABLED")
+    if enabled and (config["WEB_PROFILE"], config["BACKEND_MODE"]) != ("local", "mock"):
+        raise ValueError("experimental defense requires local/mock")
     for key, minimum, maximum in (
         ("AUTH_SESSION_SECONDS", 60, 86400), ("AUTH_SESSION_LIMIT", 1, 1000),
         ("AUTH_LOGIN_ATTEMPTS", 1, 100), ("AUTH_LOGIN_WINDOW", 1, 3600),
