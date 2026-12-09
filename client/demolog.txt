@@ -189,3 +189,9 @@
 - SEC-001-A/B R1：提交後逐檔核對發現巢狀路由函式縮排錯誤，已修正；登出測試改由 dashboard 取得 CSRF，移除舊 local WSGI 指令。待 CI。
 
 - SEC-001-A/B R1 驗證（受測提交 922b43fb3d3a13b144189b1d758e0d060f6623c5）：QA 48138120669 Linux/Windows 各 Python 139/139 + JS 7/7；稽核 48138120777 綜合 85.40%（行 996/1142、分支 256/324）、Ruff 0、Bandit 既有 LOW 3、8 項部署依賴當次無已知漏洞，artifact 16202828095 / 13464 bytes，FINDINGS。E2E 48138120714 查核時 Chromium 雙平台驗收步驟成功，Firefox/WebKit 與完整 job 待核；前輪 48134583419 Firefox/WebKit 已取消。正式代理/後端及壓力測試仍未驗收，不核准外網部署。
+
+[2026-12-09] SEC-001-C｜認證競態及有界資源准入
+- 前輪 E2E 48138120714：Linux/Windows Chromium、Linux WebKit job success，Firefox cancelled，未完成全矩陣。
+- 舊 sid 輪替採用原子 compare-and-swap；登出、到期或另一輪替先提交則遲到請求回 409，舊 sid 在呼叫後端前亦拒絕。保留既有表單、Session 及 Socket 協定。
+- 增加全程序登入頻率（預設 60/60 秒）、IPv4-mapped 正規化與同時認證准入（預設 2，proxy 上限 2），重疊同 sid/CSRF 429、滿載 503、Retry-After: 1，finally 釋放；只記錄有界狀態及非敏感計數。
+- 新增 11 項測試，預計 Python 150 + JS 7，待 CI。未完整處理舊 sid 登出晚於輪替、匿名循序重放、瀏覽器回應排序、代理來源共享、分散式狀態、慢速連線及壓力。未修改同儕後端、HTML/CSS、共同協定、根 demolog 或 main，未公開部署。

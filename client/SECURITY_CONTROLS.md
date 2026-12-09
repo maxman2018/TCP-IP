@@ -29,3 +29,13 @@ https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
 - Quality Audit [48138120777](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120777)：行 996/1142、分支 256/324，綜合 85.40%；Ruff 0，Bandit LOW 3（既有 B105，仍需保留複審），部署依賴 8 項當次未發現已知漏洞；報告 artifact 16202828095（13464 bytes），稽核狀態 FINDINGS，不是無風險宣告。
 - Browser E2E [48138120714](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120714)：查核時 Linux/Windows Chromium 驗收步驟成功；完整 job 與 Firefox/WebKit 尚待核對。前一輪 48134583419 的 Firefox/WebKit 已取消，不能視為通過。
 - 本次使用 Flask test_client、Waitress Adjustments 與既有合成服務；未實測正式代理、正式後端、資源壓力及 CTF 隔離。
+
+## SEC-001-C｜認證競態與資源准入
+
+| 控制 | 要求 | 驗證 | 狀態 |
+|---|---|---|---|
+| SC-AUTH-02 | 舊 sid 有效性與輪替原子提交 | 並行輪替、登出先完成、到期與舊 Cookie | 待 CI |
+| SC-AUTH-03 | 來源與全程序滑動視窗 | 多來源並行、IPv4-mapped 正規化與視窗釋放 | 待 CI |
+| SC-RES-01 | 非等待式同時認證限制及重複請求拒絕 | 受控並行 HTTP、滿載與錯誤釋放 | 待 CI |
+
+本次不代表完整競態、分散式、DDoS 或慢速連線防禦驗收；詳見 AUTH_STATE.md。上一輪 E2E 48138120714 已核對 Linux/Windows Chromium 與 Linux WebKit job success；Firefox cancelled，不視為通過。

@@ -20,3 +20,9 @@
 合成 sim_demo 保持獨立；不啟用註冊或其他未核定的正式工具。
 
 AUTH-001 程式基準 a43253b71dac93717afd68950cac0a77ea9418a0：GitHub Actions run 48129699017，Windows/Linux Python 3.13 各 Ran 110 tests / OK（新增 16 項）。本機工作階段期限、撤銷、舊 Cookie 重放拒絕、端點隔離、限流及並行預留通過；未驗證正式後端權杖、反向代理、多程序及外網安全。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48129699017)。
+
+## SEC-001-C｜並行認證與全程序預算
+
+預設每個來源每 60 秒 10 次，新增全程序每個相同時間視窗 60 次（AUTH_GLOBAL_ATTEMPTS），IPv4-mapped IPv6 與 IPv4 共用來源計數。只對通過基本表單/CSRF 的登入計數，拒絕原因不回傳來源資料。AUTH_INFLIGHT_LIMIT 預設 2；proxy 不允許超過 2，local 1..16。認證准入非等待式，同一 sid 或未登入 CSRF 的重疊登入 429，程序同時認證滿載 503，兩者 Retry-After: 1；所有退出路徑釋放准入，不自動重送。既有頻率預留先於准入，忙碌請求亦計次。
+已登入 sid 輪替採用 compare-and-swap：舊 sid 必須仍有效且同 scope，若登出、到期或另一輪替先提交，遲到登入回 409，不能以舊 sid 建立新 Session；已撤銷 sid 在呼叫後端前也拒絕。此保證依伺服器提交順序，不表示輪替已完成後使用舊 sid 的登出會撤銷新 sid，也不處理未登入 CSRF 的循序重放、跨程序一致性、正在執行的正式後端操作撤銷或瀏覽器回應排序。Session 容量仍於提交時原子檢查，未預留所有後端認證成本。代理直接來源可能共享額度，來源與帳號分層限流、真實壓力、慢速連線、分散式狀態仍待驗收。
+開發者唯讀快照增加 login_admission 與全域限流計數，不回傳 sid、CSRF、帳密或來源。

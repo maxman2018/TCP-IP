@@ -141,3 +141,7 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 ### SEC-001 安全控制
 
 正式 WSGI 入口僅允許 proxy + TCP/TLS；local/mock 請使用 `python -m client.app`。安全控制追蹤：[client/SECURITY_CONTROLS.md](client/SECURITY_CONTROLS.md)。尚未核准對外部署。
+
+## SEC-001-C
+
+新增認證競態與資源准入控制（[安全控制](client/SECURITY_CONTROLS.md)），預設全程序每分鐘 60 次登入及最多 2 筆同時認證；正式後端與公開部署仍待驗收。

@@ -10,7 +10,8 @@ from .developer.metrics import observe_login
 from .tcp_client import BackendError
 from .services.gateway import ServiceGateway
 from .services.registry import service_catalog
-from .auth_state import AuthSessions, LoginLimiter, SessionCapacityError, auth_scope
+from .auth_state import (AuthSessions, LoginLimiter, LoginAdmission, SessionCapacityError,
+                         SessionConflictError, auth_scope)
 
 
 def register_routes(app):
@@ -19,11 +20,14 @@ def register_routes(app):
     gateway = ServiceGateway(lambda config, account, password: authenticate(config, account, password))
 
     sessions = AuthSessions(app.config["AUTH_SESSION_SECONDS"], app.config["AUTH_SESSION_LIMIT"])
-    limiter = LoginLimiter(app.config["AUTH_LOGIN_ATTEMPTS"], app.config["AUTH_LOGIN_WINDOW"])
+    limiter = LoginLimiter(app.config["AUTH_LOGIN_ATTEMPTS"], app.config["AUTH_LOGIN_WINDOW"],
+                           global_attempts=app.config["AUTH_GLOBAL_ATTEMPTS"])
+    admission = LoginAdmission(app.config["AUTH_INFLIGHT_LIMIT"])
 
     if app.config["DEVELOPER_MODE"]:
         app.extensions["developer_state_snapshot"] = lambda: {
-            "sessions": sessions.snapshot(auth_scope(app.config)), "login_limiter": limiter.snapshot()}
+            "sessions": sessions.snapshot(auth_scope(app.config)), "login_limiter": limiter.snapshot(),
+            "login_admission": admission.snapshot()}
 
     def csrf_token():
         """為目前瀏覽器產生 CSRF 防偽權杖。"""
@@ -68,6 +72,37 @@ def register_routes(app):
         return {"csrf_token": csrf_token, "backend_mode": app.config["BACKEND_MODE"],
                 "services": service_catalog(), "current_account": user.account if user else None}
 
+    def perform_login(account, password):
+        """回傳 sid、錯誤、HTTP 狀態與 Retry-After；不在鎖內進行網路操作。"""
+        retry = limiter.reserve(request.remote_addr)
+        if retry:
+            return None, "登入嘗試過於頻繁，請稍後再試。", 429, retry
+        scope = auth_scope(app.config)
+        previous = session.get("sid")
+        if previous is not None and sessions.lookup(previous, scope) is None:
+            return None, "登入工作階段已失效，請重新整理後登入。", 409, 0
+        key = ("sid", previous) if previous is not None else ("csrf", session["csrf"])
+        with admission.reserve(key) as reason:
+            if reason == "duplicate":
+                return None, "已有登入請求正在處理。", 429, 1
+            if reason == "busy":
+                return None, "認證服務暫時忙碌，請稍後再試。", 503, 1
+            try:
+                ok = observe_login(app, gateway.login, account, password)
+            except BackendError:
+                return None, "後端暫時無法完成登入。", 503, 0
+            if not ok:
+                return None, "帳號或密碼不正確。", 401, 0
+            if scope != auth_scope(app.config):
+                return None, "認證設定已變更，請重新登入。", 503, 0
+            try:
+                sid = sessions.issue(account, scope, previous)
+            except SessionConflictError:
+                return None, "登入工作階段已失效，請重新整理後登入。", 409, 0
+            except SessionCapacityError:
+                return None, "登入工作階段已達容量上限。", 503, 0
+            return sid, None, 302, 0
+
     @app.get("/")
     def index():
         """依登入狀態轉向頁面。"""
@@ -87,29 +122,11 @@ def register_routes(app):
             if not account or not password or len(account) > 128 or len(password) > 256:
                 error, status = "請輸入有效的帳號與密碼。", 400
             else:
-                retry_after = limiter.reserve(request.remote_addr)
-                if retry_after:
-                    error, status = "登入嘗試過於頻繁，請稍後再試。", 429
-                else:
-                    scope = auth_scope(app.config)
-                    try:
-                        ok = observe_login(app, gateway.login, account, password)
-                    except BackendError:
-                        error, status = "後端暫時無法完成登入。", 503
-                    else:
-                        if ok and scope == auth_scope(app.config):
-                            try:
-                                sid = sessions.issue(account, scope, session.get("sid"))
-                            except SessionCapacityError:
-                                error, status = "登入工作階段已達容量上限。", 503
-                            else:
-                                session.clear()
-                                session["sid"] = sid
-                                return redirect(url_for("dashboard"))
-                        elif ok:
-                            error, status = "認證設定已變更，請重新登入。", 503
-                        else:
-                            error, status = "帳號或密碼不正確。", 401
+                sid, error, status, retry_after = perform_login(account, password)
+                if sid is not None:
+                    session.clear()
+                    session["sid"] = sid
+                    return redirect(url_for("dashboard"))
         response = make_response(render_template("login.html", error=error), status)
         if retry_after:
             response.headers["Retry-After"] = str(retry_after)

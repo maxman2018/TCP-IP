@@ -24,6 +24,8 @@ def load_config():
         "AUTH_SESSION_LIMIT": int(os.getenv("AUTH_SESSION_LIMIT", "100")),
         "AUTH_LOGIN_ATTEMPTS": int(os.getenv("AUTH_LOGIN_ATTEMPTS", "10")),
         "AUTH_LOGIN_WINDOW": int(os.getenv("AUTH_LOGIN_WINDOW", "60")),
+        "AUTH_GLOBAL_ATTEMPTS": int(os.getenv("AUTH_GLOBAL_ATTEMPTS", "60")),
+        "AUTH_INFLIGHT_LIMIT": int(os.getenv("AUTH_INFLIGHT_LIMIT", "2")),
         # 開發者 API 預設關閉；權杖不得寫入 Git 或網頁。
         "DEVELOPER_MODE": env_bool("DEVELOPER_MODE"),
         "DEVELOPER_TOKEN": os.getenv("DEVELOPER_TOKEN", ""),
@@ -67,6 +69,7 @@ def validate_config(config):
     for key, minimum, maximum in (
         ("AUTH_SESSION_SECONDS", 60, 86400), ("AUTH_SESSION_LIMIT", 1, 1000),
         ("AUTH_LOGIN_ATTEMPTS", 1, 100), ("AUTH_LOGIN_WINDOW", 1, 3600),
+        ("AUTH_GLOBAL_ATTEMPTS", 1, 1000), ("AUTH_INFLIGHT_LIMIT", 1, 16),
     ):
         if type(config[key]) is not int or not minimum <= config[key] <= maximum:
             raise ValueError(f"invalid {key}")
@@ -80,6 +83,9 @@ def validate_config(config):
                 or not token.isascii() or not all(c.isalnum() or c in "_-" for c in token)):
             raise ValueError("developer mode requires a random URL-safe token (32..256 characters)")
     if config["WEB_PROFILE"] == "proxy":
+        # 4 個 Waitress 工作執行緒中，最多 2 個同時進行後端認證。
+        if config["AUTH_INFLIGHT_LIMIT"] > 2:
+            raise ValueError("proxy authentication concurrency exceeds policy")
         if config["BACKEND_MODE"] != "tcp" or not config["TCP_TLS"]:
             raise ValueError("proxy requires real TCP backend with TLS")
         key = config["SECRET_KEY"]
