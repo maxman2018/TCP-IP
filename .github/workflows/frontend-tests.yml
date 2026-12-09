@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          # 歷史掃描僅在 Linux 執行；Windows 保留 shallow checkout。
+          fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
@@ -59,3 +61,7 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 2
         run: python -m client.qa.secret_scan
+      - name: 可達 Git 歷史秘密特徵掃描
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
+        run: python -m client.qa.history_secret_scan
