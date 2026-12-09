@@ -17,7 +17,7 @@ jobs:
   browser:
     name: ${{ matrix.os }} / ${{ matrix.browser }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -48,11 +48,12 @@ jobs:
           cache-dependency-path: client/requirements*.txt
       - name: 安裝瀏覽器測試專用依賴
         run: python -m pip install -r client/requirements-e2e.txt
-      - name: 安裝 Linux 瀏覽器及系統依賴
+      - name: 安裝 Linux 系統依賴
         if: runner.os == 'Linux'
-        run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - name: 安裝 Windows 瀏覽器
-        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        run: python -m playwright install-deps ${{ matrix.browser }}
+      - name: 下載瀏覽器
+        timeout-minutes: 5
         run: python -m playwright install ${{ matrix.browser }}
       - name: 真實瀏覽器驗收
         timeout-minutes: 4

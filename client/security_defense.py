@@ -140,3 +140,91 @@ def direct_loopback(request):
         local = False
     return local and not any(k.lower() == "forwarded" or k.lower().startswith("x-forwarded-")
                              for k in request.headers.keys())
+
+
+class DefenseBoundary:
+    """Fault isolation for the optional experiment, not for core authentication.
+
+    Lock order is boundary -> guard; no adapter or network work under this lock.
+    A fault or an observed unsafe configuration latches off until app restart.
+    Snapshot is read-only and never re-enables a failed experiment.
+    """
+
+    def __init__(self, enabled=False):
+        self._guard = LoginDefense(enabled)
+        self._startup_enabled = enabled
+        self._state = "active" if enabled else "disabled"
+        self._fault_stage = None
+        self._lock = Lock()
+
+    def _eligible(self, config):
+        if self._state != "active":
+            return False
+        if not self._guard.eligible(config):
+            self._state = "configuration_changed"
+            return False
+        return True
+
+    def _fault(self, stage):
+        # No exception text or identity data enters diagnostic evidence.
+        self._state = "fault_disabled"
+        self._fault_stage = stage
+
+    def check(self, config, request, key):
+        """Return internal fingerprint and validated delay, or no added control."""
+        with self._lock:
+            try:
+                if not self._eligible(config) or not direct_loopback(request):
+                    return None, 0
+                fingerprint = self._guard.fingerprint(key)
+                if fingerprint is None:
+                    return None, 0
+                if type(fingerprint) is not bytes or len(fingerprint) != 32:
+                    raise ValueError("invalid internal fingerprint")
+                delay = self._guard.retry_after(fingerprint)
+                if type(delay) is not int or not 0 <= delay <= COOLDOWN_SECONDS:
+                    raise ValueError("invalid cooldown result")
+                return fingerprint, delay
+            except Exception:
+                self._fault("check")
+                return None, 0
+
+    def denied(self, config, key):
+        with self._lock:
+            try:
+                if self._eligible(config) and key is not None:
+                    self._guard.denied(key)
+            except Exception:
+                self._fault("denied")
+
+    def accepted(self, config, key):
+        with self._lock:
+            try:
+                if self._eligible(config) and key is not None:
+                    self._guard.accepted(key)
+            except Exception:
+                self._fault("accepted")
+
+    def snapshot(self, config):
+        with self._lock:
+            try:
+                if self._state == "fault_disabled":
+                    return self._incomplete()
+                result = self._guard.snapshot(config)
+                result["configuration_eligible"] = (
+                    self._state == "active" and result["configuration_eligible"])
+                result["boundary_state"] = self._state
+                result["fault_stage"] = self._fault_stage
+                result["snapshot_status"] = "COMPLETE"
+                return result
+            except Exception:
+                # A read failure does not change enforcement or pretend zero events.
+                return self._incomplete("snapshot")
+
+    def _incomplete(self, stage=None):
+        return {"schema_version": 1, "policy_version": POLICY_VERSION,
+                "scope": "local_mock_browser_login",
+                "startup_enabled": self._startup_enabled,
+                "configuration_eligible": False if self._state != "active" else None,
+                "boundary_state": self._state, "fault_stage": stage or self._fault_stage,
+                "snapshot_status": "INCOMPLETE"}

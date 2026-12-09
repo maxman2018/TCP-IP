@@ -172,3 +172,5 @@ QA-002-R4-R1 遠端 8/8 PASS（224 Python/7 JS，96.7683%）；SEC-001-D1 候選
 SEC-001-D1 遠端 8/8 PASS（237 Python/7 JS，96.8281%）；SEC-001-D2 候選於既有安全診斷快照新增六類風險關聯分析，observe_only，不新增封鎖，待 CI。詳見 SECURITY_CONTROLS.md 與 demolog.txt。
 
 SEC-001-D2 遠端 8/8 PASS（249 Python/7 JS，96.9170%）；SEC-001-D3 實驗性登入冷卻候選，AUTH_DEFENSE_ENABLED 預設關閉、僅 local/mock，待 CI/D4/IR，勿用於正式部署。詳見 SECURITY_CONTROLS.md 與 demolog.txt。
+
+SEC-001-D4 / CI-003-A 候選：Session 有界分配、防禦故障隔離、CI 安裝階段拆分；D3 查核 7/8（WebKit 安裝中），待完整 CI，後端同儕開發中且不改其程式。詳見 SECURITY_CONTROLS.md、SECURITY_ROADMAP.md、demolog.txt。

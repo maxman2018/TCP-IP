@@ -12,6 +12,7 @@ from time import monotonic
 from flask import Flask, abort, jsonify, make_response, render_template, request, session
 from werkzeug.exceptions import HTTPException
 
+from ..auth_state import new_session_id, SessionCapacityError
 from ..developer import init_developer
 from ..security_events import init_security_events, record_security_event
 from ..transport_trace import capture
@@ -45,7 +46,10 @@ class BrowserSessions:
             self._prune()
             if len(self._records) >= SESSION_LIMIT:
                 raise SimulationError("SIM_CAPACITY")
-            sid = secrets.token_urlsafe(32)
+            try:
+                sid = new_session_id(self._records)
+            except SessionCapacityError as exc:
+                raise SimulationError("SIM_CAPACITY") from exc
             self._records[sid] = (token, monotonic() + SESSION_SECONDS)
             return sid
 

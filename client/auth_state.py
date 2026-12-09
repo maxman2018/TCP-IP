@@ -29,6 +29,18 @@ class Principal:
     expires_at: float
 
 
+SESSION_ID_ATTEMPTS = 4
+
+
+def new_session_id(records):
+    """有界產生識別碼；呼叫端須持有其紀錄鎖，不覆寫既有映射。"""
+    for _ in range(SESSION_ID_ATTEMPTS):
+        sid = secrets.token_urlsafe(32)
+        if sid not in records:
+            return sid
+    raise SessionCapacityError()
+
+
 def auth_scope(config):
     """切換後端、TLS 或部署模式後不得沿用舊的認證狀態。"""
     return tuple(config.get(key) for key in (
@@ -70,9 +82,11 @@ class AuthSessions:
             if len(self._records) - int(old) >= self._capacity:
                 self._counts["capacity_denied"] += 1
                 raise SessionCapacityError()
-            sid = secrets.token_urlsafe(32)
-            while sid in self._records:
-                sid = secrets.token_urlsafe(32)
+            try:
+                sid = new_session_id(self._records)
+            except SessionCapacityError:
+                self._counts["capacity_denied"] += 1
+                raise
             if old:
                 del self._records[previous_sid]
                 self._counts["rotated"] += 1

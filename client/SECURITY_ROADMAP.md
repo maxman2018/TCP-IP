@@ -69,3 +69,6 @@ QA-002-R1 84.24% Python 綜合覆蓋率、3 LOW Bandit、8 個部署依賴當次
 
 ## LOCAL-001-A｜第一次本機驗收準備與隔離修正
 使用者決定在同儕正式後端及 HTML 交付前，先於本機實機測試；建議 2026-12-09 至 12-10 完成首次 Clone，後續分階段更新。基準優先採已驗收 R3 SHA；若 LOCAL-001-A 完整 CI 成功，可採其新版。發現 demo_environment 原呼叫 create_app 先解析 ambient environment 再覆寫，錯誤 TCP_PORT/布林/認證設定可能使合成展示失敗，或繼承非預期容量/除錯狀態。修正 load_config 可接明確環境映射、create_app 隔離選項（預設行為不變）、TLS demo 以空映射及 DEBUG False 啟動；另使用獨立 tcpip_demo_session Cookie 名稱，避免不同本機埠共用一般 session 名稱。新增兩項回歸測試，涵蓋環境污染、真實 TLS 登入及 Cookie 名稱/標頭；預計 152 Python/7 JS。新增 LOCAL_TESTING.md，提供固定版本 Clone、隔離 venv、雙展示、瀏覽器、診斷及人工驗收清單；不啟動同儕後端、不修改系統全域環境、不公開監聽。未改共同協定、server/common、原 CLI、根 demolog 或 main。候選 CI 尚未驗收。下一步核對 LOCAL-001-A 回歸，再安排實機 LOCAL-001；SEC-001-D 產品開發待本機基準驗收後接續。
+
+### 專案範圍與待整合風險（2026-12-10）
+使用者確認同儕後端開發中，以下只記錄受測快照，不對未交付成品作最終判定，不修改 server/common/protocol/原 CLI。server/main_sever.py:29 原始 payload 日誌可能包含帳密、固定測試認證、原始 TCP 無 TLS；common/my_utils.py recv_json 無明確讀取大小與期限；db_manager.py 尚無可驗證的 DB 實作。列為 SEC-002/INT-001 交付後複驗及公開部署阻塞，未證實實際外洩。前端剩餘：程序內狀態/無持久化及集中告警（LOG/REL）、代理來源共享限制及負載（RUN/LOAD）、正式 backend RBAC/撤銷（SEC-002）、依賴鎖定與完整秘密/歷史掃描（PKG/SEC-GATE）、Action immutable SHA pinning 與 WebKit 基礎設施（CI-003）、既有共同 .pyc 追蹤檔（同儕協調）。不以 Bandit/Ruff/pip-audit 或覆蓋率替代完整秘密掃描、歷史掃描、真實後端或部署安全驗收。保留受保護範圍與所有既有警告。
