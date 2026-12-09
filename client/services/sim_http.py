@@ -206,10 +206,14 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
             return failure("SIM_AUTH", 401)
         try:
             result = client.invoke(service, operation, arguments, token=token)
+            if not isinstance(result, dict):
+                raise BackendError("invalid simulation response", code="SIM_PROTOCOL")
             if (service, operation) == ("auth", "login"):
                 # 僅保存後端權杖於伺服器；登入時旋轉 Cookie 識別及 CSRF。
                 issued = result.get("token")
-                if not isinstance(issued, str) or not 32 <= len(issued) <= 256:
+                if (not isinstance(issued, str) or not 32 <= len(issued) <= 256
+                        or not issued.isascii()
+                        or not all(c.isalnum() or c in "_-" for c in issued)):
                     raise BackendError("invalid simulation token", code="SIM_PROTOCOL")
                 try:
                     new_sid = store.create(issued)
@@ -230,6 +234,10 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
                 result = {"authenticated": False}
             return jsonify({"simulation": True, "ok": True, "data": result})
         except SimulationError as exc:
+            # The wire adapter validates codes too, but direct/replaced adapters
+            # must not export arbitrary strings or unhashable values to HTTP.
+            if not isinstance(exc.code, str) or exc.code not in ERROR_STATUS:
+                return failure("SIM_TRANSPORT", 503)
             if not public and exc.code == "SIM_AUTH":
                 store.remove(sid)
                 session.clear()

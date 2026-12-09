@@ -37,7 +37,11 @@ class ServiceGateway:
         if (not isinstance(account, str) or not isinstance(password, str)
                 or not account.strip() or not password or len(account) > 128 or len(password) > 256):
             raise ServiceError("登入參數不相容。", code="SERVICE_INPUT")
-        return self._login_adapter(config, account, password)
+        result = self._login_adapter(config, account, password)
+        # An adapter bug must never turn a truthy non-boolean into authentication.
+        if type(result) is not bool:
+            raise ServiceError("認證適配器回應格式不相容。", code="PROTO_LOGIN")
+        return result
 
     def login(self, config, account, password):
         """供既有登入路由與被動觀測器使用，保留原本 bool 回傳型態。"""

@@ -32,7 +32,8 @@ def dispatch(state, payload):
     try:
         result = state.invoke(service, operation, payload["arguments"], token=payload["token"])
     except SimulationError as exc:
-        return failure(exc.code if exc.code in ERROR_CODES else "SIM_UNKNOWN")
+        return failure(exc.code if isinstance(exc.code, str) and exc.code in ERROR_CODES
+                       else "SIM_UNKNOWN")
     if (service, operation) == ("chat", "poll"):
         # 限制回應大小；每次最多 10 則，保留原有 history_gap 語意。
         messages = result["messages"]
