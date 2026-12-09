@@ -57,17 +57,35 @@ def load_config(environ=None):
     }
 
 
+def valid_developer_token(token):
+    """只檢查權杖格式，不宣稱已驗證隨機性或來源。"""
+    return (isinstance(token, str) and 32 <= len(token) <= 256
+            and token.isascii() and all(c.isalnum() or c in "_-" for c in token))
+
+
+def valid_timeout(value):
+    """拒絕 bool、非有限值與無法轉為浮點的整數。"""
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value) and value > 0
+    except OverflowError:
+        return False
+
+
 def validate_config(config):
     """驗證設定。proxy 模式不允許 mock、明文 TCP 或臨時金鑰。"""
     if config["WEB_PROFILE"] not in ("local", "proxy"):
         raise ValueError("invalid WEB_PROFILE")
     if config["BACKEND_MODE"] not in ("mock", "tcp"):
         raise ValueError("invalid BACKEND_MODE")
-    if not (1 <= config["TCP_PORT"] <= 65535 and 1 <= config["WEB_PORT"] <= 65535):
+    if any(type(config[name]) is not int or not 1 <= config[name] <= 65535
+           for name in ("TCP_PORT", "WEB_PORT")):
         raise ValueError("invalid port")
-    if (not math.isfinite(config["TCP_TIMEOUT"]) or config["TCP_TIMEOUT"] <= 0
-            or not config["TRUSTED_HOSTS"]):
+    if not valid_timeout(config["TCP_TIMEOUT"]) or not config["TRUSTED_HOSTS"]:
         raise ValueError("invalid timeout or trusted hosts")
+    if type(config["TCP_TLS"]) is not bool or type(config["DEVELOPER_MODE"]) is not bool:
+        raise ValueError("invalid boolean configuration")
     for key, minimum, maximum in (
         ("AUTH_SESSION_SECONDS", 60, 86400), ("AUTH_SESSION_LIMIT", 1, 1000),
         ("AUTH_LOGIN_ATTEMPTS", 1, 100), ("AUTH_LOGIN_WINDOW", 1, 3600),
@@ -75,14 +93,13 @@ def validate_config(config):
     ):
         if type(config[key]) is not int or not minimum <= config[key] <= maximum:
             raise ValueError(f"invalid {key}")
-    if not 1 <= config["DEVELOPER_LOG_LIMIT"] <= 500:
+    if type(config["DEVELOPER_LOG_LIMIT"]) is not int or not 1 <= config["DEVELOPER_LOG_LIMIT"] <= 500:
         raise ValueError("developer log limit must be 1..500")
     if config["DEVELOPER_MODE"]:
         token = config["DEVELOPER_TOKEN"]
         if config["WEB_PROFILE"] != "local":
             raise ValueError("developer mode requires local profile")
-        if (not isinstance(token, str) or len(token) < 32 or len(token) > 256
-                or not token.isascii() or not all(c.isalnum() or c in "_-" for c in token)):
+        if not valid_developer_token(token):
             raise ValueError("developer mode requires a random URL-safe token (32..256 characters)")
     if config["WEB_PROFILE"] == "proxy":
         # 4 個 Waitress 工作執行緒中，最多 2 個同時進行後端認證。

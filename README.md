@@ -164,3 +164,5 @@ LOCAL-001-C 實機基準 06221a7：174 功能測試及兩組故障注入 PASS，
 LOCAL-BUG-001-R1 / CI-002 遠端 8/8 jobs success；QA-002-R2 安全分支補強候選待 CI。使用者延後實機驗收，現有本機基準維持不變。詳見 client/QUALITY_AUDIT.md 與 client/demolog.txt。
 
 QA-002-R2 遠端 8/8 PASS：186 Python/7 JS 每平台，四組瀏覽器及故障回收，綜合 89.6985%；QA-002-R3 展示生命週期候選待 CI。依使用者決策，SEC-001-IR 完成後再集中實機驗收。詳見 client/QUALITY_AUDIT.md、client/LOCAL_TESTING.md 與 client/demolog.txt。
+
+QA-002-R3 遠端 8/8 PASS，201 Python/7 JS，綜合 Linux 94.2020%／Windows 94.3267%；QA-002-R4 設定、傳輸、診斷及合成狀態候選待 CI。實機於 SEC-001-IR 後集中驗收。詳見 client/QUALITY_AUDIT.md、client/SECURITY_CONTROLS.md 與 client/demolog.txt。

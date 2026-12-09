@@ -68,6 +68,11 @@ class SimulationState:
         """檢查合成文字欄位的類型、非空及長度。"""
         if not isinstance(value, str) or not value.strip() or len(value) > limit:
             raise SimulationError("SIM_INPUT")
+        # JSON 可表示孤立 surrogate，但它不是可編碼的 UTF-8 文字。
+        try:
+            value.encode("utf-8")
+        except UnicodeError as exc:
+            raise SimulationError("SIM_INPUT") from exc
         return value
 
     def _prune(self):
@@ -145,6 +150,9 @@ class SimulationState:
             if len(self._sessions) >= 100:
                 raise SimulationError("SIM_CAPACITY")
             token = secrets.token_urlsafe(32)
+            if token in self._sessions:
+                # 即使亂數碰撞也不得覆寫既有使用者的工作階段。
+                raise SimulationError("SIM_CAPACITY")
             self._sessions[token] = (account, monotonic() + 1800)
         return {"token": token}
 

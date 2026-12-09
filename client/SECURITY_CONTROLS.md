@@ -66,3 +66,6 @@ https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
 
 ## QA-002-R3｜展示生命週期候選（2026-12-09）
 兩展示工廠在 HTTP 已建立後的 Thread 建構失敗原未進入 finally；HTTP close 發生例外時原可能略過 TLS worker shutdown。修復：Thread 建構移入受保護區域、巢狀 finally 保證嘗試停止已啟動 worker、未啟動不呼叫阻塞 shutdown、直接工廠埠型別與範圍先驗證（保留 port 0 測試用途）。新增 15 項測試（預期 201 Python），涵蓋實際 loopback listener/臨時憑證回收、埠衝突不破壞對照 listener、部分憑證產生失敗、TLS context 失敗、worker constructor/start failure、close 後回報錯誤、CLI interrupt/參數、合成 handler 拒絕及獨立 TLS/憑證 CLI。沒有改動共通協定、正式認證、原稿、掃描範圍或 CI 門檻；既有真實 TLS/E2E 全矩陣保留。HTTP close 未實際釋放 socket、shutdown 本身失敗、強制中止或任意 handler 無限阻塞不保證由此 finally 解決；既有外部監督器範圍亦有限。新候選待 CI；下一輪 QA-002-R4 補強剩餘安全分支。
+
+## QA-002-R4｜剩餘安全邊界強化候選
+嚴格驗證 config/transport 的 port、timeout、布林模式與診斷容量；避免 bool 或 truthy 字串誤作安全配置，拒絕非有限與無法轉浮點整數；傳輸設定及 TLS 建構例外映射既有錯誤碼，拒絕後不連線/不重試。診斷路由在每次請求驗證明確啟用與有效格式 token，拒絕配置誤改（包含空 token）；並非防任意程序內惡意修改或驗證 token 熵。合成服務拒絕無法編碼 UTF-8 的文字、token 碰撞不覆寫既有 session。新增 22 項候選 Python 回歸（預期 223），涵蓋上述缺口、請求大小、連線錯誤、所有權、帳號/Session 容量與到期、聊天保留窗口及密碼參數；容量測試替換雜湊以隔離成本，既有真實 scrypt/TLS/E2E 保留。無新增網路操作、無正式協定欄位更動。仍不保證 DNS 壁鐘上限、任意超大 timeout 的 OS 支援、完全攻擊覆蓋或正式服務部署。待完整 CI；SEC-001-D 待此輪遠端核對後接續，實機維持既有 SHA。

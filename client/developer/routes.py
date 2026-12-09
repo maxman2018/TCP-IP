@@ -7,6 +7,7 @@ import ipaddress
 import secrets
 from time import monotonic
 
+from ..config import valid_developer_token
 from ..services.registry import service_catalog
 
 from flask import Blueprint, abort, current_app, jsonify, request
@@ -18,7 +19,9 @@ developer = Blueprint("developer", __name__)
 def restrict_access():
     """僅允許直接 loopback + 明確啟用 + 正確權杖，外網模式一律拒絕。"""
     config = current_app.config
-    if not config["DEVELOPER_MODE"] or config["WEB_PROFILE"] != "local":
+    token = config.get("DEVELOPER_TOKEN")
+    if (config.get("DEVELOPER_MODE") is not True or config.get("WEB_PROFILE") != "local"
+            or not valid_developer_token(token)):
         abort(404)
     try:
         local = ipaddress.ip_address(request.remote_addr or "").is_loopback
@@ -29,7 +32,7 @@ def restrict_access():
                     for name in request.headers.keys())
     if not local or forwarded:
         abort(404)
-    expected = "Bearer " + config["DEVELOPER_TOKEN"]
+    expected = "Bearer " + token
     supplied = request.headers.get("Authorization", "")
     if not secrets.compare_digest(expected.encode("utf-8"), supplied.encode("utf-8")):
         response = jsonify({"error": "developer authorization required"})

@@ -4,11 +4,11 @@
 只處理一條連線的一筆請求與回應；不自動重試、不降級 TLS。
 """
 import json
-import math
 import socket
 import ssl
 import time
 
+from .config import valid_timeout
 from .transport_trace import phase, negotiated
 
 # 位元組上限包含 LF；此處只限制前端，後端須自行實作對應防護。
@@ -90,14 +90,19 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
     不能承諾嚴格的整體壁鐘上限。預設數字 loopback 位址不需 DNS。
     TLS 使用 CA 和主機名稱驗證，失敗直接回報，不嘗試明文重送。
     """
-    if not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
-        raise BackendError("通訊逾時設定無效。", code="NET_CONFIG")
+    if (not valid_timeout(timeout) or not isinstance(host, str) or not host.strip()
+            or "\x00" in host or type(port) is not int or not 1 <= port <= 65535
+            or type(tls) is not bool):
+        raise BackendError("通訊設定無效。", code="NET_CONFIG")
+    if tls and server_name is not None and (not isinstance(server_name, str)
+                                           or not server_name.strip() or "\x00" in server_name):
+        raise BackendError("TLS 設定無效。", code="TLS_CONFIG")
     data = encode_request(payload)
     try:
         context = ssl.create_default_context(cafile=ca_file) if tls else None
         if context:
             context.minimum_version = ssl.TLSVersion.TLSv1_2
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         raise BackendError("TLS 設定無效。", code="TLS_CONFIG") from exc
 
     deadline = time.monotonic() + timeout
@@ -108,7 +113,10 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
             raw.settimeout(remaining(deadline))
             if context:
                 with phase("handshake"):
-                    conn = context.wrap_socket(raw, server_hostname=server_name or host)
+                    try:
+                        conn = context.wrap_socket(raw, server_hostname=server_name or host)
+                    except (ValueError, TypeError) as exc:
+                        raise BackendError("TLS 設定無效。", code="TLS_CONFIG") from exc
                 with conn:
                     negotiated(conn.version())
                     line = exchange(conn, data, deadline)
@@ -124,6 +132,8 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
         raise BackendError("後端拒絕連線。", code="NET_REFUSED") from exc
     except OSError as exc:
         raise BackendError("後端網路通訊失敗。", code="NET_IO") from exc
+    except (ValueError, OverflowError) as exc:
+        raise BackendError("通訊設定無效。", code="NET_CONFIG") from exc
 
     try:
         return json.loads(line.decode("utf-8"), parse_constant=reject_constant)
