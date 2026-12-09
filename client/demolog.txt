@@ -205,3 +205,8 @@
 - 以上 SEC-001-C 證據已補核。固定 no-JS 細粒度階段、HTTP shutdown、context/browser close 標記及堆疊診斷；保留原安全 assertions，新增所有表單 POST/action 與 response URL 驗證。操作與整體期限、程序樹及暫存隔離，逾時非零退出。Mozilla Bug 1942990 僅相關線索，尚未確認根因。
 - 三工作流程升級 Node24 相容 Actions、pip cache，push 僅排除純 demolog/兩份 README；PR/手動完整驗證，保留四瀏覽器及 fail-fast:false。未改分支保護，rulesets 403；正式 Required Checks 政策待驗。無 continue-on-error、無歷史重寫。
 - 本提交候選 CI Run ID 尚未產生；測試結果待查核，不能標記 PASS。提交 SHA 由後續證據補登（提交不可包含自身 SHA）。下一步：讀取 Firefox 階段標記、必要時針對根因修正，驗證四矩陣、逾時與清理，再准入 SEC-001-D。未修改產品、同儕、根 demolog 或 main。
+
+[2026-12-09] E2E-002-R1 / CI-001-R1｜階段性遠端驗證補登
+- 受測程式提交 796f181ec3bcf255d995639f6d7ecb94b1d49eb0。QA run 48222990184：Linux 150 Python（4.233 s）及 7 JS PASS；Windows 150 Python（6.273 s）及 7 JS PASS；JS 無失敗或跳過。Audit run 48222990276 / job 148027605124：150 Python（4.447 s）通過，綜合 86.1093%（行 1058/1205、分支 281/350），Ruff 0、Bandit 3 LOW、8 項部署依賴當次 0 已知漏洞/0 skip、FINDINGS，artifact 16246472882 / 13952 bytes。
+- Browser run 48222990152：Linux Chromium job 148027605670 5/5（8.428 s）、Windows Chromium job 148027605511 5/5（9.023 s）、Linux WebKit job 148027605635 5/5（14.669 s）；nojs.url 階段皆完成。Firefox job 148027605198 查核時仍在安裝 Linux 瀏覽器及系統依賴，測試步驟 pending；前一 SEC-001-C Firefox job 148023218797 仍 in_progress。未定位 Firefox 根因，整體驗收未完成。
+- 本次僅追加 client/demolog.txt，不變更受測程式；依新 push 路徑規則預期不觸發重複 CI。最新程式受測 SHA 與純證據補登 HEAD 分開追蹤；不宣稱後者有獨立 CI。下一步取得 Firefox 日誌，驗證逾時及異常清理，不提前進入 SEC-001-D。
