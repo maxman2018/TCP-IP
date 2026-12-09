@@ -21,19 +21,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
         python: ['3.13']
     env:
       WEB_PROFILE: local
       BACKEND_MODE: mock
       TCP_TLS: '0'
+      AUTH_DEFENSE_ENABLED: '0'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       # 使用 GitHub 官方 checkout 與 Python 環境，不提供寫入權杖。
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -47,10 +48,14 @@ jobs:
       - name: 前端回歸測試
         run: python -m unittest discover -s client/tests -v
       # WEB-004：只使用 Node 內建測試執行器，不安裝 npm 套件。
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - name: JavaScript 功能介面檢查
         run: node --check client/static/js/sim_ui.mjs
       - name: JavaScript 功能回歸測試
         run: node --test client/tests/js/ui_api.test.mjs
+      - name: 追蹤快照秘密特徵掃描
+        if: runner.os == 'Linux'
+        timeout-minutes: 2
+        run: python -m client.qa.secret_scan

@@ -17,22 +17,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
       WEB_PROFILE: local
       BACKEND_MODE: mock
       TCP_TLS: '0'
+      AUTH_DEFENSE_ENABLED: '0'
       DEVELOPER_MODE: '0'
       PYTHONDONTWRITEBYTECODE: '1'
       # 刻意不讓 parent 環境替稽核工具遮蔽問題；程式必須自行設定 child。
       PYTHONUTF8: '0'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
           cache: pip
@@ -47,7 +48,7 @@ jobs:
         run: python -m client.qa.audit
       - name: 保存品質稽核報告
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: frontend-quality-audit-${{ matrix.os }}
           # 僅允許六份指定 JSON；不包含 .coverage、環境設定或其他隱藏檔案。
