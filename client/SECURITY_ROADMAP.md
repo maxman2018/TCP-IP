@@ -92,3 +92,5 @@ D4 SHA 10dad1e0c178a1443e8f6c10e4f4c36b89bb3bfa 核對：QA 48392764530 Linux 27
 此為原開發者自查，不是獨立第三方複審。實際讀取 app/config/routes/backend/transport/tcp_client/deploy/gateway/sim_http/sim_wire/security_defense/developer routes/metrics，發現 gateway 直接傳回可信適配器結果、HTTP 以 truthiness 判定；現有 TCP adapter 與 mock 均已傳 bool，因此是未來適配器異常的防禦深度缺口，非已證實外部認證繞過。修復 gateway 僅准 exact bool，非 bool PROTO_LOGIN，無新 Session。合成 HTTP 邊界新增 dict/ASCII URL-safe token 驗證；未知或非字串 SimulationError code 折疊 SIM_TRANSPORT/503，保留既有 Session；wire dispatch 對不合法 code 折疊 SIM_UNKNOWN。現有 wire client 已限制 error code，為直接或替換 adapter 的額外防護。新增5項候選測試（預期292 Python），保留既有協定、拒絕語意及完整 CI。待驗證，不宣告 IR 結案，不提前實機。
 
 SEC-001-IR-P2：IR-P1 292 Python/7 JS（每平台）、8/8 CI、97.0127% 已驗收，固定 SHA 350825f3da427efac414e7eb04332bdfef99db83。十項自查與殘餘限制見 SECURITY_REVIEW.md；等待限定批准或獨立複審，不提前實機。LOCP 仍為規劃。
+
+2026-12-10｜使用者已批准 SEC-001-IR 限定技術結案（非第三方複審、非公開部署批准），固定受測 SHA 350825f3da427efac414e7eb04332bdfef99db83。LOCAL-002 READY_FOR_LOCAL_EXECUTION，尚無新實機結果，依 LOCAL_002.md 執行。

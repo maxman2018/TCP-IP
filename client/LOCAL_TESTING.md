@@ -113,3 +113,5 @@ Write-Host "Quality audit exit code: $AuditExit"
 
 ## 集中實機驗收決策（2026-12-09）
 使用者同意待 SEC-001-IR 完成後再以完整遠端驗收的固定 SHA 進行下一次本機驗收；目前維持 06221a7 本機基準，不要求中途 fetch 或人工操作。屆時必須重新驗證原生 CP950 QA、UTF-8 日誌保存、功能/故障回歸及人工網頁流程。
+
+2026-12-10｜使用者已批准 SEC-001-IR 限定技術結案（非第三方複審、非公開部署批准），固定受測 SHA 350825f3da427efac414e7eb04332bdfef99db83。LOCAL-002 READY_FOR_LOCAL_EXECUTION，尚無新實機結果，依 LOCAL_002.md 執行。

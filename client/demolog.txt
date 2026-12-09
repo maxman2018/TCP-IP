@@ -366,3 +366,9 @@ main 與候選的 client/client.py、common/my_utils.py、common/__pycache__/my_
 不宣稱無漏洞，不批准公開部署，不授予後端、CTF/JUDGE、LOCP 管理權限，不修改其他倉庫。
 若使用者以明確限定批准接受上述殘餘風險與未驗收範圍，可依既有治理完成限定 IR 結案並進入 LOCAL-002；若要求真正獨立審查，另由未參與本次開發的審查者讀取固定候選及原始證據。批准不等同獨立第三方驗證。
 文件後繼提交與受測 SHA 分開記錄；其 CI 如自動觸發，必須如實核對，不得以父提交 PASS 偽造新提交 PASS。
+
+## SEC-001-IR｜使用者限定批准與技術結案（2026-12-10）
+批准原文：「我批准 SEC-001-IR 以 350825f3da427efac414e7eb04332bdfef99db83 為限定安全驗收基準，接受 SECURITY_REVIEW.md 所列殘餘風險與未驗證範圍，同意限定技術結案並接續 LOCAL-002 集中實機驗收。本批准不等同獨立第三方複審或公開部署批准。」
+受測產品 SHA 350825f3da427efac414e7eb04332bdfef99db83，tree 412bac3ef5fcacefc9c17d4627e4fb72ad9eb270；批准所依複審紀錄 SHA 33e746de22e4c6ffc373e869ef884764b6af1b57。IR-10 USER_APPROVED_LIMITED；SEC-001-IR CLOSED_LIMITED_WITH_FINDINGS；獨立第三方複審 NOT_PERFORMED；公開部署 NOT_AUTHORIZED。上述限定批准不消除原殘餘風險，不授予其他權限，不變更後端與 LOCP 範圍。
+另核對文件提交 33e746de22e4c6ffc373e869ef884764b6af1b57 自身 CI：QA 48402450088 Linux 292（7.983s）/Windows 292（8.468s）、各7 JS；audit 48402450158 Linux 292（7.656s）/Windows 292（10.046s）、97.01273261508325%、Ruff0、B105 LOW/MEDIUM 1、8部署依賴0已知漏洞/0 skip、FINDINGS、兩平台 encoding probe PASS；E2E 48402450116 Linux Chromium/WebKit/Firefox 5/5（8.269/12.896/12.642s）、Windows Chromium 5/5（9.226s）、4 fault probe PASS、remaining_live=0、六檔清理、監聽埠關閉、無關程序存活、普通失敗保留、nojs.url PASS。HEAD 111 entries/109 unique blobs/2749514 bytes、history 65 commits/235 trees/443 blobs/6186767 bytes，兩者四類 signatures 0 findings 未截斷。8/8 jobs success；文件提交不是替代批准 SHA。原始 logs 已核對，未獨立重算 artifact ZIP。
+LOCAL-002 狀態 READY_FOR_LOCAL_EXECUTION；本機仍未實際執行新候選。採獨立 detached worktree、獨立 venv/證據目錄、固定 SHA、原生 CP950 測試與 UTF-8 bytes 保存，保留上一輪本機基準，詳見 client/LOCAL_002.md。不使用正式後端、MySQL、反向代理或公開服務；僅合成資料。實機結果須由實際證據判定，不能以遠端 PASS 代填。
