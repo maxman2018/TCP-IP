@@ -30,7 +30,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Worktree creation failed' }
 Set-Location $Work
 $Head = git rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $Head -ne $Target) { throw 'SHA mismatch' }
-if (git status --porcelain) { throw 'New worktree not clean' }
+$InitialDirty = git status --porcelain
+if ($LASTEXITCODE -ne 0 -or $InitialDirty) { throw 'New worktree not clean' }
 New-Item -ItemType Directory -Path $Evidence | Out-Null
 
 # 清除本測試終端機繼承的專案變數，不輸出值、不更動全機設定。
@@ -66,12 +67,12 @@ Write-Host "Evidence: $Evidence"
 function Run-Check {
     param([string]$Name,[string]$Exe,[string[]]$ArgsList)
     $Log = Join-Path $Evidence ($Name + '.log')
-    & $Py -c 'import os,sys,subprocess; f=open(sys.argv[1],"xb"); r=subprocess.run(sys.argv[2:],stdout=f,stderr=subprocess.STDOUT,env=dict(os.environ,PYTHONIOENCODING="utf-8")); f.close(); sys.exit(r.returncode)' $Log $Exe @ArgsList
+    & $Py -c "import os,sys,subprocess; f=open(sys.argv[1],'xb'); r=subprocess.run(sys.argv[2:],stdout=f,stderr=subprocess.STDOUT,env=dict(os.environ,PYTHONIOENCODING='utf-8')); f.close(); sys.exit(r.returncode)" $Log $Exe @ArgsList
     $Code = $LASTEXITCODE
     Write-Host "$Name exit=$Code"
     if ($Code -ne 0) { throw "Failed: $Name; preserve evidence" }
 }
-Run-Check 'B00-env' $Py @('-c','import sys,locale,platform; print(sys.version); print(platform.platform()); print("UTF8_MODE",sys.flags.utf8_mode,"LOCALE",locale.getpreferredencoding(False))')
+Run-Check 'B00-env' $Py @('-c',"import sys,locale,platform; print(sys.version); print(platform.platform()); print('UTF8_MODE',sys.flags.utf8_mode,'LOCALE',locale.getpreferredencoding(False))")
 Run-Check 'B01-git' 'git' @('--version')
 Run-Check 'B02-node' $Node @('--version')
 Run-Check 'B03-install' $Py @('-m','pip','install','-r','client/requirements-e2e.txt','-r','client/requirements-qa.txt')
@@ -107,7 +108,9 @@ Run-Check 'B18-history-scan' $Py @('-m','client.qa.history_secret_scan')
 ~~~powershell
 foreach ($Name in @('coverage.json','ruff.json','bandit.json','dependencies.json','tool-versions.json','summary.json')) {
     $Src = Join-Path 'client\.qa-reports' $Name
-    if (Test-Path -LiteralPath $Src) { Copy-Item -LiteralPath $Src -Destination (Join-Path $Evidence $Name) }
+    $Dest = Join-Path $Evidence $Name
+    if (Test-Path -LiteralPath $Dest) { throw 'Report already archived; preserve it' }
+    if (Test-Path -LiteralPath $Src) { Copy-Item -LiteralPath $Src -Destination $Dest }
 }
 Get-Content (Join-Path $Evidence 'summary.json') -Encoding UTF8
 ~~~
