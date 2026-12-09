@@ -333,3 +333,36 @@ D4 SHA 10dad1e0c178a1443e8f6c10e4f4c36b89bb3bfa 核對：QA 48392764530 Linux 27
 
 ## SEC-001-IR-P1｜複審前置自查與契約硬化候選
 此為原開發者自查，不是獨立第三方複審。實際讀取 app/config/routes/backend/transport/tcp_client/deploy/gateway/sim_http/sim_wire/security_defense/developer routes/metrics，發現 gateway 直接傳回可信適配器結果、HTTP 以 truthiness 判定；現有 TCP adapter 與 mock 均已傳 bool，因此是未來適配器異常的防禦深度缺口，非已證實外部認證繞過。修復 gateway 僅准 exact bool，非 bool PROTO_LOGIN，無新 Session。合成 HTTP 邊界新增 dict/ASCII URL-safe token 驗證；未知或非字串 SimulationError code 折疊 SIM_TRANSPORT/503，保留既有 Session；wire dispatch 對不合法 code 折疊 SIM_UNKNOWN。現有 wire client 已限制 error code，為直接或替換 adapter 的額外防護。新增5項候選測試（預期292 Python），保留既有協定、拒絕語意及完整 CI。待驗證，不宣告 IR 結案，不提前實機。
+
+## SEC-001-IR-P1｜完整遠端驗收（2026-12-10）
+固定受測 commit 350825f3da427efac414e7eb04332bdfef99db83；tree 412bac3ef5fcacefc9c17d4627e4fb72ad9eb270。
+QA 48397417371：Linux job148637518891 292 Python（5.582s）+7 JS，Windows job148637518171 292（10.817s）+7 JS，0 fail/skip/cancel；IR-P1 五項測試均於 Linux log 找到 ok。
+Audit 48397417334：Linux job148637518365 292（6.921s），Windows job148637517938 292（9.203s），兩平台 97.01273261508325%（1543/1578 statements、438/464 branches）、Ruff0、Bandit B105 LOW/MEDIUM 1（security_transport/demo_auth.py:8 公開展示 fixture）、8 部署依賴 0 已知漏洞/0 skip、FINDINGS、CP950 模擬與 UTF-8 探測 PASS。
+E2E 48397417304：Linux Chromium job148637520666 5/5（7.548s）、Firefox job148637520637 5/5（15.202s）、WebKit job148637520663 5/5（13.609s）、Windows Chromium job148637520108 5/5（10.020s）；四組 nojs.url、fault probe PASS、remaining_live=0、6 TLS 檔清除、listener closed、unrelated alive、ordinary failure preserved。8/8 jobs success。
+Linux QA HEAD scan 111 entries/109 unique blobs/2735100 bytes；history 64 commits/233 trees/437 blobs/0 tags、6000264 bytes；兩者 4 signature rules、0 findings、未截斷、NO_SIGNATURE_MATCH。
+證據來源為上述 GitHub job 原始日誌；未下載或獨立重新雜湊 audit artifact ZIP，不宣稱獨立執行原始測試。遠端限定技術 PASS，非正式環境驗收。
+
+## SEC-001-IR-P2｜固定候選及開發者複審紀錄
+候選固定為上述 IR-P1 commit；本輪只追加文件，不修改 runtime、tests、workflow 或依賴。下表 PASS_LIMITED 表示既有程式邊界與實際遠端測試在指定範圍內一致；不是完整攻擊面無漏洞證明，也不等於獨立複審批准。
+| ID | 自查判定 | 核對證據 | 限制／後續 |
+|---|---|---|---|
+| IR-01 | PASS_LIMITED | config/app/deploy；test_security_boundary、test_boundary_hardening、test_security_regression 的 proxy TLS/mock/config/host/WSGI 限制測試 | 未實際部署 HTTPS proxy；合法配置熱修改及建構期限制不保證同步，CFG-001 |
+| IR-02 | PASS_LIMITED | routes/auth_state/gateway；test_auth_state、test_auth_concurrency、test_defense_negative、test_ir_boundaries；exact bool、CSRF、limiter、session CAS/rotation/revoke/collision | 本機 Session 非後端權杖；共享來源限制與真正後端身分/RBAC 待 INT、LOAD、SEC-002 |
+| IR-03 | PASS_LIMITED | transport/tcp_client/tls_server；test_tls、test_transport、test_tls_observation、test_security_regression；真實 loopback 憑證拒絕與大小/期限負向測試 | DNS、多位址、handler 運算非硬壁鐘保證；無 mTLS、真實後端憑證未驗證 |
+| IR-04 | PASS_LIMITED | sim_http/sim_wire；test_sim_network、test_services、test_defense_negative、test_ir_boundaries；獨立 app、token 不入 cookie、容量回滾、固定 error code | 合成 service 依受信任 adapter；非完整回應 schema firewall；未驗證任意多執行緒合成登入競爭，維持 local demo |
+| IR-05 | PASS_LIMITED | developer init/routes、metrics；test_developer、test_developer_extended、test_security_events；bearer/header、loopback、forwarded 拒絕、唯讀與資料最小化 | 本機診斷非公開管理介面；不證明 token 隨機性、外部日誌治理或任意內部故障 |
+| IR-06 | PASS_LIMITED | security_events/security_risk/security_defense；test_security_events、test_security_risk、test_security_defense、test_defense_negative；有界、視窗、隔離、故障停用 | D2 非歸因；D3/D4 local/mock opt-in，不准正式封鎖；實際流量閾值未校準 |
+| IR-07 | PASS_LIMITED | run_bounded.py、browser-e2e.yml、四組真實 E2E/fault probes；test_demo_lifecycle | 只驗證已知程序及故障案例，不保證逃逸後代/強制取消/任意死鎖；REL/RUN 待補 |
+| IR-08 | PASS_WITH_FINDINGS_LIMITED | 固定 Actions SHA、Ubuntu24.04、audit 與兩種 secret scan 原始摘要 | 保留 B105 LOW；非完整依賴鎖定、全 refs/所有秘密掃描；PKG/SEC-GATE |
+| IR-09 | PASS_LIMITED | 遠端 main=5eb1a155468a5b0e8ce0f6d8b4ab08b3375fa598；完整兩樹未截斷，九個受保護既有 blob 完全一致；main..candidate ahead56/behind0 | 比較當前快照，不代表歷史從未變更；main 基準未含 HTML/CSS 原稿，不能以此比較證明原稿從未變更；本輪 diff 僅文件 |
+| IR-10 | PENDING_APPROVAL | 原始 job logs、固定 SHA/tree、失敗歷史、殘餘風險明列；開發者本人整理 | 未完成獨立審查或使用者限定批准；不得自動標示 IR 結案 |
+
+### 受保護快照核對
+main 與候選的 client/client.py、common/my_utils.py、common/__pycache__/my_utils.cpython-313.pyc、common/__pycache__/my_utils.cpython-314.pyc、demolog.txt、main-sever.py、protocol.json、server/db_manager.py、server/main_sever.py 共九項 blob SHA 一致，無新增受保護路徑。根 demolog blob 19a838c70b15a2d67f35c58aaa583e4831e984dd。
+比較完整兩樹及 compare API；未修改同儕 upstream。既有 HTML/CSS 原稿若要獨立證明完整性，需取得原稿明確基準，不能由 main 無該檔推導。
+
+### 准入狀態與待確認事項
+技術候選：READY_FOR_LIMITED_REVIEW；開發者自查：完成本次限定範圍；獨立複審：未執行；SEC-001-IR：PENDING_APPROVAL；LOCAL-002：未開始。
+不宣稱無漏洞，不批准公開部署，不授予後端、CTF/JUDGE、LOCP 管理權限，不修改其他倉庫。
+若使用者以明確限定批准接受上述殘餘風險與未驗收範圍，可依既有治理完成限定 IR 結案並進入 LOCAL-002；若要求真正獨立審查，另由未參與本次開發的審查者讀取固定候選及原始證據。批准不等同獨立第三方驗證。
+文件後繼提交與受測 SHA 分開記錄；其 CI 如自動觸發，必須如實核對，不得以父提交 PASS 偽造新提交 PASS。

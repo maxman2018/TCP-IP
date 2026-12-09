@@ -118,3 +118,13 @@ D4 SHA 10dad1e0c178a1443e8f6c10e4f4c36b89bb3bfa 核對：QA 48392764530 Linux 27
 
 ## SEC-001-IR-P1｜複審前置自查與契約硬化候選
 此為原開發者自查，不是獨立第三方複審。實際讀取 app/config/routes/backend/transport/tcp_client/deploy/gateway/sim_http/sim_wire/security_defense/developer routes/metrics，發現 gateway 直接傳回可信適配器結果、HTTP 以 truthiness 判定；現有 TCP adapter 與 mock 均已傳 bool，因此是未來適配器異常的防禦深度缺口，非已證實外部認證繞過。修復 gateway 僅准 exact bool，非 bool PROTO_LOGIN，無新 Session。合成 HTTP 邊界新增 dict/ASCII URL-safe token 驗證；未知或非字串 SimulationError code 折疊 SIM_TRANSPORT/503，保留既有 Session；wire dispatch 對不合法 code 折疊 SIM_UNKNOWN。現有 wire client 已限制 error code，為直接或替換 adapter 的額外防護。新增5項候選測試（預期292 Python），保留既有協定、拒絕語意及完整 CI。待驗證，不宣告 IR 結案，不提前實機。
+
+## SEC-001-IR-P1｜完整遠端驗收（2026-12-10）
+固定受測 commit 350825f3da427efac414e7eb04332bdfef99db83；tree 412bac3ef5fcacefc9c17d4627e4fb72ad9eb270。
+QA 48397417371：Linux job148637518891 292 Python（5.582s）+7 JS，Windows job148637518171 292（10.817s）+7 JS，0 fail/skip/cancel；IR-P1 五項測試均於 Linux log 找到 ok。
+Audit 48397417334：Linux job148637518365 292（6.921s），Windows job148637517938 292（9.203s），兩平台 97.01273261508325%（1543/1578 statements、438/464 branches）、Ruff0、Bandit B105 LOW/MEDIUM 1（security_transport/demo_auth.py:8 公開展示 fixture）、8 部署依賴 0 已知漏洞/0 skip、FINDINGS、CP950 模擬與 UTF-8 探測 PASS。
+E2E 48397417304：Linux Chromium job148637520666 5/5（7.548s）、Firefox job148637520637 5/5（15.202s）、WebKit job148637520663 5/5（13.609s）、Windows Chromium job148637520108 5/5（10.020s）；四組 nojs.url、fault probe PASS、remaining_live=0、6 TLS 檔清除、listener closed、unrelated alive、ordinary failure preserved。8/8 jobs success。
+Linux QA HEAD scan 111 entries/109 unique blobs/2735100 bytes；history 64 commits/233 trees/437 blobs/0 tags、6000264 bytes；兩者 4 signature rules、0 findings、未截斷、NO_SIGNATURE_MATCH。
+證據來源為上述 GitHub job 原始日誌；未下載或獨立重新雜湊 audit artifact ZIP，不宣稱獨立執行原始測試。遠端限定技術 PASS，非正式環境驗收。
+
+IR-P2：固定上述產品候選；逐項自查結果及殘餘風險見 SECURITY_REVIEW.md，READY_FOR_LIMITED_REVIEW，獨立審查/使用者批准待定，LOCAL-002 未開始。本輪僅文件。
