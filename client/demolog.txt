@@ -230,3 +230,8 @@ R2 僅在無 JS 測試改用 page.evaluate 同步原生 DOM 讀取：唯一 #too
 現行 killpg 無法證明已另建程序群組的瀏覽器後代全部停止；改用固定版本 psutil 7.2.2（僅 E2E 依賴）追蹤 PID 與建立時間，暫停、重複列舉、終止並核對實際存活狀態；若無法確認即失敗，禁止依名稱終止全機程序。保留 180 秒正式監督期限與 124 逾時碼。新增獨立 fault_probe：雙合成 HTTP/TLS 環境、真實瀏覽器載入、至少四個 loopback listener、兩組共六個臨時憑證/私鑰檔案及已知程序身分；故意停止進展，40 秒期限後驗證 124、所有記錄程序停止、埠無法連線、獨立暫存目錄移除、無關對照程序仍存活、一般退出碼 17 保留。收據不保存憑證內容、帳密或權杖；不發布 artifact。四組瀏覽器均額外執行此步驟（2 分鐘 CI step 期限），原五項流程不變。測試依賴：https://pypi.org/project/psutil/7.2.2/ 。
 限制：這是受控、已觀測程序樹故障注入，不是 OS Job Object/cgroup 強隔離證明；瞬間逃逸、提前脫離父程序、CI runner 強制取消及權限受限程序仍不能宣稱完全回收。未修改產品、共同契約或正式部署依賴。待 R3 CI 原始證據，SEC-001-D 暫不准入。
 - 候選 SHA 與 CI Run ID 於後續補登，未驗收前不宣告 PASS；下一步核對四組 fault probe、原五項流程、回歸與稽核，再評估結案。
+
+[2026-12-09] E2E-002-R3｜CI 啟動與保護核對
+- 受測提交 dc5c45914be6238d60b26b5b538e36707b985f49，QA run 48225234948、Browser run 48225234877、Audit run 48225234882；Browser jobs Linux WebKit 148035173204、Linux Firefox 148035173383、Windows Chromium 148035173503、Linux Chromium 148035173527，查核時仍 in_progress；Linux QA 與 Audit job success，尚未補核原始日誌，Windows QA 尚執行中。
+- main SHA 5eb1a155468a5b0e8ce0f6d8b4ab08b3375fa598、根 demolog blob 19a838c70b15a2d67f35c58aaa583e4831e984dd 均未變。只追加我方證據，不修改受測程式。
+- 完整 R3 故障注入及回歸尚未驗收；待取得四組 E2E_FAULT_PASS、原五流程、清理標記、實際稽核與 QA 日誌。禁止提前進入 SEC-001-D。
