@@ -15,12 +15,22 @@ def create_app(config=None, *, isolated=False):
     if config:
         app.config.update(config)
     validate_config(app.config)
+    initial_profile = app.config["WEB_PROFILE"]
     register_routes(app)
     init_developer(app)
 
     @app.before_request
     def request_boundary():
-        """先拒絕明示過大請求與跨站寫入；CSRF 仍須獨立驗證。"""
+        """部署設定失效或模式漂移時先拒絕；不得降級為 Mock。"""
+        if app.config.get("WEB_PROFILE") != initial_profile:
+            abort(503)
+        if initial_profile == "proxy":
+            try:
+                validate_config(app.config)
+                if app.config.get("TESTING"):
+                    raise ValueError("proxy rejects testing mode")
+            except (ValueError, TypeError, KeyError):
+                abort(503)
         if (request.content_length is not None
                 and request.content_length > app.config["MAX_CONTENT_LENGTH"]):
             abort(413)

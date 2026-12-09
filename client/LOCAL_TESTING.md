@@ -92,3 +92,6 @@ $Py = (Resolve-Path .\client\.venv\Scripts\python.exe).Path
 
 保留同一 Clone。測試完結後 `git status --short`；工作樹乾淨才 `git fetch origin`，選擇下一個已驗收 SHA。不要在 detached HEAD 上直接製作未記錄修正。需要本機修正另開受控分支，不直接推送 main、不強制重寫歷史。
 建議 12/10–13 安全強化與首輪修復，12/14–16 第二輪效能/負載，12/17–19 啟動與整合測試，12/20–22 展示候選，12/23 凍結，12/24 展示。實際日期以測試與交付為準。LOCAL-001-A 是準備候選，人工驗收尚未執行。
+
+## 7. SEC-001-PRE 後的下載基準
+LOCAL-001-A 已完整 CI 通過，受測 SHA `37f0f56c1930a14a7e985f6eb01efc4408e1efa0`；本輪新增認證隔離候選，使用者要求先由 AI 完成完整 CI，再選擇受測 SHA 進行首次 Clone。舊基準仍可重現，但不要將尚未驗收的最新 HEAD 宣告為 PASS。

@@ -8,12 +8,15 @@ import socket
 import ssl
 
 from .tls_server import ProtocolError, server_context, serve_connection
+from .demo_auth import matches_demo_credentials
 
 
 def demo_login(payload):
     """沿用 type:1 登入格式，僅處理固定的合成測試資料。"""
-    ok = (type(payload.get("type")) is int and
-          payload == {"type": 1, "account": "demo", "password": "demo"})
+    ok = (isinstance(payload, dict) and
+          set(payload) == {"type", "account", "password"} and
+          type(payload["type"]) is int and payload["type"] == 1 and
+          matches_demo_credentials(payload["account"], payload["password"]))
     return {"type": 1, "ok": ok, "msg": "demo accepted" if ok else "demo denied"}
 
 

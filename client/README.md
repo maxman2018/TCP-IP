@@ -154,3 +154,5 @@ E2E-002-R2：已定位 Firefox 無 JS 時 fieldset property assertion 阻塞，�
 R2 四組瀏覽器及回歸已全部通過；R3 新增 `python -m client.tests.e2e.fault_probe` 真實故障注入，待 CI。[驗證紀錄](E2E_TESTING.md)。
 
 E2E-002／CI-001 已於 R3 完成限定技術驗收。首次本機 Clone 與獨立合成測試請參考 [LOCAL_TESTING.md](LOCAL_TESTING.md)。LOCAL-001-A 隔離修正待 CI；不必等待正式 Server 或視覺原稿。
+
+LOCAL-001-A 完整 CI 通過；SEC-001-PRE 集中公開合成 fixture，正式模式執行期拒絕降級，待 CI。`demo/demo` 本機操作維持不變。[安全控制](SECURITY_CONTROLS.md)。

@@ -1,4 +1,4 @@
-"""登入協定適配器：維持原有 type:1 與 Mock 介面。
+"""登入協定適配器：維持原有 type:1，僅負責正式 TCP/TLS 傳輸。
 
 通用 TCP/NDJSON/TLS 收送交由 transport.py；本檔只負責登入欄位與回應驗證。
 未來新增工具時可共用 request_json，但應先由全組確認服務協定。
@@ -21,7 +21,3 @@ def login_tcp(host, port, account, password, timeout=5, *,
         raise BackendError("後端回應格式不相容。", code="PROTO_LOGIN")
     return reply["ok"]
 
-
-def login_mock(account, password):
-    """僅供本機 UI 測試；proxy 模式不允許模擬登入。"""
-    return account == "demo" and password == "demo"

@@ -6,7 +6,6 @@
 import argparse
 from contextlib import contextmanager
 from pathlib import Path
-import secrets
 import socketserver
 import ssl
 import tempfile
@@ -45,8 +44,8 @@ def demo_environment(web_port=5000, *, developer_token=None):
                 "WEB_PROFILE": "local", "BACKEND_MODE": "tcp",
                 "TCP_HOST": "127.0.0.1", "TCP_PORT": backend.server_address[1],
                 "TCP_TLS": True, "TCP_CA_FILE": str(ca), "TCP_SERVER_NAME": "localhost",
-                "TCP_TIMEOUT": 5, "SECRET_KEY": secrets.token_hex(32),
-                "SECRET_EXPLICIT": False, "SESSION_COOKIE_SECURE": False,
+                # isolated=True 已提供全新隨機金鑰與非持久金鑰標記。
+                "TCP_TIMEOUT": 5, "SESSION_COOKIE_SECURE": False,
                 "TRUSTED_HOSTS": ["localhost", "127.0.0.1"],
                 "DEVELOPER_MODE": developer_token is not None,
                 "DEVELOPER_TOKEN": developer_token or "", "DEVELOPER_LOG_LIMIT": 100,

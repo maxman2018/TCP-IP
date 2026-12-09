@@ -5,6 +5,9 @@ from unittest.mock import patch
 from werkzeug.datastructures import MultiDict
 from waitress.adjustments import Adjustments
 from client.app import create_app
+from client.backend import authenticate
+from client.transport import BackendError
+from security_transport.demo_server import demo_login
 from client.config import load_config
 from client.deploy import deployment_options, main
 
@@ -49,6 +52,62 @@ class DeploymentBoundary(unittest.TestCase):
         app.config["BACKEND_MODE"] = "mock"
         with self.assertRaises(ValueError):
             deployment_options(app)
+
+    def test_runtime_proxy_refuses_mode_or_profile_drift(self):
+        """建立合法正式 app 後的配置誤改，必須在路由與後端前拒絕。"""
+        for changes in ({"BACKEND_MODE": "mock"}, {"TCP_TLS": False},
+                        {"WEB_PROFILE": "local", "BACKEND_MODE": "mock"},
+                        {"DEVELOPER_MODE": True}, {"TESTING": True}):
+            with self.subTest(changes=changes):
+                app = create_app(proxy_config())
+                web = app.test_client()
+                base = "https://club.example"
+                self.assertEqual(web.get("/login", base_url=base).status_code, 200)
+                with web.session_transaction(base_url=base) as session:
+                    csrf = session["csrf"]
+                app.config.update(changes)
+                with patch("client.routes.authenticate") as adapter:
+                    self.assertEqual(web.post("/login", base_url=base,
+                        data={"csrf": csrf, "account": "demo", "password": "demo"}).status_code, 503)
+                    self.assertEqual(web.get("/dashboard", base_url=base).status_code, 503)
+                    adapter.assert_not_called()
+
+    def test_direct_adapter_rejects_invalid_auth_modes(self):
+        for changes in ({"WEB_PROFILE": "proxy", "BACKEND_MODE": "mock"},
+                        {"WEB_PROFILE": "proxy", "BACKEND_MODE": "tcp", "TCP_TLS": False},
+                        {"WEB_PROFILE": "proxy", "BACKEND_MODE": "tcp", "TCP_TLS": "true"},
+                        {"WEB_PROFILE": "unknown", "BACKEND_MODE": "mock"},
+                        {"WEB_PROFILE": "local", "BACKEND_MODE": "unknown"}):
+            with self.subTest(changes=changes), patch("client.backend.login_tcp") as tcp, \
+                    patch("security_transport.demo_auth.matches_demo_credentials") as mock:
+                with self.assertRaises(BackendError) as ctx:
+                    authenticate(changes, "demo", "demo")
+                self.assertEqual(ctx.exception.code, "AUTH_MODE")
+                tcp.assert_not_called()
+                mock.assert_not_called()
+
+    def test_proxy_credentials_are_decided_only_by_real_adapter(self):
+        config = proxy_config()
+        with patch("client.backend.login_tcp", return_value=False) as tcp, \
+                patch("security_transport.demo_auth.matches_demo_credentials") as mock:
+            self.assertFalse(authenticate(config, "demo", "demo"))
+            tcp.assert_called_once()
+            self.assertIs(tcp.call_args.kwargs["tls"], True)
+            mock.assert_not_called()
+
+    def test_local_mock_keeps_fixture_without_network(self):
+        with patch("client.backend.login_tcp") as tcp:
+            config = {"WEB_PROFILE": "local", "BACKEND_MODE": "mock"}
+            self.assertTrue(authenticate(config, "demo", "demo"))
+            self.assertFalse(authenticate(config, "demo", "wrong"))
+            tcp.assert_not_called()
+
+    def test_tls_fixture_exact_contract(self):
+        base = {"type": 1, "account": "demo", "password": "demo"}
+        self.assertTrue(demo_login(base)["ok"])
+        for data in (dict(base, type=True), dict(base, role="admin"),
+                     dict(base, password="wrong"), {"type": 1}, None):
+            self.assertFalse(demo_login(data)["ok"])
 
     def test_cookie_downgrades(self):
         for key, value in (("SESSION_COOKIE_SECURE", False),

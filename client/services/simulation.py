@@ -12,6 +12,7 @@ from time import monotonic
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from .registry import get_operation
+from security_transport.demo_auth import DEMO_ACCOUNT, DEMO_PASSWORD
 
 
 class SimulationError(Exception):
@@ -42,7 +43,7 @@ class SimulationState:
 
     def __init__(self):
         self._lock = Lock()
-        self._users = {"demo": generate_password_hash("demo")}
+        self._users = {DEMO_ACCOUNT: generate_password_hash(DEMO_PASSWORD)}
         self._sessions = {}
         self._messages = deque(maxlen=100)
         self._next_message = 1

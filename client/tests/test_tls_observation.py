@@ -134,6 +134,8 @@ class DemoTest(unittest.TestCase):
                 self.assertEqual(app.config["AUTH_SESSION_LIMIT"], 100)
                 self.assertEqual(app.config["AUTH_LOGIN_ATTEMPTS"], 10)
                 self.assertNotEqual(app.config["SECRET_KEY"], ambient["WEB_SECRET_KEY"])
+                self.assertIs(app.config["SECRET_EXPLICIT"], False)
+                self.assertEqual(len(app.config["SECRET_KEY"]), 64)
                 web = app.test_client()
                 self.assertEqual(web.get("/developer/api/status").status_code, 404)
                 web.get("/login")
