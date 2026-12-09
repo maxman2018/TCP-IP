@@ -288,3 +288,6 @@ R1 候選：QA 子程序強制 PYTHONUTF8=1、PYTHONIOENCODING=utf-8，不變更
 
 ## QA-002-R4｜剩餘安全邊界強化候選
 嚴格驗證 config/transport 的 port、timeout、布林模式與診斷容量；避免 bool 或 truthy 字串誤作安全配置，拒絕非有限與無法轉浮點整數；傳輸設定及 TLS 建構例外映射既有錯誤碼，拒絕後不連線/不重試。診斷路由在每次請求驗證明確啟用與有效格式 token，拒絕配置誤改（包含空 token）；並非防任意程序內惡意修改或驗證 token 熵。合成服務拒絕無法編碼 UTF-8 的文字、token 碰撞不覆寫既有 session。新增 22 項候選 Python 回歸（預期 223），涵蓋上述缺口、請求大小、連線錯誤、所有權、帳號/Session 容量與到期、聊天保留窗口及密碼參數；容量測試替換雜湊以隔離成本，既有真實 scrypt/TLS/E2E 保留。無新增網路操作、無正式協定欄位更動。仍不保證 DNS 壁鐘上限、任意超大 timeout 的 OS 支援、完全攻擊覆蓋或正式服務部署。待完整 CI；SEC-001-D 待此輪遠端核對後接續，實機維持既有 SHA。
+
+## QA-002-R4-R1｜TLS 錯誤分類回歸修復（2026-12-09）
+R4 SHA ae624a206a35bfb622c6e90684652917d7f2c214，QA run 48241063650 / Linux job 148087964110：Ran 223 tests（7.255s），4 failures（過期憑證、錯誤 CA、錯誤 hostname、TLS 觀測憑證失敗），實際 TLS_CONFIG vs 預期 TLS_CERT；Linux audit run 48241063653 / job 148087963579 亦失敗。其餘 job 查核時未完成。原因為 SSLCertVerificationError 的 ValueError 多重繼承被新增內層設定例外攔截；拒絕仍生效，但錯誤語意回歸。R1 先重新拋出 ssl.SSLError 至原外層 TLS 分類，保留原斷言與所有測試，新增一項專門分類回歸（預期 224 Python）。不降低 TLS 驗證、不重送明文、不修改 CI 門檻；舊失敗紀錄保留，R1 待 CI。SEC-001-D 尚未開始。

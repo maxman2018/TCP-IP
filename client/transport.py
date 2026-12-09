@@ -115,6 +115,9 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
                 with phase("handshake"):
                     try:
                         conn = context.wrap_socket(raw, server_hostname=server_name or host)
+                    except ssl.SSLError:
+                        # SSLCertVerificationError 亦可能是 ValueError；保留外層 TLS 分類。
+                        raise
                     except (ValueError, TypeError) as exc:
                         raise BackendError("TLS 設定無效。", code="TLS_CONFIG") from exc
                 with conn:

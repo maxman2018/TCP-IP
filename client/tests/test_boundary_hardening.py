@@ -1,5 +1,6 @@
 """QA-002-R4：設定、傳輸、診斷准入及合成狀態的剩餘安全分支。"""
 import socket
+import ssl
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
@@ -117,6 +118,17 @@ class TransportRegression(unittest.TestCase):
                     self.assert_code("TLS_CONFIG", request_json, "127.0.0.1", 6000, {}, tls=True)
                     connect.assert_called_once()
                 self.assertEqual(raw.fileno(), -1)
+
+    def test_certificate_verification_error_is_not_config_error(self):
+        raw, peer = socket.socketpair()
+        with raw, peer:
+            context = Mock()
+            context.wrap_socket.side_effect = ssl.SSLCertVerificationError("synthetic certificate failure")
+            with patch("client.transport.ssl.create_default_context", return_value=context), \
+                    patch("client.transport.socket.create_connection", return_value=raw) as connect:
+                self.assert_code("TLS_CERT", request_json, "127.0.0.1", 6000, {}, tls=True)
+                connect.assert_called_once()
+            self.assertEqual(raw.fileno(), -1)
 
     def test_send_failure_closes_socket_and_does_not_retry(self):
         raw = MagicMock()
