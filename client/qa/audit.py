@@ -5,6 +5,7 @@
 """
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,18 +23,30 @@ def source_paths():
     return sorted(str(p.relative_to(ROOT)) for p in paths)
 
 
+class AuditIncomplete(RuntimeError):
+    """可辨識的稽核工具或報告失敗；不得轉換成零發現。"""
+
+
 def run(module, arguments, *, allowed=(0,)):
     """固定本機工具命令；不使用 shell、任意 URL 或輸入資料。"""
-    result = subprocess.run([sys.executable, "-m", module, *arguments],
-                            cwd=ROOT, timeout=300, check=False)
+    # 不依賴 Windows ANSI code page；子程序再啟動 Python 也繼承設定。
+    env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    try:
+        result = subprocess.run([sys.executable, "-m", module, *arguments],
+                                cwd=ROOT, env=env, timeout=300, check=False)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise AuditIncomplete(f"{module} execution failed: {type(exc).__name__}") from exc
     if result.returncode not in allowed:
-        raise RuntimeError(f"{module} execution failed: {result.returncode}")
+        raise AuditIncomplete(f"{module} execution failed: {result.returncode}")
     return result.returncode
 
 
 def load_report(name):
     """缺失、無效 JSON 皆為稽核未完成，而不是零項發現。"""
-    return json.loads((REPORTS / name).read_text(encoding="utf-8"))
+    try:
+        return json.loads((REPORTS / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise AuditIncomplete(f"{name}: {type(exc).__name__}") from exc
 
 
 def dependency_summary(data):
@@ -94,15 +107,8 @@ def build_summary(coverage, lint, security, dependencies):
     }
 
 
-def main():
-    """逐項執行。已有報告先移除，避免讀到前次結果。"""
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    for name in ("coverage.json", "ruff.json", "bandit.json", "dependencies.json", "summary.json",
-                 "tool-versions.json", ".coverage"):
-        (REPORTS / name).unlink(missing_ok=True)
-    versions = {name: version(name) for name in ("coverage", "ruff", "bandit", "pip-audit")}
-    (REPORTS / "tool-versions.json").write_text(json.dumps(versions, indent=2), encoding="utf-8")
-    print("QA_TOOLS " + json.dumps(versions), flush=True)
+def collect_summary():
+    """執行所有既有掃描，不改變範圍或警告政策。"""
     data_file = str(REPORTS / ".coverage")
     run("coverage", ["run", "--branch", "--source=client,security_transport",
                      "--omit=client/client.py,client/tests/*,client/qa/*",
@@ -112,17 +118,56 @@ def main():
     files = source_paths()
     if not files:
         raise RuntimeError("no owned source files")
-    run("ruff", ["check", "--select=E4,E7,E9,F", "--output-format=json",
+    ruff_exit = run("ruff", ["check", "--select=E4,E7,E9,F", "--output-format=json",
                  "--output-file=" + str(REPORTS / "ruff.json"), *files], allowed=(0, 1))
-    run("bandit", ["-f", "json", "-o", str(REPORTS / "bandit.json"), *files], allowed=(0, 1))
+    bandit_exit = run("bandit", ["-f", "json", "-o", str(REPORTS / "bandit.json"), *files], allowed=(0, 1))
     # 稽核部署需求解析出的依賴，不將 QA/Playwright 工具混為執行期依賴。
-    run("pip_audit", ["-r", "client/requirements-deploy.txt", "-f", "json",
+    dependency_exit = run("pip_audit", ["-r", "client/requirements-deploy.txt", "-f", "json",
                       "-o", str(REPORTS / "dependencies.json"), "--timeout", "30"], allowed=(0, 1))
     summary = build_summary(load_report("coverage.json"), load_report("ruff.json"),
                             load_report("bandit.json"), load_report("dependencies.json"))
+    # 工具的 1 可能表示發現，也可能表示執行錯誤。必須有報告支持。
+    deps = summary["dependency_audit"]
+    for module, code, findings in (
+        ("ruff", ruff_exit, summary["ruff"]["count"]),
+        ("bandit", bandit_exit, summary["bandit"]["count"]),
+        ("pip_audit", dependency_exit, len(deps["vulnerabilities"]) + len(deps["skipped"])),
+    ):
+        if code == 1 and not findings:
+            raise AuditIncomplete(f"{module}: exit 1 without reported findings")
+    return summary
+
+
+def main():
+    """逐項執行，失敗保留部分原始報告，但不捏造成功摘要。"""
+    versions = {}
+    ready = False
+    try:
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        # 先清除舊摘要；不得把前次成功結果當成本次證據。
+        for name in ("summary.json", "coverage.json", "ruff.json", "bandit.json",
+                     "dependencies.json", "tool-versions.json", ".coverage"):
+            (REPORTS / name).unlink(missing_ok=True)
+        ready = True
+        versions = {name: version(name) for name in ("coverage", "ruff", "bandit", "pip-audit")}
+        (REPORTS / "tool-versions.json").write_text(json.dumps(versions, indent=2), encoding="utf-8")
+        print("QA_TOOLS " + json.dumps(versions), flush=True)
+        summary = collect_summary()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError,
+            RuntimeError, ImportError, subprocess.SubprocessError) as exc:
+        # 不輸出原始依賴內容、環境變數或其他非必要敏感資料。
+        error = str(exc) if isinstance(exc, AuditIncomplete) else type(exc).__name__
+        summary = {"scope": "owned_frontend_and_security_transport",
+                   "status": "INCOMPLETE", "error": error}
     summary["tool_versions"] = versions
-    (REPORTS / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
-                                         encoding="utf-8")
+    if ready:
+        try:
+            (REPORTS / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
+                                                 encoding="utf-8")
+        except OSError as exc:
+            summary = {"scope": "owned_frontend_and_security_transport",
+                       "status": "INCOMPLETE", "error": f"summary.json: {type(exc).__name__}",
+                       "tool_versions": versions}
     print("QA_SUMMARY " + json.dumps(summary, ensure_ascii=True), flush=True)
     # 有發現是報告型基準，不等同通過安全驗收。未稽核項則使工作失敗。
     return 2 if summary["status"] == "INCOMPLETE" else 0

@@ -95,3 +95,18 @@ $Py = (Resolve-Path .\client\.venv\Scripts\python.exe).Path
 
 ## 7. SEC-001-PRE 後的下載基準
 LOCAL-001-A 已完整 CI 通過，受測 SHA `37f0f56c1930a14a7e985f6eb01efc4408e1efa0`；本輪新增認證隔離候選，使用者要求先由 AI 完成完整 CI，再選擇受測 SHA 進行首次 Clone。舊基準仍可重現，但不要將尚未驗收的最新 HEAD 宣告為 PASS。
+
+## LOCAL-001-C / LOCAL-BUG-001-R1 / CI-002（2026-12-09）
+使用者本機 Windows 11，固定 SHA 06221a7f4cd80069170752da443cd7f0570a33c4：44 Python 檔案語法 OK、157 Python（5.077s）、7 JS、Chromium 5（6.248s）、Firefox 5（9.500s），兩組 fault probe 退出 0、追蹤 7/10、remaining_live=0、監聽埠關閉、各六檔清理、無關程序存活、一般失敗保留。CP950（UTF-8 mode 0）兩次 QA 依賴解析 UnicodeDecodeError、dependencies.json 缺失；PYTHONUTF8=1 重試成功，157 Python（4.914s）、1083/1230 行、293/362 分支、86.4321608040201%、Ruff 0、Bandit 1 LOW B105、8 依賴無已知漏洞/無 skip、FINDINGS exit0。工作樹乾淨、兩 diff exit0、還原 CP950、使用者生成 24 筆 SHA256 清單（未獨立重算原件）。OBS-001 Playwright 1.65.3 bundled driver 1.65.2 smoke 2/2；OBS-002 PowerShell STDERR wrapper；OBS-003 UTF-8 pipe 中文亂碼。LOCAL-001-C 限定 PASS WITH FINDINGS，人工/正式後端未驗收。
+R1 候選：QA 子程序強制 PYTHONUTF8=1、PYTHONIOENCODING=utf-8，不變更 parent 環境或系統設定；舊報告先清除、缺失/無效 JSON/工具失敗輸出 INCOMPLETE exit2，工具 exit1 必須有發現或未稽核項支持。保留 NO_FINDINGS/FINDINGS、掃描範圍及原始警告。新增 7 回歸（預期 164 Python），CI-002 Linux/Windows audit matrix（fail-fast false，獨立 artifact），parent PYTHONUTF8=0、實際 parser CP950 模擬與 UTF-8 子程序驗證。未降低掃描或測試門檻，未改產品程式；候選待完整 CI 與實機 CP950 重新驗證，不先宣告修復結案。QA-002 安全分支覆蓋率補強另立後續。
+
+### Windows QA 輸出保存
+不需改系統 code page 或永久設定 PYTHONUTF8。QA 子程序由工具自行使用 UTF-8；Windows PowerShell 5.1 的 2>&1 可能包裝 STDERR 並錯誤解碼中文。建議以 Python 直接保存原始 UTF-8 bytes（專用證據目錄，避免覆蓋既有紀錄）：
+```powershell
+$QaLog = Join-Path $Evidence ("qa-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".log")
+& $Py -c "import os, subprocess, sys; env=dict(os.environ, PYTHONIOENCODING='utf-8'); f=open(sys.argv[1],'xb'); r=subprocess.run([sys.executable,'-m','client.qa.audit'],stdout=f,stderr=subprocess.STDOUT,env=env); f.close(); sys.exit(r.returncode)" $QaLog
+$AuditExit = $LASTEXITCODE
+Get-Content $QaLog -Encoding UTF8
+Write-Host "Quality audit exit code: $AuditExit"
+```
+若 audit 失敗，保留當次報告及日誌；不要使用前次 summary 或把 INCOMPLETE 當成無漏洞。此為建議保存方式，實機輸出仍待驗證。

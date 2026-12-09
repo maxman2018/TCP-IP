@@ -1,6 +1,6 @@
 # QA-002｜程式品質與安全基準
 
-首次稽核先採報告模式，不自動修正、不宣稱安全驗收。獨立 Linux/Python 3.13 CI。
+首次稽核先採報告模式，不自動修正、不宣稱安全驗收。初始獨立 Linux/Python 3.13 CI；CI-002 擴充 Linux/Windows 矩陣。
 分析 client 自有模組及 security_transport；排除原始 client/client.py、server、common、UI 原稿。
 覆蓋率執行既有 unittest 並排除測試及稽核程式；未計入 Playwright 或 JS 覆蓋率。
 Ruff 使用 E4/E7/E9/F 基礎檢查，不因風格規則重構；Bandit 為啟發式安全警告，需人工審閱。
@@ -52,3 +52,9 @@ QA-002-R1 程式基準 dae8eed733e6f282dae0001539f6585e517afcba：run 4813562186
 
 ## SEC-001-PRE｜認證與測試憑證隔離強化候選
 原始稽核 Artifact 16246863651 已實際下載、解開 bandit.json，ZIP SHA256 3de3b534a602c58b4d59e260d8cc614cf47705d6d65e3b4fa3d8c5dd3517a44a。三項 LOW/MEDIUM confidence B105：client/demo.py:49 issue_text Possible hardcoded password: 'False'，實為 SECRET_EXPLICIT=False（非密碼）；client/tcp_client.py:27 與 security_transport/demo_server.py:16 為公開合成 demo 帳密。移除展示重複金鑰/標記覆寫（隔離工廠原本已提供隨機金鑰與 False），集中三種合成模式的公開測試 fixture 至 security_transport/demo_auth.py；正式 TCP 模組不再提供 Mock 實作，backend 只在 local/mock 分支延遲載入 fixture；proxy 或未知模式拒絕降級，HTTP request boundary 固定初始 profile，正式配置漂移時 503，不調用認證適配器。保留 Type 1 契約、demo/demo 操作、正式後端自行判定帳密，不以字串黑名單取代真實認證。原 login_mock 內部函式移除，原 CLI 不依賴它；未驗證外部非倉庫呼叫者。增加 5 項負向/相容測試（預期 157 Python）、既有展示金鑰測試加強。預期掃描仍有集中 fixture 的固定測試密碼 B105；不使用 nosec、排除規則或改掃描範圍，保留原始報告並以實際結果核對。測試/正式套件物理分離及正式 TCP peer 身分授權仍待 PKG/SEC-002，不能宣稱正式部署已安全；不改 server/common/protocol/原 CLI/根 demolog/main/同儕 HTML。待完整 CI，使用者要求先由 AI 測試再 Clone；本次不安排人工測試、不提前進入 SEC-001-D。
+
+證據更正（2026-12-09）：先前 SEC-001-PRE 記載的兩個遠端 artifact ZIP SHA256、CRC 與原件 metrics 未取得 ZIP bytes 獨立複核，撤回其已驗證之表述；遠端 CI 摘要與 artifact ID/大小可作為日誌證據。本次使用者提供的本機 Bandit JSON 解析輸出獨立顯示 errors 無列出、nosec=0、skipped_tests=0、loc=1735、唯一 B105 LOW/MEDIUM，issue_text Possible hardcoded password: 'demo'。不得以此推論遠端 ZIP 原件完全相同。
+
+## LOCAL-001-C / LOCAL-BUG-001-R1 / CI-002（2026-12-09）
+使用者本機 Windows 11，固定 SHA 06221a7f4cd80069170752da443cd7f0570a33c4：44 Python 檔案語法 OK、157 Python（5.077s）、7 JS、Chromium 5（6.248s）、Firefox 5（9.500s），兩組 fault probe 退出 0、追蹤 7/10、remaining_live=0、監聽埠關閉、各六檔清理、無關程序存活、一般失敗保留。CP950（UTF-8 mode 0）兩次 QA 依賴解析 UnicodeDecodeError、dependencies.json 缺失；PYTHONUTF8=1 重試成功，157 Python（4.914s）、1083/1230 行、293/362 分支、86.4321608040201%、Ruff 0、Bandit 1 LOW B105、8 依賴無已知漏洞/無 skip、FINDINGS exit0。工作樹乾淨、兩 diff exit0、還原 CP950、使用者生成 24 筆 SHA256 清單（未獨立重算原件）。OBS-001 Playwright 1.65.3 bundled driver 1.65.2 smoke 2/2；OBS-002 PowerShell STDERR wrapper；OBS-003 UTF-8 pipe 中文亂碼。LOCAL-001-C 限定 PASS WITH FINDINGS，人工/正式後端未驗收。
+R1 候選：QA 子程序強制 PYTHONUTF8=1、PYTHONIOENCODING=utf-8，不變更 parent 環境或系統設定；舊報告先清除、缺失/無效 JSON/工具失敗輸出 INCOMPLETE exit2，工具 exit1 必須有發現或未稽核項支持。保留 NO_FINDINGS/FINDINGS、掃描範圍及原始警告。新增 7 回歸（預期 164 Python），CI-002 Linux/Windows audit matrix（fail-fast false，獨立 artifact），parent PYTHONUTF8=0、實際 parser CP950 模擬與 UTF-8 子程序驗證。未降低掃描或測試門檻，未改產品程式；候選待完整 CI 與實機 CP950 重新驗證，不先宣告修復結案。QA-002 安全分支覆蓋率補強另立後續。
