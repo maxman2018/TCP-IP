@@ -59,3 +59,8 @@ R2 僅在無 JS 測試改用 page.evaluate 同步原生 DOM 讀取：唯一 #too
 ## E2E-002-R3｜異常回收驗收候選
 現行 killpg 無法證明已另建程序群組的瀏覽器後代全部停止；改用固定版本 psutil 7.2.2（僅 E2E 依賴）追蹤 PID 與建立時間，暫停、重複列舉、終止並核對實際存活狀態；若無法確認即失敗，禁止依名稱終止全機程序。保留 180 秒正式監督期限與 124 逾時碼。新增獨立 fault_probe：雙合成 HTTP/TLS 環境、真實瀏覽器載入、至少四個 loopback listener、兩組共六個臨時憑證/私鑰檔案及已知程序身分；故意停止進展，40 秒期限後驗證 124、所有記錄程序停止、埠無法連線、獨立暫存目錄移除、無關對照程序仍存活、一般退出碼 17 保留。收據不保存憑證內容、帳密或權杖；不發布 artifact。四組瀏覽器均額外執行此步驟（2 分鐘 CI step 期限），原五項流程不變。測試依賴：https://pypi.org/project/psutil/7.2.2/ 。
 限制：這是受控、已觀測程序樹故障注入，不是 OS Job Object/cgroup 強隔離證明；瞬間逃逸、提前脫離父程序、CI runner 強制取消及權限受限程序仍不能宣稱完全回收。未修改產品、共同契約或正式部署依賴。待 R3 CI 原始證據，SEC-001-D 暫不准入。
+
+
+## E2E-002-R3 / CI-001｜限定技術結案證據（2026-12-09）
+受測 SHA dc5c45914be6238d60b26b5b538e36707b985f49。QA run 48225234948：Linux job 148035173393 150 Python（4.656 s）+7 JS；Windows job 148035176556 150 Python（5.812 s）+7 JS，JS fail/skip 0，兩工作 success。Audit run 48225234882 / job 148035173364：150 Python（4.667 s），綜合 86.1093%（1058/1205 行、281/350 分支）、Ruff 0、Bandit 3 LOW B105、部署依賴 8、當次已知漏洞 0/skip 0、FINDINGS，artifact 16247890396 / 13951 bytes。Browser run 48225234877：Linux Chromium job 148035173527 5/5（8.286 s）、Windows Chromium job 148035173503 5/5（8.833 s）、Linux Firefox job 148035173383 5/5（12.913 s）、Linux WebKit job 148035173204 5/5（14.440 s）。四組均有 E2E_FAULT_READY、40 秒受控 TIMEOUT、E2E_CLEANUP remaining_live=0（追蹤數分別 8/6/9/8）、temporary_directory_removed、E2E_FAULT_PASS exit=124 descendants=stopped listeners=closed tls_files=6_removed unrelated_process=alive 及 ordinary_failure_preserved。七組 job success；四組正常五流程及故障注入均通過，預期故障退出 124 由獨立 probe 驗證，不是忽略測試失敗。
+判定：E2E-002 / CI-001 在已驗證的合成環境、四組瀏覽器與受控故障範圍內技術 PASS；不是正式產品安全/部署驗收。未驗證 OS 強隔離、提前逃離程序樹、runner 強制取消、未來 Required Checks 與分支保護（查詢 403）或真實後端。舊失敗歷史保留。正式本機人工驗收另立 LOCAL-001。

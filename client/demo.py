@@ -51,7 +51,9 @@ def demo_environment(web_port=5000, *, developer_token=None):
                 "DEVELOPER_MODE": developer_token is not None,
                 "DEVELOPER_TOKEN": developer_token or "", "DEVELOPER_LOG_LIMIT": 100,
                 "WEB_PORT": web_port or 5000,
-            })
+                # Cookie 不按 TCP 埠隔離；展示獨立命名，避免覆蓋本機 mock。
+                "SESSION_COOKIE_NAME": "tcpip_demo_session",
+            }, isolated=True)
             http = make_server("127.0.0.1", web_port, app, threaded=False)
             worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
                             name="tls-demo-backend")

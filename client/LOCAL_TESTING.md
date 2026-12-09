@@ -1,0 +1,94 @@
+# LOCAL-001｜首次 Windows 本機隔離驗收
+
+日期：2026-12-09。建議 12/09–12/10 首次實機測試，不等待正式 Server、MySQL 或視覺原稿。此流程不取代正式整合及安全驗收。
+
+## 1. 選擇已驗收基準
+
+已驗收 R3 程式 SHA：`dc5c45914be6238d60b26b5b538e36707b985f49`。
+QA 48225234948、Browser 48225234877、Audit 48225234882。
+若 LOCAL-001-A 後續全矩陣驗收成功，優先採新受測 SHA（以 client/demolog.txt 為準）；不得將純紀錄提交當成獨立 CI 受測版本。R3 為可回到的已驗收基準。
+
+## 2. Clone 與獨立環境
+
+在使用者選擇的本機資料夾執行 PowerShell（不得將機密或個人文件放入倉庫）：
+
+```powershell
+git clone --branch dev/frontend https://github.com/NLight41/TCP-IP_homework.git
+Set-Location TCP-IP_homework
+git status --short
+git log -1 --oneline
+# 固定已驗收版本；若新候選通過則替換成實際受測 SHA。
+git switch --detach dc5c45914be6238d60b26b5b538e36707b985f49
+python --version
+git --version
+node --version
+python -m venv client/.venv
+$Py = (Resolve-Path .\client\.venv\Scripts\python.exe).Path
+& $Py -m pip install -r client/requirements-e2e.txt
+& $Py -m pip check
+```
+
+使用 Python 3.13、Node 22（CI 基準），確認每個步驟退出碼為 0 才繼續。私有 Fork 必須具備 GitHub 讀取授權；不把 PAT 寫入網址或指令。使用專用終端機與瀏覽器測試設定檔，不調整全域安全政策、不安裝測試 CA 至信任庫。client/.gitignore 已排除 .venv、.env、金鑰與 QA 報告；根 .gitignore 由團隊維護，不自行修改。
+
+## 3. 自動化本機回歸
+
+```powershell
+$env:WEB_PROFILE = "local"
+$env:BACKEND_MODE = "mock"
+$env:TCP_TLS = "0"
+$env:DEVELOPER_MODE = "0"
+$env:PYTHONDONTWRITEBYTECODE = "1"
+& $Py -m compileall -q client security_transport
+& $Py -m unittest discover -s client/tests -v
+node --check client/static/js/sim_ui.mjs
+node --test client/tests/js/ui_api.test.mjs
+& $Py -m playwright install chromium firefox
+$env:E2E_BROWSER = "chromium"
+& $Py -m client.tests.e2e.run_bounded
+$env:E2E_BROWSER = "firefox"
+& $Py -m client.tests.e2e.run_bounded
+```
+
+每步核對退出碼。R3 基準為 150 Python、7 JS、每瀏覽器 5 項；後續候選以實際 CI 證據為準。Windows Firefox 是額外本機驗收，不等同原 Linux Firefox CI。若本機環境已存在其他專案的 AUTH、WEB、TCP 或 FLASK 變數，請使用乾淨終端機配置或記錄衝突，不自行改寫全機設定。必要時於專用測試環境執行 `& $Py -m client.tests.e2e.fault_probe`，只測本次建立的合成程序，不針對其他程式。
+
+## 4. 人工展示
+
+從倉庫根目錄以兩個 PowerShell 終端機分別啟動（每個視窗重設 $Py）：
+
+```powershell
+$Py = (Resolve-Path .\client\.venv\Scripts\python.exe).Path
+& $Py -m client.demo --port 5000
+```
+
+開啟 http://127.0.0.1:5000/login ，使用 demo/demo。登入後只驗證正式登入模板及服務目錄；未核定工具維持停用。HTTP 前端是本機明文，至合成 Server 才是 TLS，不能宣稱 HTTPS。
+
+```powershell
+$Py = (Resolve-Path .\client\.venv\Scripts\python.exe).Path
+& $Py -m client.sim_demo --port 5001
+```
+
+開啟 http://127.0.0.1:5001/ui ，使用合成 demo/demo 或建立合成帳號。不同使用者使用不同瀏覽器設定檔或獨立私密工作階段；不同分頁通常共享 Cookie。兩個服務預設 loopback，若埠被占用使用 --port 指定其他未占用埠，不停止無關服務。
+
+診斷為唯讀 JSON，非正式 Developer Console 外觀。可在合成服務停止後，生成暫時 DEVELOPER_TOKEN，依 developer/README.md 以 --developer 啟用，再使用 Authorization header 測試正確與缺少權杖的回應；勿在網址、日誌、截圖或聊天貼出權杖。結束時 Ctrl+C，清除該終端機的測試權杖。不得開啟反向代理、公開監聽或啟動同儕 Server/MySQL。
+
+## 5. 人工驗收表
+
+| ID | 操作 | 預期 |
+|---|---|---|
+| L01 | 記錄 Git SHA、Python/Node/OS 版本 | 與受測證據可追溯 |
+| L02 | Python/JS 自動化回歸 | 無失敗或未知跳過 |
+| L03 | Chromium 與 Firefox E2E | 各五項通過 |
+| L04 | TLS 展示登入/登出與錯誤密碼 | 正常拒絕、成功登入、登出後受限 |
+| L05 | 合成註冊、登入、知識查詢 | 成功且未登入工具停用 |
+| L06 | 兩獨立使用者聊天 | 各自狀態隔離、停止輪詢 |
+| L07 | 生成密碼、F5、登出 | 生成結果不永久留在頁面 |
+| L08 | 禁用 JavaScript、檢查按鈕 | 停用、不可 GET 傳送帳密 |
+| L09 | 本機唯讀診斷、錯誤權杖 | 正確授權成功、未授權拒絕 |
+| L10 | Ctrl+C 並再次啟動 | 本次埠與資源釋放、無需重開機 |
+
+人工記錄 PASS / FAIL / NOT_RUN 與原因；不得以 CI 代填實機結果。記錄測試用 SHA、環境版本、測試時間與不含敏感資訊的錯誤代碼。不要保存原始帳密、權杖、生成密碼、聊天內容、私鑰或未遮蔽的診斷回應。
+
+## 6. 後續更新及排程
+
+保留同一 Clone。測試完結後 `git status --short`；工作樹乾淨才 `git fetch origin`，選擇下一個已驗收 SHA。不要在 detached HEAD 上直接製作未記錄修正。需要本機修正另開受控分支，不直接推送 main、不強制重寫歷史。
+建議 12/10–13 安全強化與首輪修復，12/14–16 第二輪效能/負載，12/17–19 啟動與整合測試，12/20–22 展示候選，12/23 凍結，12/24 展示。實際日期以測試與交付為準。LOCAL-001-A 是準備候選，人工驗收尚未執行。

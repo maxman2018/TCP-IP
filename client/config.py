@@ -5,41 +5,43 @@ import os
 import secrets
 
 
-def env_bool(name):
+def env_bool(name, environ=None):
     """解析布林環境變數，錯誤值直接拒絕，避免安全設定拼錯。"""
-    value = os.getenv(name, "0").lower()
+    source = os.environ if environ is None else environ
+    value = source.get(name, "0").lower()
     if value not in ("0", "1", "true", "false"):
         raise ValueError(f"{name} must be 0/1 or true/false")
     return value in ("1", "true")
 
 
-def load_config():
-    """讀取環境變數；預設僅供本機模擬測試，未設定金鑰時產生暫時金鑰。"""
-    profile = os.getenv("WEB_PROFILE", "local")
-    secret = os.getenv("WEB_SECRET_KEY")
+def load_config(environ=None):
+    """預設讀取環境；展示測試可指定空映射，避免繼承其他專案配置。"""
+    source = os.environ if environ is None else environ
+    profile = source.get("WEB_PROFILE", "local")
+    secret = source.get("WEB_SECRET_KEY")
     return {
         "WEB_PROFILE": profile,
         # 本機 Session 絕對期限及登入嘗試滑動視窗。
-        "AUTH_SESSION_SECONDS": int(os.getenv("AUTH_SESSION_SECONDS", "1800")),
-        "AUTH_SESSION_LIMIT": int(os.getenv("AUTH_SESSION_LIMIT", "100")),
-        "AUTH_LOGIN_ATTEMPTS": int(os.getenv("AUTH_LOGIN_ATTEMPTS", "10")),
-        "AUTH_LOGIN_WINDOW": int(os.getenv("AUTH_LOGIN_WINDOW", "60")),
-        "AUTH_GLOBAL_ATTEMPTS": int(os.getenv("AUTH_GLOBAL_ATTEMPTS", "60")),
-        "AUTH_INFLIGHT_LIMIT": int(os.getenv("AUTH_INFLIGHT_LIMIT", "2")),
+        "AUTH_SESSION_SECONDS": int(source.get("AUTH_SESSION_SECONDS", "1800")),
+        "AUTH_SESSION_LIMIT": int(source.get("AUTH_SESSION_LIMIT", "100")),
+        "AUTH_LOGIN_ATTEMPTS": int(source.get("AUTH_LOGIN_ATTEMPTS", "10")),
+        "AUTH_LOGIN_WINDOW": int(source.get("AUTH_LOGIN_WINDOW", "60")),
+        "AUTH_GLOBAL_ATTEMPTS": int(source.get("AUTH_GLOBAL_ATTEMPTS", "60")),
+        "AUTH_INFLIGHT_LIMIT": int(source.get("AUTH_INFLIGHT_LIMIT", "2")),
         # 開發者 API 預設關閉；權杖不得寫入 Git 或網頁。
-        "DEVELOPER_MODE": env_bool("DEVELOPER_MODE"),
-        "DEVELOPER_TOKEN": os.getenv("DEVELOPER_TOKEN", ""),
-        "DEVELOPER_LOG_LIMIT": int(os.getenv("DEVELOPER_LOG_LIMIT", "100")),
+        "DEVELOPER_MODE": env_bool("DEVELOPER_MODE", source),
+        "DEVELOPER_TOKEN": source.get("DEVELOPER_TOKEN", ""),
+        "DEVELOPER_LOG_LIMIT": int(source.get("DEVELOPER_LOG_LIMIT", "100")),
         "SECRET_KEY": secret or secrets.token_hex(32),
         "SECRET_EXPLICIT": bool(secret),
-        "BACKEND_MODE": os.getenv("BACKEND_MODE", "mock"),
-        "TCP_HOST": os.getenv("TCP_HOST", "127.0.0.1"),
-        "TCP_PORT": int(os.getenv("TCP_PORT", "6000")),
-        "TCP_TIMEOUT": float(os.getenv("TCP_TIMEOUT", "5")),
-        "TCP_TLS": env_bool("TCP_TLS"),
-        "TCP_CA_FILE": os.getenv("TCP_CA_FILE") or None,
-        "TCP_SERVER_NAME": os.getenv("TCP_SERVER_NAME") or None,
-        "WEB_PORT": int(os.getenv("WEB_PORT", "5000")),
+        "BACKEND_MODE": source.get("BACKEND_MODE", "mock"),
+        "TCP_HOST": source.get("TCP_HOST", "127.0.0.1"),
+        "TCP_PORT": int(source.get("TCP_PORT", "6000")),
+        "TCP_TIMEOUT": float(source.get("TCP_TIMEOUT", "5")),
+        "TCP_TLS": env_bool("TCP_TLS", source),
+        "TCP_CA_FILE": source.get("TCP_CA_FILE") or None,
+        "TCP_SERVER_NAME": source.get("TCP_SERVER_NAME") or None,
+        "WEB_PORT": int(source.get("WEB_PORT", "5000")),
         "MAX_CONTENT_LENGTH": 8192,
         "MAX_FORM_MEMORY_SIZE": 8192,
         "MAX_FORM_PARTS": 16,
@@ -49,7 +51,7 @@ def load_config():
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": profile == "proxy",
-        "TRUSTED_HOSTS": [h.strip() for h in os.getenv(
+        "TRUSTED_HOSTS": [h.strip() for h in source.get(
             "WEB_TRUSTED_HOSTS", "localhost,127.0.0.1"
         ).split(",") if h.strip()],
     }

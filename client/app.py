@@ -5,10 +5,13 @@ from .routes import register_routes
 from .developer import init_developer
 
 
-def create_app(config=None):
-    """建立 Flask instance；config 供測試覆寫，不必啟動網路即可測試。"""
+def create_app(config=None, *, isolated=False):
+    """建立 Flask instance；隔離展示模式不繼承專案環境設定。"""
     app = Flask(__name__)
-    app.config.from_mapping(load_config())
+    app.config.from_mapping(load_config({} if isolated else None))
+    if isolated:
+        # Flask 工廠仍可能讀取 FLASK_DEBUG，展示一律先關閉。
+        app.config["DEBUG"] = False
     if config:
         app.config.update(config)
     validate_config(app.config)

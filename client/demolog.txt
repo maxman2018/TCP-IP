@@ -235,3 +235,12 @@ R2 僅在無 JS 測試改用 page.evaluate 同步原生 DOM 讀取：唯一 #too
 - 受測提交 dc5c45914be6238d60b26b5b538e36707b985f49，QA run 48225234948、Browser run 48225234877、Audit run 48225234882；Browser jobs Linux WebKit 148035173204、Linux Firefox 148035173383、Windows Chromium 148035173503、Linux Chromium 148035173527，查核時仍 in_progress；Linux QA 與 Audit job success，尚未補核原始日誌，Windows QA 尚執行中。
 - main SHA 5eb1a155468a5b0e8ce0f6d8b4ab08b3375fa598、根 demolog blob 19a838c70b15a2d67f35c58aaa583e4831e984dd 均未變。只追加我方證據，不修改受測程式。
 - 完整 R3 故障注入及回歸尚未驗收；待取得四組 E2E_FAULT_PASS、原五流程、清理標記、實際稽核與 QA 日誌。禁止提前進入 SEC-001-D。
+
+
+## E2E-002-R3 / CI-001｜限定技術結案證據（2026-12-09）
+受測 SHA dc5c45914be6238d60b26b5b538e36707b985f49。QA run 48225234948：Linux job 148035173393 150 Python（4.656 s）+7 JS；Windows job 148035176556 150 Python（5.812 s）+7 JS，JS fail/skip 0，兩工作 success。Audit run 48225234882 / job 148035173364：150 Python（4.667 s），綜合 86.1093%（1058/1205 行、281/350 分支）、Ruff 0、Bandit 3 LOW B105、部署依賴 8、當次已知漏洞 0/skip 0、FINDINGS，artifact 16247890396 / 13951 bytes。Browser run 48225234877：Linux Chromium job 148035173527 5/5（8.286 s）、Windows Chromium job 148035173503 5/5（8.833 s）、Linux Firefox job 148035173383 5/5（12.913 s）、Linux WebKit job 148035173204 5/5（14.440 s）。四組均有 E2E_FAULT_READY、40 秒受控 TIMEOUT、E2E_CLEANUP remaining_live=0（追蹤數分別 8/6/9/8）、temporary_directory_removed、E2E_FAULT_PASS exit=124 descendants=stopped listeners=closed tls_files=6_removed unrelated_process=alive 及 ordinary_failure_preserved。七組 job success；四組正常五流程及故障注入均通過，預期故障退出 124 由獨立 probe 驗證，不是忽略測試失敗。
+判定：E2E-002 / CI-001 在已驗證的合成環境、四組瀏覽器與受控故障範圍內技術 PASS；不是正式產品安全/部署驗收。未驗證 OS 強隔離、提前逃離程序樹、runner 強制取消、未來 Required Checks 與分支保護（查詢 403）或真實後端。舊失敗歷史保留。正式本機人工驗收另立 LOCAL-001。
+
+[2026-12-09] LOCAL-001-A｜實機驗收準備與隔離修正
+## LOCAL-001-A｜第一次本機驗收準備與隔離修正
+使用者決定在同儕正式後端及 HTML 交付前，先於本機實機測試；建議 2026-12-09 至 12-10 完成首次 Clone，後續分階段更新。基準優先採已驗收 R3 SHA；若 LOCAL-001-A 完整 CI 成功，可採其新版。發現 demo_environment 原呼叫 create_app 先解析 ambient environment 再覆寫，錯誤 TCP_PORT/布林/認證設定可能使合成展示失敗，或繼承非預期容量/除錯狀態。修正 load_config 可接明確環境映射、create_app 隔離選項（預設行為不變）、TLS demo 以空映射及 DEBUG False 啟動；另使用獨立 tcpip_demo_session Cookie 名稱，避免不同本機埠共用一般 session 名稱。新增兩項回歸測試，涵蓋環境污染、真實 TLS 登入及 Cookie 名稱/標頭；預計 152 Python/7 JS。新增 LOCAL_TESTING.md，提供固定版本 Clone、隔離 venv、雙展示、瀏覽器、診斷及人工驗收清單；不啟動同儕後端、不修改系統全域環境、不公開監聽。未改共同協定、server/common、原 CLI、根 demolog 或 main。候選 CI 尚未驗收。下一步核對 LOCAL-001-A 回歸，再安排實機 LOCAL-001；SEC-001-D 產品開發待本機基準驗收後接續。

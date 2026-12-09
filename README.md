@@ -152,3 +152,5 @@ E2E-002-R1 / CI-001-R1：瀏覽器阻塞診斷候選，四矩陣及完整安全�
 E2E-002-R2：已定位 Firefox 無 JS 時 fieldset property assertion 阻塞，改以同步原生 DOM 判定保留安全標準；待完整 CI。[診斷證據](client/E2E_TESTING.md)。
 
 R2 四組瀏覽器及回歸已全部通過；R3 新增真實故障注入與程序樹、憑證回收驗收，待 CI。[驗證紀錄](client/E2E_TESTING.md)。
+
+E2E-002／CI-001 已於 R3 完成限定技術驗收。首次本機 Clone 與獨立合成測試請參考 [LOCAL_TESTING.md](client/LOCAL_TESTING.md)。LOCAL-001-A 隔離修正待 CI。

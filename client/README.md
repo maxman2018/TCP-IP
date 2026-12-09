@@ -152,3 +152,5 @@ E2E-002-R1 / CI-001-R1：使用 `python -m client.tests.e2e.run_bounded` 執行�
 E2E-002-R2：已定位 Firefox 無 JS 時 fieldset property assertion 阻塞，改以同步原生 DOM 判定保留安全標準；待完整 CI。[診斷證據](E2E_TESTING.md)。
 
 R2 四組瀏覽器及回歸已全部通過；R3 新增 `python -m client.tests.e2e.fault_probe` 真實故障注入，待 CI。[驗證紀錄](E2E_TESTING.md)。
+
+E2E-002／CI-001 已於 R3 完成限定技術驗收。首次本機 Clone 與獨立合成測試請參考 [LOCAL_TESTING.md](LOCAL_TESTING.md)。LOCAL-001-A 隔離修正待 CI；不必等待正式 Server 或視覺原稿。
