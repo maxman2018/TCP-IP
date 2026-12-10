@@ -54,3 +54,7 @@ WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Action
 ## E2E-001
 
 [瀏覽器測試](E2E_TESTING.md) 用於驗證真正 DOM 操作。舊分頁遭 SIM_CSRF 拒絕時，停止輪詢、清除舊結果並重新讀取 Session，不自動重送有副作用的操作。正式視覺原稿收到後須重新執行相應驗收。
+
+
+## TDR-001-B1｜合成頁操作入口候選（2026-12-11）
+無 JavaScript 時顯示 noscript 說明，保留原始 disabled、五個 POST /ui 表單與 405；CLI 依實際綁定 Port 分別提示 /ui 及原有 /sim/api/session，保留舊 JSON 提示相容性。新增 CLI 自訂 Port 回歸、模板及四組 E2E 無 JS 提示檢查；不更動正式原稿或協定。B2 請求期限、取消、遲到回應及逐操作回應驗證仍待後續；此候選待 CI。

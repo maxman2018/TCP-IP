@@ -41,6 +41,8 @@ class UiContractTest(unittest.TestCase):
             with web.get(path) as asset:
                 self.assertEqual(asset.status_code, 200)
                 self.assertEqual(asset.mimetype, "text/javascript")
+        self.assertIn('<noscript><p id="nojs-notice">', body)
+        self.assertIn("所有操作保持停用", body)
         self.assertEqual(body.count('method="post" action="/ui"'), 5)
         self.assertEqual(web.post("/ui", data={"account": "synthetic"}).status_code, 405)
         self.assertEqual(web.get("/ui_source/README.md").status_code, 404)

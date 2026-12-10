@@ -227,6 +227,21 @@ class DemoLifecycleTest(unittest.TestCase):
                     http.serve_forever.assert_called_once()
                     environment.__exit__.assert_called_once()
 
+    def test_sim_cli_reports_ui_and_json_for_selected_port(self):
+        environment = MagicMock()
+        http = Mock(server_port=5321)
+        http.serve_forever.side_effect = KeyboardInterrupt
+        environment.__enter__.return_value = (http, Path("synthetic"))
+        with patch("sys.argv", ["sim", "--port", "5321"]), \
+                patch.object(sim_demo, "simulation_environment", return_value=environment) as factory, \
+                redirect_stdout(io.StringIO()) as out:
+            sim_demo.main()
+        factory.assert_called_once_with(5321, developer_token=None)
+        self.assertIn("SIMULATION UI: http://127.0.0.1:5321/ui", out.getvalue())
+        self.assertIn("SIMULATION ONLY: http://127.0.0.1:5321/sim/api/session", out.getvalue())
+        self.assertIn("no real backend", out.getvalue())
+        environment.__exit__.assert_called_once()
+
     def test_sim_cli_developer_token_is_not_printed(self):
         token = "synthetic-" + "x" * 40
         environment = MagicMock()

@@ -1,7 +1,7 @@
 # CURRENT｜前端研發最新入口
 
 日期：2026-12-11（Asia/Taipei）。本文件為狀態索引，不是新的產品驗收或正式部署批准。
-本次 TDR-001-A 文件候選基於 `789eb20c5e01ae220a8e7ac7168cc776e593a50b`；發行/受測版本不因文件提交而移動。候選 CI 需按實際新 SHA 另查，未在此預填 PASS。
+TDR-001-A 已限定遠端驗收，基準 `183e9ea9e569f6e10b3337c2f7b80658180d5665`。目前 TDR-001-B1 候選（無 JS 提示及 CLI 入口），新 CI 待查；不以候選替代 LOCAL-003 固定受測產品。
 
 ## 目前狀態
 
@@ -23,4 +23,9 @@
 | 安全及部署 | [SECURITY_ROADMAP.md](SECURITY_ROADMAP.md)、[SECURITY_CONTROLS.md](SECURITY_CONTROLS.md)、[SECURITY_REVIEW.md](SECURITY_REVIEW.md)、[DEPLOYMENT.md](DEPLOYMENT.md) |
 | UI、效能、維運 | [UI_INTEGRATION.md](UI_INTEGRATION.md)、[ADR-001-LOAD.md](ADR-001-LOAD.md)、[LOCP_ROADMAP.md](LOCP_ROADMAP.md) |
 
-先 A 文件候選遠端驗收，再 B→C→D→E→F→G；正式交付提前則於安全檢查點評估 INTEGRATION-001。歷史文件不得覆寫舊證據；若前後狀態衝突，以固定 SHA 的較新適用紀錄及本入口索引判讀，不以索引代替准入證據。下一次集中本機測試另立 LOCAL-004，無需重跑 LOCAL-003。
+A 已限定結案，B1 候選待遠端驗收，再 B2→C→D→E→F→G；正式交付提前則於安全檢查點評估 INTEGRATION-001。歷史文件不得覆寫舊證據；若前後狀態衝突，以固定 SHA 的較新適用紀錄及本入口索引判讀，不以索引代替准入證據。下一次集中本機測試另立 LOCAL-004，無需重跑 LOCAL-003。
+
+## 最新里程碑
+
+固定受測 SHA 183e9ea9e569f6e10b3337c2f7b80658180d5665：QA48608314074、Audit48608313966、E2E48608314080，3/3 workflows、8/8 jobs success；原始 logs 核對 QA Linux/Windows 各391 Python、7 JS（0 fail/skip）、Audit 各391、四組 E2E 各5。此為 A 文件治理限定驗收，不替代 LOCAL-003，不代表正式後端或公開部署。未獨立重算 artifacts。
+TD-009 MITIGATED（初次治理完成，持續維護）；TD-007/014 IN_PROGRESS（B1 候選，B2/F 尚未完成）。四項 P0 仍 BLOCKED。

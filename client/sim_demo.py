@@ -72,6 +72,7 @@ def main():
     if not 1 <= args.port <= 65535:
         parser.error("invalid port")
     with simulation_environment(args.port, developer_token=token) as (http, _):
+        print(f"SIMULATION UI: http://127.0.0.1:{http.server_port}/ui", flush=True)
         print(f"SIMULATION ONLY: http://127.0.0.1:{http.server_port}/sim/api/session", flush=True)
         print("JSON API; synthetic demo/demo; no real backend.", flush=True)
         try:

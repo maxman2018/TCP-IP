@@ -225,6 +225,8 @@ class BrowserTest(unittest.TestCase):
                 page = self.page(base, javascript=False)
             with stage("nojs.navigation"):
                 page.goto(base + "/ui", timeout=15000)
+            with stage("nojs.notice"):
+                expect(page.locator("#nojs-notice")).to_be_visible()
             with stage("nojs.login.disabled"):
                 expect(page.locator("#login-form button")).to_be_disabled()
             with stage("nojs.register.disabled"):
