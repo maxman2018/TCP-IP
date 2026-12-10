@@ -1,9 +1,8 @@
-# E2E-001：瀏覽器測試獨立於既有 Python/Node 回歸，不使用正式 Server。
+# CI-004-A: official prebuilt Linux browser environment; Windows native retained.
 name: Frontend Browser E2E
 on:
   push:
     branches: [dev/frontend]
-    # 僅純紀錄與一般 README 變更不觸發 push；PR 與手動仍完整驗證。
     paths-ignore:
       - 'client/demolog.txt'
       - 'README.md'
@@ -13,31 +12,29 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  WEB_PROFILE: local
+  BACKEND_MODE: mock
+  TCP_TLS: '0'
+  AUTH_DEFENSE_ENABLED: '0'
+  DEVELOPER_MODE: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
 jobs:
   browser:
-    name: ${{ matrix.os }} / ${{ matrix.browser }}
-    runs-on: ${{ matrix.os }}
+    name: ubuntu-24.04 / ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            browser: chromium
-          - os: ubuntu-24.04
-            browser: firefox
-          - os: ubuntu-24.04
-            browser: webkit
-          - os: windows-latest
-            browser: chromium
+        browser: [chromium, firefox, webkit]
+    # CI-004-A: verify actual pull and pin immutable digest in CI-004-B.
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+      options: --user 1001 --shm-size=1g
     env:
-      WEB_PROFILE: local
-      BACKEND_MODE: mock
-      TCP_TLS: '0'
-      AUTH_DEFENSE_ENABLED: '0'
-      DEVELOPER_MODE: '0'
       E2E_BROWSER: ${{ matrix.browser }}
-      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -48,14 +45,38 @@ jobs:
           cache: pip
           cache-dependency-path: client/requirements*.txt
       - name: 安裝瀏覽器測試專用依賴
+        timeout-minutes: 3
         run: python -m pip install -r client/requirements-e2e.txt
-      - name: 安裝 Linux 系統依賴
-        if: runner.os == 'Linux'
-        timeout-minutes: 5
-        run: python -m playwright install-deps ${{ matrix.browser }}
+      - name: 預建瀏覽器環境核對
+        timeout-minutes: 1
+        run: python -m client.tests.e2e.environment_probe --prebuilt
+      - name: 真實瀏覽器驗收
+        timeout-minutes: 4
+        run: python -m client.tests.e2e.run_bounded
+      - name: 異常資源回收故障注入
+        timeout-minutes: 2
+        run: python -m client.tests.e2e.fault_probe
+  browser_windows:
+    name: windows-latest / chromium
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      E2E_BROWSER: chromium
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: client/requirements*.txt
+      - name: 安裝瀏覽器測試專用依賴
+        timeout-minutes: 3
+        run: python -m pip install -r client/requirements-e2e.txt
       - name: 下載瀏覽器
         timeout-minutes: 5
-        run: python -m playwright install ${{ matrix.browser }}
+        run: python -m playwright install chromium
       - name: 真實瀏覽器驗收
         timeout-minutes: 4
         run: python -m client.tests.e2e.run_bounded
