@@ -479,3 +479,13 @@ SHA 9ced8173967c1e2e5e61a7eae8c3431c596c0d7a；QA48534439980 Linux149109956935 3
 
 ## CONTRACT-READY-001-C｜適配器錯誤正規化候選
 新增client/services/errors.py固定不可變本機分類（network/timeout/tls/configuration/protocol/input/admission/internal），只承認既有transport/auth adapter代碼；Gateway於login adapter的BackendError邊界保留已知code、固定安全message，未知/非字串/合成或准入冒用code折疊SYS_UNKNOWN，不回顯原始例外（from None抑制顯示chain，非刪除Python __context__）。既有直接Gateway准入及bool拒絕不變；程式錯誤仍傳遞，不吞掉或當作拒絕。metrics共用formal code白名單並保留SIM/HTTP既有代碼。HTTP登入503 vs 401、安全事件及限流策略維持，無重試或TLS降級；不推定peer wire error、不新增服務或依賴，不修改Main/同儕後端。新增8項測試（預期379 Python），待CI。下一步D整合准入套件；使用者要求實機驗收時提供Git clone/pull、固定版本確認及完整測試指令，暫不需本機更新。
+
+
+## CONTRACT-READY-001-C｜遠端限定驗收（2026-12-10）
+SHA b8d22b39f03056fe82eb9c93ca58260f868070cd；QA48535755810 Linux149114556668 379/379 18.348s、Windows149114556025 379/379 22.041s、各7 JS pass；Audit48535756025雙平台success、E2E48535755958四組success，8/8 jobs success。QA日誌及Audit/E2E job結論核對，未重算artifacts。HEAD142 entries/140 blobs/3079309 bytes；history83 commits/324 trees/563 blobs/9587224 bytes，四類0 findings、未截斷。
+
+## CONTRACT-READY-001-D｜整合證據順序與版本綁定候選
+新增client/contracts/integration_evidence_template.json、client/qa/integration_check.py與12項測試（預期391 Python）。逐操作G1–G4紀錄result PASS/FAIL與人工/測試證據reference，空白null；固定inventory版本、交付原始byte SHA256與backend commit一致，單次有界讀取同一份交付byte後hash/parse，避免兩次讀取差異。完整交付為記錄G1前提，各操作獨立、不得跳階或跨越FAIL，未知/重複操作、錯誤欄位/型態、版本漂移及未完整交付皆拒絕或阻塞。輸出固定欄位與G*_RECORDED，0 COMPLETE_FOR_REVIEW/2 INCOMPLETE/3 INVALID、runtime_admission永遠false；記錄一致性不查證引用、執行測試、核定人身分、後端SHA存在、正式協定語意或安全性，不自動啟用功能。單一完整交付文件為目前模板限制，部分交付需人工處理；未核定操作仍SERVICE_PENDING。本輪不變更runtime、CI workflow、Main/同儕後端或依賴。下一階段E收束及實機驗收，依使用者要求提供Git更新/固定SHA/測試指令，暫不需本機操作。
+
+## CONTRACT-READY-001-D｜分支競態與保留合併紀錄
+原候選 e1c7201d60d28ca9596264c48d4286052803489c 基於 b8d22b39f03056fe82eb9c93ca58260f868070cd，non-force更新未成功；重新核對dev/frontend為 88a19214a09a64a423765a9f660b65b08926571c（parents b8d22b39f03056fe82eb9c93ca58260f868070cd、194b48403989801c821434724c120738697136b0），compare僅根demolog、server/cogs/database/db_manager.py rename、server/cogs/login_signup/authr.py add、server/main_sever.py modify。五個D路徑在原基準與合併快照的blob SHA/不存在狀態逐一一致，保留合併後tree，僅重放D五檔，無force push、無自行合併、無修改同儕server。C驗收只適用原C SHA，合併快照QA/E2E當時執行中、Audit success，新D整體CI仍待驗收。上游合併不視為正式後端交付或契約核定。

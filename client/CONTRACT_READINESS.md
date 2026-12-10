@@ -64,7 +64,7 @@ CONTRACT-READY-001-B：共同契約交付模板及離線檢核工具。工具只
 
 ```powershell
 python -m client.qa.contract_check client/contracts/peer_delivery_template.json
-````
+```
 
 原始空白模板預期退出 2，不是 CI 或工具失敗；複製並填寫後將參數換成自己的檔案路徑。
 
@@ -91,3 +91,27 @@ client/services/errors.py 是本機分類表，並非正式後端錯誤協定。
 | 業務拒絕 | 明確 bool False | 401、AUTH_DENIED |
 
 不新增HTTP API、重試、撤銷或授權策略；原有登入限流仍適用。診斷白名單共用正式 code 集合，合成服務維持原有隔離。未來須依共同核定規格新增正式 wire error mapping，不將遠端任意字串、HTTP狀態或合成代碼直接視為正式授權決策。
+
+
+## 8. CONTRACT-READY-001-D｜整合證據紀錄
+
+複製 [integration_evidence_template.json](contracts/integration_evidence_template.json) 至暫存檔。此為紀錄模板，並非執行或核准引擎。七項操作各有 G1–G4，result 為 null、PASS 或 FAIL；PASS/FAIL 必須附實際 reference（例如共同審查紀錄、測試報告或批准紀錄識別）。未執行則兩欄皆 null。不可填造證據。
+
+- G1：共同契約審查；G2：適配器隔離正反例；G3：固定後端版本聯合測試；G4：正式整合批准與 CI/E2E 證據。G4 紀錄不是 runtime 啟用權限。
+- 先完成交付文件結構檢核，再綁定相同 inventory 版本、backend_commit 及交付檔案的原始 bytes SHA-256。修改空格、換行或欄位內容均需要重新核對與綁定；不得直接沿用舊證據。
+- 同一操作不得跳階；FAIL 或缺失阻擋後續紀錄。不同操作可獨立紀錄進度，但現行交付模板要求七項操作整體結構完整，部分交付須另行人工處理。
+
+```powershell
+Get-FileHash peer_delivery.json -Algorithm SHA256
+python -m client.qa.integration_check peer_delivery.json integration_evidence.json
+```
+
+將實際 hash 以小寫填入 delivery_sha256；原始空白模板兩份可直接用下列指令驗證預期 INCOMPLETE（exit 2）：
+
+```powershell
+python -m client.qa.integration_check client/contracts/peer_delivery_template.json client/contracts/integration_evidence_template.json
+```
+
+退出 0 COMPLETE_FOR_REVIEW、2 INCOMPLETE、3 INVALID。G*_RECORDED 只表示順序一致的自述紀錄，不是驗證通過；報告可能含部分有效前綴，整體 INVALID 時不得使用。工具不驗證證據引用真偽、SHA 是否存在、不執行測試、不批准、不連線、不寫入資料、不更改 registry 或 Gateway。所有報告 runtime_admission=false。G1–G4 的實質證據及人工共同確認仍須另行審閱。
+
+分支紀錄：D 候選建立期間，dev/frontend 已有上游合併 88a19214a09a64a423765a9f660b65b08926571c；保留合併內容並以新快照重放 D 前端檔案，不視為後端正式交付。
