@@ -119,3 +119,7 @@ python -m client.qa.integration_check client/contracts/peer_delivery_template.js
 
 ## 9. CONTRACT-READY-001-E｜限定遠端結案及LOCAL-003
 A–D 已通過遠端 CI；固定已驗收產品 SHA ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1，Sync與D共16/16 jobs。E新增 [LOCAL_003.md](LOCAL_003.md)，實機待執行，後端共同契約/真實整合仍未驗收。本機驗收前不啟用新操作；新文件提交不替代固定受測快照。
+
+
+## LOCAL-003｜限定結案（2026-12-11）
+固定受測產品 ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1：391 Python、7 JS、兩瀏覽器各5、兩 fault probes、九項效能工具、九項人工驗收、38/38 證據一致性，詳見 [LOCAL_003.md](LOCAL_003.md)。Manifest SHA-256 c5e909f6de90deeb26f78a8fd6e741301fd3ab53b6a1021a09c98ff594fa1f14（使用者本機重算，不是獨立原件核對）。CLOSED_LIMITED_WITH_FINDINGS；保留已知 B105、CPU 計時限制、RSS 觀察與正式後端/G1–G4 未驗收界線。結案文件提交不替代受測產品。

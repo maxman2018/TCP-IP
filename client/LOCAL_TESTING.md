@@ -125,3 +125,7 @@ D：M01–M08 使用者明確回報8/8 PASS。M06 附截圖與描述：JS disabl
 
 ## LOCAL-003｜集中實機驗收準備（2026-12-10）
 CONTRACT-READY-001-A–D 已遠端限定PASS；固定產品 SHA ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1，391 Python/平台、7 JS、8/8 CI。依 [LOCAL_003.md](LOCAL_003.md) 執行，實機尚未開始；E文件提交不替代受測產品。保留LOCAL-002及原Clone。
+
+
+## LOCAL-003｜限定結案（2026-12-11）
+固定受測產品 ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1：391 Python、7 JS、兩瀏覽器各5、兩 fault probes、九項效能工具、九項人工驗收、38/38 證據一致性，詳見 [LOCAL_003.md](LOCAL_003.md)。Manifest SHA-256 c5e909f6de90deeb26f78a8fd6e741301fd3ab53b6a1021a09c98ff594fa1f14（使用者本機重算，不是獨立原件核對）。CLOSED_LIMITED_WITH_FINDINGS；保留已知 B105、CPU 計時限制、RSS 觀察與正式後端/G1–G4 未驗收界線。結案文件提交不替代受測產品。
