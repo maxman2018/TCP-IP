@@ -85,3 +85,7 @@ SHA 24fdbe72621a71cf79ed2be8fd7d3a565fe7a47b；QA48519449874 Linux149058037954 3
 
 ## LOAD-001-E｜架構最佳化決策候選
 新增 client/ADR-001-LOAD.md：整理A至D2固定SHA與run、C1配對吞吐/CPU/P95/Python配置及C2/D1/D2資源證據。決策保留現有runtime、延後正式並行化，因四組C1兩操作P95均上升、CPU與配置成本以及真實後端/部署尚未驗證。重新開啟需正式共同契約、代表性工作負載、預先核定性能/資源預算、飽和/長時間/異常/安全驗證與回退。新增test_architecture_boundary.py四項靜態匯入守衛（預期353 Python），避免我方runtime直接依賴client.qa；非動態import安全沙箱，不掃同儕server。無新CI workflow/依賴/runtime變更；E待CI驗收後LOAD-001限定研究結案，下一階段CONTRACT-READY-001（共同協定及整合准入準備，不猜測未核定封包）。Main只作進度參考、Readme.docx延後。
+
+
+## LOAD-001-E｜遠端限定驗收（2026-12-10）
+SHA b778172a4ff442c8f19c6530a8ba80105d7fbcb9；QA48532371437 Linux149102777463 353/353 16.361s、Windows149102776850 353/353 24.169s、各7 JS pass；Audit48532371380雙平台success、E2E48532371418四組success、8/8 jobs success。QA日誌及Audit/E2E job結論核對，未重算artifacts。HEAD134 entries/132 blobs/3034699 bytes；history80 commits/310 trees/546 blobs/9163714 bytes；四類0 findings、未截斷。ADR-001架構守衛通過，LOAD-001合成研究限定結案，正式後端、長時間soak及部署安全未驗收。

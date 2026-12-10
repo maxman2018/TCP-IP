@@ -152,3 +152,7 @@ python -m client.app
 ## 10. AUTH-001 認證邊界
 
 正式 Flask 的本機 Session 現由伺服器端管理，登出撤銷本機 sid；現有 type:1 不變。後端 Token、工具授權及撤銷仍待共同核定，不能把 Flask sid 當成 Server Token。詳見 [AUTH_STATE.md](AUTH_STATE.md)。
+
+
+## 11. CONTRACT-READY-001-A｜最新整合準備入口（2026-12-10）
+前述單次Server與早期CI描述屬歷史基準，不視為最新Main。後端尚未正式交付；以 [CONTRACT_READINESS.md](CONTRACT_READINESS.md) 及 [唯讀契約盤點](contracts/contract_inventory.json) 管理目前相容基準、未知項與整合准入。不得以合成API或Main開發原型自動啟用正式操作。

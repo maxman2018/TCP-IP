@@ -1,0 +1,56 @@
+# CONTRACT-READY-001-A｜共同契約盤點與整合准入
+
+狀態：前端準備基準；不是共同核定協定、正式後端交付或安全驗收。
+基準 SHA：`b778172a4ff442c8f19c6530a8ba80105d7fbcb9`。Main 僅供同儕進度參考，不合併。
+
+## 1. 來源與優先順序
+
+- 既有登入：client/tcp_client.py、client/transport.py、common/my_utils.py、client/services/registry.py、gateway.py。
+- 已知功能分類：Type 1～4；operation 為前端內部名稱，不代表正式 wire 欄位。
+- 合成封包：SIM-001-B（見 services/SIMULATION_API.md），獨立於正式 Gateway。
+- 後端共同規格尚未交付；不以同儕近期原型函式名稱、舊 protocol.json 草案或合成封包推定正式規格。
+
+[contract_inventory.json](contracts/contract_inventory.json) 記錄既有基準與待確認欄位，僅供 QA/文件；runtime 不讀取它，不能透過修改 JSON 啟用功能。
+登入 request 精確保留 type/account/password；response 必須有整數 type=1、bool ok，額外欄位可存在，msg 不作授權判定。
+UTF-8 JSON+LF、前端 8192/65536 bytes（含 LF）、預設5s I/O、單次請求新連線、無自動重試、proxy 正式模式要求 TLS，這些是我方既有基準或政策，不宣稱後端全部已符合。
+
+## 2. 操作准入矩陣
+
+| Type | 內部操作 | 狀態 | 主要尚待確認 |
+|---|---|---|---|
+| 1 | auth/login | available（既有相容） | 正式後端 Token、授權及 TLS 驗收 |
+| 1 | auth/register | pending_contract | 操作識別、欄位、重複帳號、密碼儲存 |
+| 1 | auth/logout | local_only | 後端撤銷契約；本機 sid 不等於 Server Token |
+| 2 | knowledge/search | pending_contract | 查詢/結果、資料來源、上限及授權 |
+| 3 | chat/send | pending_contract | 身分、訊息 ID、房間、順序、保存政策 |
+| 3 | chat/poll | pending_contract | 接收模型尚待決定；內部名稱不承諾短輪詢 |
+| 4 | password/generate | pending_contract | 參數限制、亂數政策、生成密碼不可記錄 |
+
+## 3. 同儕交付後的契約核對表
+
+每個實際操作需由組員共同確認以下資料（不得填入真實帳密、權杖、私鑰）：
+
+| 契約項目 | 需交付內容 |
+|---|---|
+| 識別與版本 | Type、操作識別方式、版本／相容策略 |
+| Request | JSON 欄位、型態、必填、界限及未知欄位政策 |
+| Response | 成功、業務拒絕及錯誤的合成例子 |
+| 身分與授權 | 身分來源、權杖期限與撤銷、跨使用者隔離 |
+| 傳輸 | framing、大小、TLS、單次／長連線及關閉流程 |
+| 異常 | 逾時、斷線、拒絕、重試與冪等性 |
+| 資料治理 | MySQL 責任、雜湊、保留期限、敏感紀錄遮蔽 |
+| 證據 | 後端固定 SHA、共同確認紀錄、測試與限制 |
+
+## 4. 整合准入順序
+
+G0：待確認 → 保持 SERVICE_PENDING，無正式 Socket。
+G1：取得共同確認契約與固定後端版本 → 文件審查；不可直接啟用。
+G2：獨立適配器單元測試 → 合成正反例、型態與長度、錯誤映射、權限隔離。
+G3：真實後端隔離聯合測試 → loopback、合成資料、TLS/憑證、資料庫與多使用者驗證。
+G4：明確批准變更 registry 與 Gateway → 完整 CI / E2E、回退方案及實機驗收。
+
+以上是前端整合流程提案，不替代同儕同意或正式安全審查。舊登入不因新契約而自動升級為完整後端認證。
+
+## 5. 下一階段
+
+CONTRACT-READY-001-B：共同契約交付模板及離線檢核工具。工具只檢核格式、完整性與證據欄位，不批准新操作、不連線、不生成臆測封包、不修改 runtime。待正式交付後另行整合。

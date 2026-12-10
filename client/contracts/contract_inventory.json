@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "scope": "frontend_contract_inventory_not_peer_approval",
+  "baseline": "b778172a4ff442c8f19c6530a8ba80105d7fbcb9",
+  "transport": {
+    "framing": "utf8_json_lf",
+    "request_limit_bytes": 8192,
+    "response_limit_bytes": 65536,
+    "default_io_timeout_seconds": 5,
+    "connection": "one_request_per_connection",
+    "automatic_retry": false,
+    "production_requires_tls": true
+  },
+  "operations": [
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "login",
+      "state": "available",
+      "basis": "legacy_compatibility",
+      "missing": [
+        "backend_session_contract",
+        "production_tls_acceptance"
+      ],
+      "request": {
+        "type": 1,
+        "account": "string",
+        "password": "string"
+      },
+      "response": {
+        "type": 1,
+        "ok": "boolean"
+      },
+      "notes": "Existing adapter accepts additional response fields but does not trust msg. Not production acceptance."
+    },
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "register",
+      "state": "pending_contract",
+      "basis": "function_classification_only",
+      "missing": [
+        "operation_discriminator",
+        "request_schema",
+        "success_response_schema",
+        "error_response_schema",
+        "authorization",
+        "connection_lifecycle",
+        "timeouts_and_retry",
+        "data_and_logging_policy",
+        "duplicate_account_policy",
+        "password_storage_policy"
+      ]
+    },
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "logout",
+      "state": "local_only",
+      "basis": "flask_local_session",
+      "missing": [
+        "backend_session_contract",
+        "backend_revocation_contract"
+      ]
+    },
+    {
+      "type": 2,
+      "service": "knowledge",
+      "operation": "search",
+      "state": "pending_contract",
+      "basis": "function_classification_only",
+      "missing": [
+        "operation_discriminator",
+        "request_schema",
+        "success_response_schema",
+        "error_response_schema",
+        "authorization",
+        "connection_lifecycle",
+        "timeouts_and_retry",
+        "data_and_logging_policy",
+        "query_and_result_limits"
+      ]
+    },
+    {
+      "type": 3,
+      "service": "chat",
+      "operation": "send",
+      "state": "pending_contract",
+      "basis": "function_classification_only",
+      "missing": [
+        "operation_discriminator",
+        "request_schema",
+        "success_response_schema",
+        "error_response_schema",
+        "authorization",
+        "connection_lifecycle",
+        "timeouts_and_retry",
+        "data_and_logging_policy",
+        "message_identity_and_order",
+        "chat_retention_policy"
+      ]
+    },
+    {
+      "type": 3,
+      "service": "chat",
+      "operation": "poll",
+      "state": "pending_contract",
+      "basis": "internal_placeholder_only",
+      "missing": [
+        "operation_discriminator",
+        "request_schema",
+        "success_response_schema",
+        "error_response_schema",
+        "authorization",
+        "connection_lifecycle",
+        "timeouts_and_retry",
+        "data_and_logging_policy",
+        "receive_model",
+        "message_identity_and_order",
+        "chat_retention_policy"
+      ]
+    },
+    {
+      "type": 4,
+      "service": "password",
+      "operation": "generate",
+      "state": "pending_contract",
+      "basis": "function_classification_only",
+      "missing": [
+        "operation_discriminator",
+        "request_schema",
+        "success_response_schema",
+        "error_response_schema",
+        "authorization",
+        "connection_lifecycle",
+        "timeouts_and_retry",
+        "data_and_logging_policy",
+        "password_generation_limits",
+        "generated_secret_handling"
+      ]
+    }
+  ]
+}
