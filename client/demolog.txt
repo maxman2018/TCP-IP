@@ -451,3 +451,10 @@ Windows149055045736 MEASURED、8/8 jobs success；Windows每模式initial/warmup
 
 ## LOAD-001-D2｜固定Listener及持續工作階段候選
 新增load_sustained.py與9項回歸（預期349 Python）。每平台serial/bounded各一獨立子程序、每模式單一listener/state/TLS context與8個帳號權杖跨8輪保留，固定4cycles×2 operations、512 verified workload requests/模式，1024/平台、2048雙平台，不含額外驗證。每輪檢查global連續唯一ID、增量分頁、從origin重讀精確保留歷史、超過100則明確history_gap、最新cursor空結果、8 active sessions與最後登出拒絕；每輪原生資源快照與thread上限、最終回收，bounded零拒絕/異常/未完成工作、父子程序與臨時目錄清理。固定90s child timeout、CI4m、無外部目標/重試/依賴，不以RSS或Handle門檻硬判洩漏，不宣稱長期soak或持續TCP連線（每請求一連線）。正式runtime、Main及同儕後端不變。Readme.docx延後。
+
+
+## LOAD-001-D2｜遠端限定驗收（2026-12-10）
+SHA 24fdbe72621a71cf79ed2be8fd7d3a565fe7a47b；QA48519449874 Linux149058037954 349/349 17.979s、Windows149058037176 349/349 28.217s、各7 JS pass；Audit48519449984雙平台success、E2E48519449766四組success、8/8 jobs success。核對兩平台QA原始日誌及Audit/E2E job結論，未獨立重算artifact。HEAD132 entries/130 blobs/3022362 bytes，history79 commits/307 trees/542 blobs/9020186 bytes，四類0 findings、未截斷。四組各512 workload requests、256 messages，1024/平台、2048合計，8 sessions持續、最後0；第4輪起100則上限、history_gap與增量/完整分頁核對通過。Linux FD3→4→3，Windows serial handles204→213→209、bounded204→229→209；最終threads1，bounded accepted/completed655/655各平台、零rejected/errors、peak active4、peak admitted Linux9/Windows10。短期固定listener不等同長連線或長時間無洩漏。
+
+## LOAD-001-E｜架構最佳化決策候選
+新增 client/ADR-001-LOAD.md：整理A至D2固定SHA與run、C1配對吞吐/CPU/P95/Python配置及C2/D1/D2資源證據。決策保留現有runtime、延後正式並行化，因四組C1兩操作P95均上升、CPU與配置成本以及真實後端/部署尚未驗證。重新開啟需正式共同契約、代表性工作負載、預先核定性能/資源預算、飽和/長時間/異常/安全驗證與回退。新增test_architecture_boundary.py四項靜態匯入守衛（預期353 Python），避免我方runtime直接依賴client.qa；非動態import安全沙箱，不掃同儕server。無新CI workflow/依賴/runtime變更；E待CI驗收後LOAD-001限定研究結案，下一階段CONTRACT-READY-001（共同協定及整合准入準備，不猜測未核定封包）。Main只作進度參考、Readme.docx延後。
