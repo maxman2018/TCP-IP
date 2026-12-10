@@ -19,7 +19,7 @@
 | TD-004 | P0 | 待交付需求／整合阻塞 | BLOCKED | 後端組／共同審查 | front server/cogs/database/db_manager.py 空檔；新 main 同路徑 28 行、有 MySQL 連線原型；authr.py 83 行；Server 未接入。 | 審閱配置注入、DB schema/唯一約束、最小權限、交易、連線釋放、部署與備份；不假定已建立 DB。 | 隔離 MySQL 初始化、成功/拒絕/重複帳號及 DB 故障測試、授權/復原、共同交付與 G1–G4。 |
 | TD-005 | P1 | 技術債／輸入健壯性 | OPEN | 前端 | qa/contract_check.py:25–47、qa/integration_check.py:20–30 有大小/重複鍵/parse_constant；transport.py:142、tls_server.py:63 僅 parse_constant；指數溢位、深度、surrogate 政策待驗。 | C1 離線先行，C2 共用原語，C3 依相容性評估 Runtime；不將 QA 匯入產品。 | 有限數值、重複鍵、深度/大小、Unicode 正反例及固定安全錯誤；保留合法繁中與邊界語意。 |
 | TD-006 | P1 | 技術債／重現性 | OPEN | 前端 | requirements*.txt：Runtime、Deploy、Test、QA 為範圍，E2E 部分直依賴固定；無全傳遞雜湊鎖。 | D 實際解析分平台、鎖定完整依賴及 hash，保留直接規範與更新回退。 | 乾淨 Windows/Linux venv 安裝、pip check、回歸/稽核，完整版本與雜湊證據。 |
-| TD-007 | P1 | 技術債／入口一致性 | IN_PROGRESS | 前端文件／共同 CLI 需協調 | client/client.py: legacy port 1060；config.py:41 預設6000；根 main-sever.py 與 server/main_sever.py 入口並存；sim_demo.py:75–76 僅提示 JSON。 | B/F 明確支援 CLI、UI/API、port 預檢；舊 CLI 與共同入口僅列管，不擅改。 | 文件/CLI 一致，實際啟動入口、port 衝突/錯誤退出碼測試；保留舊入口相容性或共同遷移決策。 |
+| TD-007 | P1 | 技術債／入口一致性 | MITIGATED | 前端文件／共同 CLI 需協調 | client/client.py: legacy port 1060；config.py:41 預設6000；根 main-sever.py 與 server/main_sever.py 入口並存；sim_demo.py:75–76 僅提示 JSON。 | B/F 明確支援 CLI、UI/API、port 預檢；舊 CLI 與共同入口僅列管，不擅改。 | 文件/CLI 一致，實際啟動入口、port 衝突/錯誤退出碼測試；保留舊入口相容性或共同遷移決策。 |
 | TD-008 | P1 | 技術債／維運 | OPEN | 前端／LOCP 獨立交付 | LOCAL_003.md、LOCAL_TESTING.md、LOCP_ROADMAP.md：既有 QA/證據腳本，仍須人工流程與復原。 | F 固定 CLI/預檢/健康/證據介面，LOCP 負責獨立操作自動化。 | 可重複執行、固定退出碼、create-only/外置 Manifest、完整集合核對、無 LOCP 亦可操作。 |
 | TD-009 | P1 | 技術債／文件治理 | MITIGATED | 前端 | client/demolog.txt 與 README、QUALITY_AUDIT 等累積歷史；LOCAL_003 結案取代早期待測紀錄。 | A 建 CURRENT、清冊、任務與索引；只追加歷史，後續定期校正。 | 17項唯一 ID、固定來源及狀態、入口連結、僅文件差異、完整 CI；初次治理不等於長期成本消失。 |
 | TD-010 | P2 | 架構限制 | DEFERRED | 前端／共同部署 | auth_state.py:52–122、126起 Lock/記憶體 session/limiter；DEPLOYMENT.md 單程序限制。 | 維持現行有限單程序；正式多程序需求核定後再評估集中狀態，不提前 Redis。 | 多程序一致性、到期/撤銷、共享限流、故障及部署遷移驗證。 |
@@ -37,3 +37,5 @@
 - 正式視覺原稿待交付為獨立需求，非既有合成頁缺陷；SEC-GATE、CTF/JUDGE、報告等仍依各自範圍，不增加虛構漏洞數。
 
 - 2026-12-11：TD-009 MITIGATED，A 限定驗收 183e9ea9e569f6e10b3337c2f7b80658180d5665、QA48608314074/Audit48608313966/E2E48608314080，8/8 jobs；初次清冊與索引已達標，定期校正仍需維護。TD-007/014 IN_PROGRESS：B1 候選（noscript、CLI）待遠端 CI；B2/F 未完成。現行統計 BLOCKED4、OPEN5、IN_PROGRESS2、DEFERRED5、MITIGATED1、RESOLVED0；初始統計為歷史。責任不變；不解除共同後端阻塞。
+
+- 2026-12-11：TD-007 MITIGATED，B1 b032b4837c4adaee2e9d668b5fe06ae10194e581 三 workflow/8 jobs success，CLI與無JS入口實作已驗收；F交付預檢與共同CLI仍待。TD-014 維持 IN_PROGRESS，B2候選新增請求期限/取消/世代/七操作格式驗證；新CI待查。現行統計 BLOCKED4、OPEN5、IN_PROGRESS1、DEFERRED5、MITIGATED2、RESOLVED0。前列狀態紀錄保留歷史。

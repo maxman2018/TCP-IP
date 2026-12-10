@@ -524,3 +524,11 @@ TD-009 MITIGATED，長期治理持續；未修改 main/Runtime/CI。
 
 ## TDR-001-B1｜UX-OBS-001-R1 操作入口候選（2026-12-11）
 新增合成頁 noscript 說明、CLI 實際 Port 的 /ui 提示，保留原 JSON API 提示；新增1 CLI 測試、既有模板與無 JS E2E 加強，預期392 Python/7 JS/各5 E2E。保留五 POST、disabled、CSRF、405、CSP、同源隔離；未修改正式原稿、legacy CLI、server/common/protocol、CI、其他倉庫或 Registry。TD-007/014 IN_PROGRESS，B2 請求期限/取消/遲到回應/schema 待 B1 CI；P0 維持 BLOCKED。使用者無需重跑 LOCAL-003。
+
+
+## TDR-001-B1｜限定遠端驗收（2026-12-11）
+B1 固定受測 b032b4837c4adaee2e9d668b5fe06ae10194e581；QA48611088175、Audit48611087993、E2E48611088264 全3/3 workflow、8/8 jobs success。原始 logs：兩平台392 Python、各7 JS，四組各5 E2E（nojs.notice 全通過），覆蓋率97.02922855773838%，Ruff0，B105 LOW1（既有公開展示 fixture），HEAD/可達歷史掃描0特徵命中，Windows最後 LOAD_SUSTAINED MEASURED。未獨立重算 artifacts；非正式後端/公開部署驗收。
+TD-007 MITIGATED，F及共同CLI仍待；B2進入開發。
+
+## TDR-001-B2｜非同步與操作回應候選（2026-12-11）
+UiApi 預設10s fetch/body期限、外部Abort、世代取消及舊回應拒絕、七項合成操作驗證、原始送出JSON snapshot、共享poll分頁驗證；DOM只接受現行世代結果，pagehide清除結果，pageshow重初始化；不確定POST只GET resync、零自動重送。取消不是Server撤銷或回滾，瀏覽器timer非硬壁鐘，GET是當下狀態。新增10 JS、1 E2E；預期392 Python、17 JS、各6 E2E。保持既有5 POST、disabled、CSRF、405、CSP、同源與文字渲染；不改正式wire/Registry、同儕、CI、其他倉庫。B2候選待新CI，TD-014 IN_PROGRESS，四P0 BLOCKED。LOCAL-003不重跑。

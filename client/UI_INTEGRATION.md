@@ -58,3 +58,8 @@ WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Action
 
 ## TDR-001-B1｜合成頁操作入口候選（2026-12-11）
 無 JavaScript 時顯示 noscript 說明，保留原始 disabled、五個 POST /ui 表單與 405；CLI 依實際綁定 Port 分別提示 /ui 及原有 /sim/api/session，保留舊 JSON 提示相容性。新增 CLI 自訂 Port 回歸、模板及四組 E2E 無 JS 提示檢查；不更動正式原稿或協定。B2 請求期限、取消、遲到回應及逐操作回應驗證仍待後續；此候選待 CI。
+
+
+## TDR-001-B2｜合成 UI 非同步與回應邊界候選（2026-12-11）
+B1 固定受測 b032b4837c4adaee2e9d668b5fe06ae10194e581；QA48611088175、Audit48611087993、E2E48611088264 全3/3 workflow、8/8 jobs success。原始 logs：兩平台392 Python、各7 JS，四組各5 E2E（nojs.notice 全通過），覆蓋率97.02922855773838%，Ruff0，B105 LOW1（既有公開展示 fixture），HEAD/可達歷史掃描0特徵命中，Windows最後 LOAD_SUSTAINED MEASURED。未獨立重算 artifacts；非正式後端/公開部署驗收。
+UiApi 預設10000ms（測試注入1–60000ms）期限覆蓋 fetch/body，以 AbortController + race 結束 UI 等待；清除 timer/listener、外部取消、工作階段世代失效，遲到回應不更新 CSRF 或 UI。逐操作驗證既有合成 HTTP 七項 data（含知識、訊息 ID/頁面、密碼長度及選定類別），保留繁中/Unicode scalar、聊天去重；不修改正式 wire/Registry。DOM 操作世代與 pagehide/pageshow 同步，逾時/網路/異常 success 等結果未確認時僅 GET session、清除舊結果、不重送 POST。取消不等於伺服器回滾；背景頁 timer 可能延遲；GET 只代表當下狀態，不保證舊服務端操作未完成。現行單程序與跨分頁限制不因此解除。新增10 JS tests及1 E2E（預期17 JS、各6 E2E、392 Python）；待完整 CI。

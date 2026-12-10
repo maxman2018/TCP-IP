@@ -218,6 +218,24 @@ class BrowserTest(unittest.TestCase):
             expect(b.locator("#password-result")).to_be_empty()
             self.assertEqual(len(sent), 1)
 
+    def test_malformed_operation_response_resyncs_without_replay(self):
+        """合成異常 HTTP success 不可寫入 UI，僅同步目前 session、不重送 POST。"""
+        with running(simulation_environment) as base:
+            page = self.page(base)
+            self.sim_login(page, base)
+            sent = []
+            def malformed(route):
+                sent.append(route.request.method)
+                route.fulfill(status=200, content_type="application/json",
+                              body='{"simulation":true,"ok":true,"data":{"password":123}}')
+            page.route("**/sim/api/password/generate", malformed)
+            page.locator("#password-form button").click()
+            expect(page.locator("#status")).to_have_text(
+                "操作結果未確認：UI_RESPONSE；未重送原操作；合成工作階段已登入")
+            expect(page.locator("#password-result")).to_be_empty()
+            self.expect_tools(page, True)
+            self.assertEqual(sent, ["POST"])
+
     def test_without_javascript_remains_disabled(self):
         """JS 未載入時不把測試帳密以 GET 傳送；原始表單 POST 僅拒絕。"""
         with running(simulation_environment) as base:

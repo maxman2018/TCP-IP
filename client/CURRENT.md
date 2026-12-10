@@ -1,7 +1,7 @@
 # CURRENT｜前端研發最新入口
 
 日期：2026-12-11（Asia/Taipei）。本文件為狀態索引，不是新的產品驗收或正式部署批准。
-TDR-001-A 已限定遠端驗收，基準 `183e9ea9e569f6e10b3337c2f7b80658180d5665`。目前 TDR-001-B1 候選（無 JS 提示及 CLI 入口），新 CI 待查；不以候選替代 LOCAL-003 固定受測產品。
+TDR-001-A 已限定遠端驗收，基準 `183e9ea9e569f6e10b3337c2f7b80658180d5665`。B1 限定遠端驗收完成，目前 TDR-001-B2 候選（請求期限、世代及合成回應驗證），新 CI 待查；不以候選替代 LOCAL-003 固定受測產品。
 
 ## 目前狀態
 
@@ -23,9 +23,12 @@ TDR-001-A 已限定遠端驗收，基準 `183e9ea9e569f6e10b3337c2f7b80658180d56
 | 安全及部署 | [SECURITY_ROADMAP.md](SECURITY_ROADMAP.md)、[SECURITY_CONTROLS.md](SECURITY_CONTROLS.md)、[SECURITY_REVIEW.md](SECURITY_REVIEW.md)、[DEPLOYMENT.md](DEPLOYMENT.md) |
 | UI、效能、維運 | [UI_INTEGRATION.md](UI_INTEGRATION.md)、[ADR-001-LOAD.md](ADR-001-LOAD.md)、[LOCP_ROADMAP.md](LOCP_ROADMAP.md) |
 
-A 已限定結案，B1 候選待遠端驗收，再 B2→C→D→E→F→G；正式交付提前則於安全檢查點評估 INTEGRATION-001。歷史文件不得覆寫舊證據；若前後狀態衝突，以固定 SHA 的較新適用紀錄及本入口索引判讀，不以索引代替准入證據。下一次集中本機測試另立 LOCAL-004，無需重跑 LOCAL-003。
+A 已限定結案，B1 已遠端驗收，B2 候選待 CI，再 C→D→E→F→G；正式交付提前則於安全檢查點評估 INTEGRATION-001。歷史文件不得覆寫舊證據；若前後狀態衝突，以固定 SHA 的較新適用紀錄及本入口索引判讀，不以索引代替准入證據。下一次集中本機測試另立 LOCAL-004，無需重跑 LOCAL-003。
 
 ## 最新里程碑
 
 固定受測 SHA 183e9ea9e569f6e10b3337c2f7b80658180d5665：QA48608314074、Audit48608313966、E2E48608314080，3/3 workflows、8/8 jobs success；原始 logs 核對 QA Linux/Windows 各391 Python、7 JS（0 fail/skip）、Audit 各391、四組 E2E 各5。此為 A 文件治理限定驗收，不替代 LOCAL-003，不代表正式後端或公開部署。未獨立重算 artifacts。
 TD-009 MITIGATED（初次治理完成，持續維護）；TD-007/014 IN_PROGRESS（B1 候選，B2/F 尚未完成）。四項 P0 仍 BLOCKED。
+
+B1 固定受測 b032b4837c4adaee2e9d668b5fe06ae10194e581；QA48611088175、Audit48611087993、E2E48611088264 全3/3 workflow、8/8 jobs success。原始 logs：兩平台392 Python、各7 JS，四組各5 E2E（nojs.notice 全通過），覆蓋率97.02922855773838%，Ruff0，B105 LOW1（既有公開展示 fixture），HEAD/可達歷史掃描0特徵命中，Windows最後 LOAD_SUSTAINED MEASURED。未獨立重算 artifacts；非正式後端/公開部署驗收。
+TD-007 MITIGATED（入口提示已驗收，F及共同CLI協調尚待）；TD-014 IN_PROGRESS（B2候選）。P0保持BLOCKED。

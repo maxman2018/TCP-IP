@@ -1,4 +1,4 @@
-/** WEB-004：同源功能適配器。正式服務與合成 API 不混用，不儲存帳密。 */
+/** WEB-004 / TDR-001-B2：同源功能適配器、期限、工作階段世代及回應驗證。 */
 const OPERATIONS = new Set([
   "auth/register", "auth/login", "auth/logout", "knowledge/search",
   "chat/send", "chat/poll", "password/generate"
@@ -12,50 +12,176 @@ export class UiError extends Error {
   }
 }
 
+function object(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function fields(value, names) {
+  return object(value) && Object.keys(value).length === names.length &&
+    names.every(name => Object.hasOwn(value, name));
+}
+
+function text(value, max) {
+  return typeof value === "string" && value.length > 0 &&
+    Array.from(value).length <= max && !/[\uD800-\uDFFF]/u.test(value);
+}
+
+function csrf(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,256}$/.test(value);
+}
+
+function requireResponse(valid) {
+  if (!valid) throw new UiError("UI_RESPONSE");
+}
+
+/** 同一分頁規則供 HTTP adapter 及獨立 poller 共用；保持既有 ID 去重。 */
+function validatePage(page, cursor) {
+  requireResponse(Number.isSafeInteger(cursor) && cursor >= 0 &&
+    fields(page, ["messages", "next_after_id", "has_more", "history_gap"]) &&
+    Array.isArray(page.messages) && page.messages.length <= 10 &&
+    typeof page.has_more === "boolean" && typeof page.history_gap === "boolean" &&
+    Number.isSafeInteger(page.next_after_id) && page.next_after_id >= cursor);
+  let last = cursor;
+  const fresh = [];
+  for (const m of page.messages) {
+    requireResponse(fields(m, ["id", "sender", "message"]) &&
+      Number.isSafeInteger(m.id) && m.id > 0 && text(m.sender, 128) && text(m.message, 500));
+    if (m.id > last) { fresh.push(m); last = m.id; }
+  }
+  requireResponse(page.next_after_id === last && !(page.has_more && last === cursor));
+  return {messages: fresh, next_after_id: last, has_more: page.has_more, history_gap: page.history_gap};
+}
+
+/** 僅驗證既有合成 HTTP response，不推定正式 wire 或授權。 */
+function validateOperation(operation, data, args) {
+  switch (operation) {
+    case "auth/register":
+      requireResponse(fields(data, ["ok"]) && data.ok === true);
+      break;
+    case "auth/login":
+      requireResponse(fields(data, ["authenticated", "csrf"]) && data.authenticated === true && csrf(data.csrf));
+      break;
+    case "auth/logout":
+      requireResponse(fields(data, ["authenticated"]) && data.authenticated === false);
+      break;
+    case "knowledge/search":
+      requireResponse(fields(data, ["items"]) && Array.isArray(data.items) && data.items.length <= 32 &&
+        data.items.every(item => fields(item, ["title", "content"]) && text(item.title, 128) && text(item.content, 4096)));
+      break;
+    case "chat/send":
+      requireResponse(fields(data, ["id"]) && Number.isSafeInteger(data.id) && data.id > 0);
+      break;
+    case "chat/poll":
+      return validatePage(data, args?.after_id);
+    case "password/generate": {
+      const classes = {lowercase: /[a-z]/, uppercase: /[A-Z]/, numbers: /[0-9]/, symbols: /[!@#$%^&*_\-+=?]/};
+      const categories = args?.categories;
+      requireResponse(fields(data, ["password"]) && typeof data.password === "string" &&
+        Number.isSafeInteger(args?.length) && args.length >= 8 && args.length <= 64 &&
+        data.password.length === args.length && Array.isArray(categories) &&
+        categories.length >= 1 && categories.length <= 4 && new Set(categories).size === categories.length &&
+        categories.every(c => typeof c === "string" && Object.hasOwn(classes, c)) &&
+        categories.every(c => classes[c].test(data.password)) &&
+        Array.from(data.password).every(ch => categories.some(c => classes[c].test(ch))));
+      break;
+    }
+    default:
+      throw new UiError("UI_OPERATION");
+  }
+  return data;
+}
+
 /** 固定本機相對路徑；不允許 UI 任意指定後端 URL、Type 或權杖。 */
 export class UiApi {
   #mode;
   #fetch;
   #csrf = null;
+  #timeoutMs;
+  #generation = 0;
+  #pending = new Set();
 
-  constructor(mode, fetcher = globalThis.fetch.bind(globalThis)) {
+  constructor(mode, fetcher = globalThis.fetch.bind(globalThis), {timeoutMs = 10000} = {}) {
     if (!["formal", "simulation"].includes(mode)) throw new UiError("UI_MODE");
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60000)
+      throw new UiError("UI_TIMEOUT_CONFIG");
     this.#mode = mode;
     this.#fetch = fetcher;
+    this.#timeoutMs = timeoutMs;
   }
 
+  /** 僅失效本 JS 實例；不宣稱撤銷伺服器端工作階段或已送出的操作。 */
+  invalidate() {
+    this.#generation++;
+    this.#csrf = null;
+    for (const cancel of this.#pending) cancel(new UiError("UI_STALE"));
+  }
+
+  #checkGeneration(generation) {
+    if (generation !== this.#generation) throw new UiError("UI_STALE");
+  }
+
+  /** 期限涵蓋 fetch 與 body 解析；race 防止忽略 AbortSignal 的 adapter 阻塞 UI。 */
   async #json(path, options = {}) {
-    let response;
+    const {signal, ...requestOptions} = options;
+    const aborted = () => new DOMException("Request cancelled", "AbortError");
+    if (signal?.aborted) throw aborted();
+    const controller = new AbortController();
+    let rejectInterrupted;
+    const interrupted = new Promise((_, reject) => { rejectInterrupted = reject; });
+    const cancel = error => {
+      if (controller.signal.aborted) return;
+      rejectInterrupted(error);
+      controller.abort(error);
+    };
+    const onAbort = () => cancel(aborted());
+    signal?.addEventListener("abort", onAbort, {once:true});
+    this.#pending.add(cancel);
+    const timer = setTimeout(() => cancel(new UiError("UI_TIMEOUT")), this.#timeoutMs);
+    const request = async () => {
+      let response;
+      try {
+        response = await this.#fetch(path, {
+          ...requestOptions, signal:controller.signal, credentials:"same-origin", mode:"same-origin",
+          cache:"no-store", redirect:"error"
+        });
+      } catch (err) {
+        if (controller.signal.aborted) throw controller.signal.reason;
+        if (err?.name === "AbortError") throw err;
+        throw new UiError("UI_NETWORK");
+      }
+      if (controller.signal.aborted) throw controller.signal.reason;
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        if (controller.signal.aborted) throw controller.signal.reason;
+        throw new UiError("UI_RESPONSE", response.status);
+      }
+      if (controller.signal.aborted) throw controller.signal.reason;
+      if (!object(result)) throw new UiError("UI_RESPONSE", response.status);
+      if (!response.ok) {
+        const allowed = new Set(["AUTH_REQUIRED", "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
+          "SIM_CSRF", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_ALREADY_AUTHENTICATED",
+          "SIM_TRANSPORT"]);
+        throw new UiError(allowed.has(result.error) ? result.error : "UI_HTTP", response.status);
+      }
+      return result;
+    };
     try {
-      response = await this.#fetch(path, {
-        ...options, credentials: "same-origin", mode: "same-origin",
-        cache: "no-store", redirect: "error"
-      });
-    } catch (err) {
-      if (err?.name === "AbortError") throw err;
-      throw new UiError("UI_NETWORK");
+      return await Promise.race([request(), interrupted]);
+    } finally {
+      clearTimeout(timer);
+      this.#pending.delete(cancel);
+      signal?.removeEventListener("abort", onAbort);
     }
-    let result;
-    try {
-      result = await response.json();
-    } catch {
-      throw new UiError("UI_RESPONSE", response.status);
-    }
-    if (!result || typeof result !== "object" || Array.isArray(result))
-      throw new UiError("UI_RESPONSE", response.status);
-    if (!response.ok) {
-      const allowed = new Set(["AUTH_REQUIRED", "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
-        "SIM_CSRF", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_ALREADY_AUTHENTICATED",
-        "SIM_TRANSPORT"]);
-      throw new UiError(allowed.has(result.error) ? result.error : "UI_HTTP", response.status);
-    }
-    return result;
   }
 
   /** 正式環境目前只有唯讀服務目錄，登入/登出沿用原生表單。 */
   async catalog() {
     if (this.#mode !== "formal") throw new UiError("UI_MODE");
+    const generation = this.#generation;
     const result = await this.#json("/api/services");
+    this.#checkGeneration(generation);
     if (result.schema_version !== 1 || !Array.isArray(result.services))
       throw new UiError("UI_RESPONSE");
     return result.services;
@@ -64,11 +190,13 @@ export class UiApi {
   /** 合成 session：CSRF 僅存於 JS 實例，Cookie 由瀏覽器管理。 */
   async session() {
     if (this.#mode !== "simulation") throw new UiError("UI_MODE");
-    this.#csrf = null;
+    this.invalidate();
+    const generation = this.#generation;
     const result = await this.#json("/sim/api/session");
-    if (result.simulation !== true || result.schema_version !== 1 ||
-        typeof result.csrf !== "string" || typeof result.authenticated !== "boolean")
-      throw new UiError("UI_RESPONSE");
+    this.#checkGeneration(generation);
+    requireResponse(fields(result, ["simulation", "schema_version", "csrf", "authenticated"]) &&
+      result.simulation === true && result.schema_version === 1 &&
+      csrf(result.csrf) && typeof result.authenticated === "boolean");
     this.#csrf = result.csrf;
     return {authenticated: result.authenticated};
   }
@@ -78,21 +206,25 @@ export class UiApi {
     if (this.#mode !== "simulation") throw new UiError("UI_MODE");
     if (!OPERATIONS.has(operation)) throw new UiError("UI_OPERATION");
     if (!this.#csrf) throw new UiError("UI_SESSION");
+    const generation = this.#generation;
+    // 與實際送出的 JSON snapshot 核對，不讀取送出後遭修改的 args。
+    const body = JSON.stringify(args);
+    const snapshot = JSON.parse(body);
     const result = await this.#json("/sim/api/" + operation, {
-      method: "POST", headers: {"Content-Type": "application/json", "X-CSRF-Token": this.#csrf},
-      body: JSON.stringify(args), signal
+      method:"POST", headers:{"Content-Type":"application/json", "X-CSRF-Token":this.#csrf},
+      body, signal
     });
-    if (result.simulation !== true || result.ok !== true || !result.data ||
-        typeof result.data !== "object" || Array.isArray(result.data))
-      throw new UiError("UI_RESPONSE");
+    this.#checkGeneration(generation);
+    requireResponse(fields(result, ["simulation", "ok", "data"]) &&
+      result.simulation === true && result.ok === true);
+    const data = validateOperation(operation, result.data, snapshot);
     if (operation === "auth/login") {
-      if (typeof result.data.csrf !== "string" || result.data.authenticated !== true)
-        throw new UiError("UI_RESPONSE");
-      this.#csrf = result.data.csrf;
-      return {authenticated: true};
+      this.invalidate();
+      this.#csrf = data.csrf;
+      return {authenticated:true};
     }
-    if (operation === "auth/logout") this.#csrf = null;
-    return result.data;
+    if (operation === "auth/logout") this.invalidate();
+    return data;
   }
 }
 
@@ -124,22 +256,9 @@ export class ChatPoller {
       try {
         const page = await this.#api.invoke("chat/poll", {after_id: this.#cursor}, controller.signal);
         if (epoch !== this.#epoch) return;
-        if (!Array.isArray(page.messages) || page.messages.length > 10 ||
-            typeof page.has_more !== "boolean" || typeof page.history_gap !== "boolean" ||
-            !Number.isSafeInteger(page.next_after_id) || page.next_after_id < this.#cursor)
-          throw new UiError("UI_RESPONSE");
-        let last = this.#cursor;
-        const fresh = [];
-        for (const m of page.messages) {
-          if (!m || !Number.isSafeInteger(m.id) || m.id <= 0 ||
-              typeof m.sender !== "string" || typeof m.message !== "string")
-            throw new UiError("UI_RESPONSE");
-          if (m.id > last) { fresh.push(m); last = m.id; }
-        }
-        if (page.next_after_id !== last || (page.has_more && last === this.#cursor))
-          throw new UiError("UI_RESPONSE");
-        this.#cursor = last;
-        onMessages(fresh, page.history_gap);
+        const validated = validatePage(page, this.#cursor);
+        this.#cursor = validated.next_after_id;
+        onMessages(validated.messages, validated.history_gap);
         if (epoch === this.#epoch && this.#running)
           this.#timer = setTimeout(tick, this.#interval);
       } catch (err) {
