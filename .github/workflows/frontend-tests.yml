@@ -83,3 +83,6 @@ jobs:
       - name: 重複配對負載與獨立 Python 配置量測
         timeout-minutes: 3
         run: python -m client.qa.load_resources
+      - name: 獨立子程序原生記憶體與資源量測
+        timeout-minutes: 4
+        run: python -m client.qa.load_native

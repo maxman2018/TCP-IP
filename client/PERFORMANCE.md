@@ -55,3 +55,11 @@ SHA 1cc8cddb96d2d16da06c3d5e35efe60b4d93f28b：QA48500573482 Linux148993597055 3
 
 ## LOAD-001-C1｜重複配對及Python配置量測候選
 新增load_resources.py與7項測試（預期324 Python）；load_parallel.compare僅新增可選reverse_order，原B預設不變。固定4/8 clients、每模式3輪×4 cycles，交替順序；576筆未開tracemalloc的計時請求，每輪保留原B完整性、admission與清理，報告批次吞吐、同程序CPU/request及每操作批次P95中位數與配對吞吐比中位數，非合併樣本P95。另以4/8 clients各模式獨立一次tracemalloc全cohort含建立、驗證與清理，192筆額外請求，記錄起始/結束/峰值Python配置byte，禁止將追蹤期間的延遲作效能比較；不包含所有native TLS/OS buffer/thread stack/RSS，不證明長期無洩漏。追蹤須正常停止、不侵入已開啟追蹤的程序，零外部目標、無重試、不降低安全要求；QA兩平台新增3m步驟，無速度門檻。暫緩正式並行化，待跨平台重複證據及後續RSS/長時間量測。Main更新僅作同儕進度參考、不合併、不修改後端；Readme.docx延後。
+
+
+## LOAD-001-C1｜遠端限定驗收（2026-12-10）
+SHA d02a223a886a8d7b161f8fc2aa55f2fa2210d5e8；QA48502768854 Linux149000949701 324/324 12.649s、Windows149000950095 324/324 13.337s、各7 JS pass；Audit48502768869雙平台success；E2E48502768890四組success，8/8 jobs success。核對QA原始日誌及Audit/E2E job結論，未獨立重算artifact。HEAD126 entries/124 blobs/2970930 bytes，history76 commits/289 trees/527 blobs/8588834 bytes，四類0 findings、未截斷。兩平台各576未追蹤計時+192配置量測請求、零拒絕/異常/剩餘session。4/8 clients配對吞吐比中位數Linux1.083368/1.069596、Windows1.114933/1.209198；4/8 clients peak traced bytes serial/bounded Linux90416/118121、139857/180107，Windows89526/127580、140115/184626；8 clients peak admitted Linux9、Windows11，支持R1容量裕度但不證明歷史失敗根因。批次P95中位數多執行緒在四組兩操作均高於序列；CPU/request與延遲成本仍需考量，不採正式並行化。
+
+## LOAD-001-C2｜獨立程序原生記憶體及資源量測候選
+新增 client/qa/load_native.py、8項回歸（預期332 Python）。每平台4/8 clients各serial/bounded一次，各全新Python子程序、固定loopback TLS與臨時CA，192計時工作負載請求僅作正確性計數、不輸出效能；同一子程序內含client/server，前後快照於憑證context建立後與cohort清理後取得。Linux /proc/self/status VmRSS/VmHWM換算byte、/proc/self/fd數扣除列舉暫時FD；Windows K32GetProcessMemoryInfo WorkingSetSize/PeakWorkingSetSize及GetProcessHandleCount；另計Python thread數，清理後須回到起始值。Win handles與Linux FD不同意義，不跨平台直接相減；OS resident/working set為近似實體駐留，包含native resident但不含所有核心socket buffer，lifetime峰值含匯入及憑證建立，不可視為工作負載獨占峰值或洩漏證明。每child timeout45s無重試，父程序擁有臨時根目錄、子程序退出後清理；固定白名單參數、驗證子報告欄位及完整性、失敗非零且無原始例外、無外部依賴或速度門檻。QA兩平台新增4m步驟，正式runtime/Server/Main不變。待CI與後續LOAD-001-D長時間資源回收實驗。Readme.docx延後。
+參考：https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters 及 https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo 及 https://docs.kernel.org/filesystems/proc.html
