@@ -86,3 +86,6 @@ jobs:
       - name: 獨立子程序原生記憶體與資源量測
         timeout-minutes: 4
         run: python -m client.qa.load_native
+      - name: 同程序重複生命週期與資源回收量測
+        timeout-minutes: 5
+        run: python -m client.qa.load_lifecycle
