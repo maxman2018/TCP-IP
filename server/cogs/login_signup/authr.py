@@ -1,38 +1,82 @@
-import json
-#import mysql.connector
+import hmac
+import mysql.connector
+from dotenv import load_dotenv 
+import os
+import uuid
+import hashlib
+from cogs.database.db_manager import get_connection
 
-fake_users ={
-    "admin":"1234",
-}
 
-def sign_up(account,password):
+
+def _hashlib_password(password:str,salt:str | None = None)-> str:
+    if salt is None:
+        salt = os.urandom(16).hex()
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode('utf-8'),
+        salt.encode('utf-8'),
+        100_100).hex()
+    return f"{salt}${digest}"
+        
+
+def sign_up(account:str,password:str) ->dict:
     #將使用者輸入的資料會進來
     account = (account or "").strip()
     password = password or ""
     #如果查資料庫已經有就說註冊過不在紀錄
     if not account or not password:
         return{"ok":False,"msg":"account can't be empty"}
-    if account in fake_users:
-        return {"ok":False,"msg":"account already exist"}
-    fake_users[account] = password
-    return {"ok":True,"msg":"sign up success"}
-           
+    user_uuid = str(uuid.uuid7())
+    pw_hash =_hashlib_password(password)
     
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO users(uuid,username,password_hash) VALUES(%s,%s,%s)",
+            (user_uuid,account,pw_hash),
+        )
+        conn.commit()
+        return{"ok":True,"msg":"sign up success","uuid":user_uuid}
+    except mysql.connector.IntegrityError:
+        conn.rollback()
+        return {"ok":False,"msg":"Error,account already exist"}
+    finally:
+        cursor.close()
+        conn.close()
     #有的話就存到mysql
-   
-        
-def sign_in(account,password):
+    
+def sign_in(account,password)->dict:
     #如果吻合回傳ok否則就失敗
     account = (account or "").strip()
     password = password or ""
-    if account not in fake_users or fake_users[account] != password:
-        return {"ok": False, "msg": "帳號或密碼錯誤"}
-
-    return {"ok": True, "msg": f"歡迎 {account} 登入成功"}
+    if not account or not password:
+        return {"ok": False, "msg": "account or password can't be empty!"}
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "SELECT uuid, password_hash FROM users WHERE username = %s",
+            (account,), 
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return {"ok":False,"msg":"account or password is wrong!"}
+        user_uuid,stored_hash = row
+        salt,_ = stored_hash.split("$",1)
+        check_hash = _hashlib_password(password,salt)
         
+        if hmac.compare_digest(check_hash,stored_hash):
+            return {"ok": True, "msg": f"歡迎 {account} 登入成功","uuid":user_uuid}
+        return {"ok":False,"msg":"帳號密碼錯誤"}
+    finally:
+        cursor.close()
+        conn.close()
+
 if __name__ == "__main__":
-    # 直接跑這支檔案時做快速測試（被 main_sever.py import 時不會執行這段）~~~~~~~~~~
-    print(sign_up("test01", "abcd"))
-    print(sign_up("test01", "abcd"))  # 重複註冊應失敗
-    print(sign_in("test01", "abcd"))  # 應成功
-    print(sign_in("test01", "wrong"))  # 密碼錯應失敗
+    print("1. 第一次註冊：", sign_up("test01", "abcd"))
+    print("2. 重複註冊：", sign_up("test01", "abcd"))
+    print("3. 正確登入：", sign_in("test01", "abcd"))
+    print("4. 錯誤密碼：", sign_in("test01", "wrong"))
+    
+        
