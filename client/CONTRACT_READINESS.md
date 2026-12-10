@@ -115,3 +115,7 @@ python -m client.qa.integration_check client/contracts/peer_delivery_template.js
 退出 0 COMPLETE_FOR_REVIEW、2 INCOMPLETE、3 INVALID。G*_RECORDED 只表示順序一致的自述紀錄，不是驗證通過；報告可能含部分有效前綴，整體 INVALID 時不得使用。工具不驗證證據引用真偽、SHA 是否存在、不執行測試、不批准、不連線、不寫入資料、不更改 registry 或 Gateway。所有報告 runtime_admission=false。G1–G4 的實質證據及人工共同確認仍須另行審閱。
 
 分支紀錄：D 候選建立期間，dev/frontend 已有上游合併 88a19214a09a64a423765a9f660b65b08926571c；保留合併內容並以新快照重放 D 前端檔案，不視為後端正式交付。
+
+
+## 9. CONTRACT-READY-001-E｜限定遠端結案及LOCAL-003
+A–D 已通過遠端 CI；固定已驗收產品 SHA ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1，Sync與D共16/16 jobs。E新增 [LOCAL_003.md](LOCAL_003.md)，實機待執行，後端共同契約/真實整合仍未驗收。本機驗收前不啟用新操作；新文件提交不替代固定受測快照。

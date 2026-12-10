@@ -489,3 +489,10 @@ SHA b8d22b39f03056fe82eb9c93ca58260f868070cd；QA48535755810 Linux149114556668 3
 
 ## CONTRACT-READY-001-D｜分支競態與保留合併紀錄
 原候選 e1c7201d60d28ca9596264c48d4286052803489c 基於 b8d22b39f03056fe82eb9c93ca58260f868070cd，non-force更新未成功；重新核對dev/frontend為 88a19214a09a64a423765a9f660b65b08926571c（parents b8d22b39f03056fe82eb9c93ca58260f868070cd、194b48403989801c821434724c120738697136b0），compare僅根demolog、server/cogs/database/db_manager.py rename、server/cogs/login_signup/authr.py add、server/main_sever.py modify。五個D路徑在原基準與合併快照的blob SHA/不存在狀態逐一一致，保留合併後tree，僅重放D五檔，無force push、無自行合併、無修改同儕server。C驗收只適用原C SHA，合併快照QA/E2E當時執行中、Audit success，新D整體CI仍待驗收。上游合併不視為正式後端交付或契約核定。
+
+
+## CONTRACT-READY-001-D｜Sync與遠端驗收（2026-12-10）
+合併88a19214a09a64a423765a9f660b65b08926571c：QA48570192955 Linux149235803284 379/379 13.368s、Windows149235803762 379/379 27.168s、各7 JS；Audit48570193193雙平台、E2E48570192869四組success、8/8。D SHA ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1：QA48570635474 Linux149237376200 391/391 17.399s、Windows149237375463 391/391 20.476s、各7 JS；Audit48570636017 Linux149237376960/Windows149237377518；E2E48570635521 Windows Chromium149237375418、Linux Chromium149237375884/Firefox149237375948/WebKit149237375986，四組各5 PASS及fault probe PASS（原始日誌核對）。Audit兩平台97.02780441035475%（1579/1614 statements、445/472 branches），Ruff0、Bandit B105 LOW/MEDIUM 1（demo_auth.py line8公開展示fixture）、8依賴0已知漏洞/0 skip、FINDINGS，未獨立重算artifacts。HEAD146 entries/144 blobs/3101898 bytes；history86 commits/335 trees/571 blobs/9728496 bytes；四類0 findings、未截斷。Sync及D合計16/16 jobs成功，無需分支修復。使用者同意下次先核對相容性再sync；先main、檢查後再合併dev/frontend、CI後接續，避免競態。
+
+## CONTRACT-READY-001-E｜遠端準備結案與LOCAL-003准入
+A–D遠端限定技術PASS；E為文件與本機驗收準備，新增client/LOCAL_003.md，固定已驗收產品 ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1，不將新文件提交視為已驗收產品。獨立worktree/venv/evidence、先fetch不覆寫原倉庫，固定SHA、391 Python/7 JS、兩個空白模板exit2+INCOMPLETE+invalid=[]+runtime_admission=false、Chromium/Firefox各5及fault probe、encoding/audit/secret scans、九個效能負載工具、M01–M09、工作樹與外置Manifest。LOCAL-003 READY_FOR_LOCAL_EXECUTION（本機尚未執行）；不啟動同儕Server/MySQL、正式部署或公開代理，不改系統信任庫、不push。完成後依實際結果限定結案；後端未正式交付、G1–G4未實質驗收、部分交付仍需人工處理。Readme.docx延後。下一階段依實機結果及同儕交付情況決定，未核定功能不啟用。
