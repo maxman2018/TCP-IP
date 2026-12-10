@@ -417,3 +417,7 @@ LOAD_BASELINE 兩平台 MEASURED、120/120 timed requests each、60 messages eac
 
 ## LOAD-001-B｜有界多執行緒隔離比較候選
 新增 client/qa/load_parallel.py 與5項 correctness tests（預期315 Python），僅對 load_baseline.cohort 加入測試用 listener_factory，預設A不變。比較兩個獨立測試server：serial vs ThreadPoolExecutor最多4 workers+4額外admission slots；相同requested listen backlog16（實際OS佇列不保證相同）、相同既有SimulationHandler/State/Client、固定1/2/4/8 clients×4cycles，各模式120 timed requests/平台，交替模式順序；登入註冊/事後核對不計時。接受後至executor提交前以鎖限制admitted<=8，滿載立即關閉超額連線（TLS前，不宣稱返回HTTP或協定錯誤碼），不建立額外worker或無界提交；記錄accepted/rejected/completed/active/admitted/peak/errors。正常比較不容許拒絕或異常、必須資料一致與零session；另外以受控worker及真實socketpair測飽和、錯誤釋放、EOF和峰值，非公開服務壓測。正常完成後停止accept、join listener、close listener、executor.shutdown(wait=True)；已有每連線5s I/O與外層CI2m，不能硬中止任意Python handler或保證所有異常下有限清理，不宣稱production-ready。B同批配對serial/bounded可比較，A不同backlog/runner不可直接當提升。無正式後端或runtime變更、不新增安全降級、不改browser CI。RSS、長時間、HTTP及真實聊天室長連線未驗證；待新CI與數據。Readme.docx延後、LOCP規劃不變。
+
+
+## LOAD-001-B-R1｜Windows 容量模型修正候選（2026-12-10）
+固定基準15366bc；QA48498915046 Windows首次及重跑均在load_parallel INCOMPLETE，其他QA步驟通過。重跑Linux job148991253362：4 clients時peak_admitted=5，證明邏輯客戶端收到回應後與前一連線回收可能重疊；8 clients peak_admitted=8。Windows原因未直接觀測，不能宣稱已定位根因。R1保持4 workers與backlog16，pending由4調整為max(COHORTS)=8，總admission上限12，為最多4個尚未釋放的worker保留生命週期餘裕；滿載立即拒絕、零拒絕才可通過，禁止重試、TLS降級或延長timeout。增加固定cohort/mode/reason/計數診斷，禁止原始例外及封包；新增容量與去識別診斷測試（預期317 Python），待兩平台CI確認。R1與原B容量不同，不直接合併效能數據。Main 194b484新增同儕登入註冊原型、DB目錄移動、序列accept循環；未串接authr，DB空白、明文fixture及原始封包log待同儕處理；本次未合併main或變更正式後端。Readme.docx延後。

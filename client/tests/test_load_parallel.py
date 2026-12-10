@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 
 from client.qa import load_parallel as load
 from client.qa.perf_baseline import BenchmarkIncomplete
+from client.transport import BackendError
 from security_transport.dev_certificates import generate
 from security_transport.tls_server import server_context
 
@@ -98,10 +99,25 @@ class ParallelLoadTest(unittest.TestCase):
             other.close()
 
     def test_invalid_bounds_before_binding(self):
-        for workers, pending in ((0, 0), (5, 0), (True, 0), (1, -1), (1, 5)):
+        for workers, pending in ((0, 0), (5, 0), (True, 0), (1, -1), (1, load.PENDING + 1)):
             with patch.object(load.SerialPeer, "__init__") as init, self.assertRaises(BenchmarkIncomplete):
                 load.BoundedPeer(None, workers=workers, pending=pending)
             init.assert_not_called()
+
+    def test_default_capacity_covers_retiring_workers(self):
+        self.assertEqual(load.WORKERS, 4)
+        self.assertEqual(load.PENDING, max(load.COHORTS))
+        with load.BoundedPeer(None) as server:
+            self.assertEqual(server._limit, max(load.COHORTS) + load.WORKERS)
+
+    def test_comparison_failure_has_safe_context(self):
+        with patch.object(load, "cohort", side_effect=BackendError("private", code="NET_TIMEOUT")):
+            with self.assertRaises(load.ComparisonIncomplete) as caught:
+                load.compare(None, None, 8, 4)
+        self.assertEqual(caught.exception.diagnostic, {
+            "clients": 8, "mode": "bounded", "reason": "NET_TIMEOUT", "admission": {}})
+        self.assertEqual(load.failure_reason(BackendError("private", code="private")), "BACKEND_ERROR")
+        self.assertNotIn("private", str(caught.exception))
 
     def test_report_failure_redacted(self):
         with patch("sys.argv", ["load_parallel"]), \

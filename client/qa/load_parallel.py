@@ -18,17 +18,47 @@ import tempfile
 import threading
 
 from client.qa.load_baseline import COHORTS, CYCLES, cohort
-from client.qa.perf_baseline import require
+from client.qa.perf_baseline import BenchmarkIncomplete, require
 from client.qa.secret_scan import ROOT
 from client.services.sim_wire import SimulationClient
-from client.services.simulation import SimulationState
+from client.services.simulation import SimulationError, SimulationState
+from client.transport import BackendError
 from client.sim_demo import SimulationHandler
 from security_transport.dev_certificates import generate
 from security_transport.tls_server import server_context
 
 BACKLOG = 16
 WORKERS = 4
-PENDING = 4
+# A logical client can receive its reply before the prior worker releases
+# admission. Up to WORKERS retiring handlers may overlap new requests.
+# Reserve max(COHORTS) pending slots without increasing active workers.
+PENDING = max(COHORTS)
+
+
+class ComparisonIncomplete(BenchmarkIncomplete):
+    """Fixed-scope diagnostic without raw exception or request content."""
+
+    def __init__(self, clients, mode, reason, admission):
+        super().__init__("comparison incomplete")
+        self.diagnostic = {"clients": clients, "mode": mode, "reason": reason,
+                           "admission": dict(admission)}
+
+
+def failure_reason(exc):
+    if isinstance(exc, BackendError):
+        allowed = {"NET_TIMEOUT", "NET_IO", "NET_EOF", "NET_REFUSED", "NET_CONFIG",
+                   "TLS_IO", "TLS_CERT", "TLS_CONFIG", "SIM_PROTOCOL", "PROTO_JSON",
+                   "PROTO_REQUEST", "PROTO_REQUEST_SIZE", "PROTO_RESPONSE_SIZE"}
+        return exc.code if isinstance(exc.code, str) and exc.code in allowed else "BACKEND_ERROR"
+    if isinstance(exc, SimulationError):
+        return "SIMULATION_ERROR"
+    if isinstance(exc, BenchmarkIncomplete):
+        return "CONTRACT_FAILED"
+    if isinstance(exc, threading.BrokenBarrierError):
+        return "BARRIER_FAILED"
+    if isinstance(exc, OSError):
+        return "OS_ERROR"
+    return "UNEXPECTED_ERROR"
 
 
 class SerialPeer(socketserver.TCPServer):
@@ -151,16 +181,18 @@ def experiment_listener(context, ca, *, parallel, evidence):
                 worker.join(7)
         finally:
             server.server_close()
+        if parallel:
+            counts = server.snapshot()
+            evidence.update(counts)
         require(worker is None or not worker.is_alive())
         require(not errors)
         if parallel:
-            counts = server.snapshot()
             require(counts["active"] == counts["admitted"] == counts["rejected"]
                     == counts["unexpected_errors"] == 0)
             require(counts["accepted"] == counts["completed"] > 0
                     and 1 <= counts["peak_active"] <= WORKERS
                     and counts["peak_active"] <= counts["peak_admitted"] <= WORKERS + PENDING)
-            evidence.update(counts)
+
 
 
 def compare(context, ca, clients, cycles):
@@ -175,7 +207,15 @@ def compare(context, ca, clients, cycles):
         def factory(ctx, ca_file):
             return experiment_listener(ctx, ca_file, parallel=mode == "bounded", evidence=evidence)
 
-        row = cohort(clients, cycles, context, ca, listener_factory=factory)
+        try:
+            row = cohort(clients, cycles, context, ca, listener_factory=factory)
+        except Exception as exc:
+            reason = failure_reason(exc)
+            if evidence.get("rejected", 0):
+                reason = "ADMISSION_REJECTED"
+            elif evidence.get("unexpected_errors", 0):
+                reason = "WORKER_ERROR"
+            raise ComparisonIncomplete(clients, mode, reason, evidence) from None
         modes[mode] = dict(row, admission=evidence if mode == "bounded" else None)
     return {"clients": clients, "order": list(order), "modes": modes}
 
@@ -205,6 +245,11 @@ def main():
                   "utc": datetime.now(timezone.utc).isoformat(), **collect()}
         print("LOAD_PARALLEL " + json.dumps(result, allow_nan=False), flush=True)
         return 0
+    except ComparisonIncomplete as exc:
+        print("LOAD_PARALLEL " + json.dumps({
+            "status": "INCOMPLETE", "scope": "loopback_bounded_worker_experiment",
+            **exc.diagnostic}, allow_nan=False), flush=True)
+        return 2
     except Exception:
         print('LOAD_PARALLEL {"status":"INCOMPLETE","scope":"loopback_bounded_worker_experiment"}',
               flush=True)
