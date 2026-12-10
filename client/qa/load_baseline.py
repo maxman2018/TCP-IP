@@ -111,10 +111,11 @@ def check_chat(client, token, expected):
     require(False)
 
 
-def cohort(clients, cycles, context, ca):
+def cohort(clients, cycles, context, ca, *, listener_factory=None):
     require(type(clients) is int and clients in COHORTS
             and type(cycles) is int and 1 <= cycles <= CYCLES)
-    with listener(context, ca) as (client, state):
+    factory = listener if listener_factory is None else listener_factory
+    with factory(context, ca) as (client, state):
         identities = []
         for i in range(clients):
             account = f"load-client-{i}"

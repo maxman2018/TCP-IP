@@ -77,3 +77,6 @@ jobs:
       - name: 有界合成多客戶端負載基準
         timeout-minutes: 2
         run: python -m client.qa.load_baseline
+      - name: 有界多執行緒合成負載比較
+        timeout-minutes: 2
+        run: python -m client.qa.load_parallel
