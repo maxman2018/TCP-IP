@@ -512,3 +512,7 @@ A–D遠端限定技術PASS；E為文件與本機驗收準備，新增client/LOC
 
 ## POST-LOCAL-003｜後續研發規劃（2026-12-11）
 新增 client/POST_LOCAL_003_ROADMAP.md，固定規劃基準 47c2215d4703efc1607bd33a395e16e794f6a140；使用者同意接續規劃。查核該結案提交 workflow：[{"id":48588940223,"name":"Frontend Quality Audit","status":"completed","conclusion":"success"},{"id":48588940202,"name":"Frontend Browser E2E","status":"completed","conclusion":"success"},{"id":48588940127,"name":"Frontend QA","status":"completed","conclusion":"success"}]（僅當時 workflow 結論）。再查核 LOAD-001-C1 QA48502768854 Linux149000949701/Windows149000950095 原始 LOAD_RESOURCES，ADR-001 C1 表格配對吞吐比、CPU、P95、配置峰值一致。優先 UX-OBS-001-R1、SEC-002-PRE-A 離線輸入健壯性、REL-001-PRE 展示準備，正式後端/原稿交付優先插入 INTEGRATION/UI/SEC-002；LOCP 為獨立支線、CTF/JUDGE 延後，12/24 展示目標不擴張範圍。所有日期為規劃非承諾；本次僅文件，不改 runtime/CI/main/同儕，不要求本機更新，無公開部署批准。
+
+
+## TDR-001-A｜技術債治理候選（2026-12-11）
+基準 dev/frontend 789eb20c5e01ae220a8e7ac7168cc776e593a50b；既有 QA48589869118、Audit48589869245、E2E48589868988 三 workflow/8 jobs success 已重新核對（job 結論，未重讀全部 log）。共同 main a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63 相對交接新增1 commit，db_manager.py/authr.py 原型及2個 pyc；PBKDF2/HMAC/參數化 SQL 已有靜態實作，正式 Server 仍固定測試判斷與原始 payload 日誌、未接入；未執行 MySQL 或正式後端，未同步。上游 main 查詢404，未確認 HEAD。建立 CURRENT.md、TECH_DEBT.md（17項，BLOCKED4/OPEN7/IN_PROGRESS1/DEFERRED5）、TDR_001.md；追加 POST_LOCAL_003_ROADMAP 與 LOCP_ROADMAP 索引/權威調整。LOCP NLightProject/projects/locp main b8748c0d6a63825b87b66c33200c634d4d5a017ffbc9ace4544d5404e1e791f1 僅 README，僅唯讀，未改其他倉庫。僅文件候選，不改 Runtime/CI/同儕，不重新驗收 LOCAL-003；新候選 CI 待查，通過後進入 B，正式交付可提前評估整合。

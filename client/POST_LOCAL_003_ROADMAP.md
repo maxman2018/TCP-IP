@@ -33,3 +33,7 @@ Sync：先更新 fork main，核對上游差異及相容性後再整合 dev/fron
 已核對 LOAD-001-C1 QA48502768854 jobs149000949701 Linux、149000950095 Windows 原始 LOAD_RESOURCES，ADR-001 C1 表格的配對吞吐比、CPU、兩 P95 與 tracemalloc 峰值均符合報告（表格四捨五入）；無需改變決策。LOCAL-003 的串行 RSS 六輪遞增、Windows 短批次 CPU 粒度、既有 B105 仍保留。離線 JSON 健壯性為待驗證/改善項，非已證實可外部利用的漏洞。所有新項目需明確記錄未測/失敗/限制。遵循 SECURITY_ROADMAP.md、SECURITY_CONTROLS.md、UI_INTEGRATION.md、DEPLOYMENT.md、CONTRACT_READINESS.md、LOCP_ROADMAP.md；本文件不取代各自准入規範。
 
 下一輪先執行 UX-OBS-001-R1，待其 CI 通過再進入 SEC-002-PRE-A；同儕正式交付則重新排序。僅規劃，未修改產品、CI、後端或 GUI。
+
+
+## TDR-001｜現行規劃入口（2026-12-11）
+本文件原規劃保留；目前順序以 [CURRENT.md](CURRENT.md)、[TDR_001.md](TDR_001.md)、[TECH_DEBT.md](TECH_DEBT.md) 為入口：先 TDR-001-A 文件治理，再 UX/JSON/依賴/Gateway/交付準備及集中驗收。正式交付可在安全檢查點優先整合。LOCP 已移至 NLightProject 獨立研發，不在本倉庫開發 Core；見 [LOCP_ROADMAP.md](LOCP_ROADMAP.md) 末段。

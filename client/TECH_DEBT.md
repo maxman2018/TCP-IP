@@ -1,0 +1,37 @@
+# TECH_DEBT｜技術債與整合風險清冊
+
+日期：2026-12-11（Asia/Taipei）。17 項列管並非 17 個漏洞。P0=正式整合阻塞；P1=近期改善；P2=架構/維護；P3=研究。狀態與測試結論分開。
+證據基準：front [`789eb20c5e01ae220a8e7ac7168cc776e593a50b`](https://github.com/NLight41/TCP-IP_homework/tree/789eb20c5e01ae220a8e7ac7168cc776e593a50b)；共同 main 唯讀 [`a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63`](https://github.com/NLight41/TCP-IP_homework/tree/a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63)。以下未標 main 的程式路徑皆屬 front；路徑與行號僅適用該快照。文件歷史觀察不當成新測試。新 main 僅靜態核對，未執行後端、MySQL 或秘密檢查；不記錄任何帳密。
+ 
+## 狀態定義
+
+- OPEN：待處理；IN_PROGRESS：已有在途候選；MITIGATED：部分控制有證據、剩餘限制明列；RESOLVED：已達本項驗收標準，附固定 SHA 與證據；DEFERRED：明確延期至重開條件；BLOCKED：受外部交付/批准阻塞。
+- 移動狀態須寫明日期、責任、理由、受測 SHA、實際證據與殘餘限制。CI 成功不自動消除整合阻塞。歷史結果不重判。
+- 初始統計：BLOCKED 4、OPEN 7、IN_PROGRESS 1、DEFERRED 5、MITIGATED 0、RESOLVED 0。
+
+## 清冊
+
+| ID | 優先 | 類型 | 狀態 | 責任 | 證據與限制 | 處置 | 驗收條件 |
+|---|---|---|---|---|---|---|---|
+| TD-001 | P0 | 整合阻塞／安全缺口 | BLOCKED | 後端組／共同審查 | front 舊快照；main server/main_sever.py:31–42 仍記錄原始 payload、固定測試判斷，未 import authr；新 main server/cogs/login_signup/authr.py 已有 PBKDF2、HMAC 比對、參數化 SQL 路徑。 | SEC-002 / INTEGRATION-001；協調接入認證，檢查安全密碼儲存、敏感日誌、撤銷與授權。 | 固定正式版本、正反例與真實 DB/TLS 多使用者隔離、無敏感日誌、G1–G4；靜態觀察不等於驗收。 |
+| TD-002 | P0 | 整合阻塞／安全缺口 | BLOCKED | 後端組／共同審查 | front common/my_utils.py:5–17 無有界 readline、期限；main server/main_sever.py:23–42 原始 TCP。獨立 security_transport 非正式 Server。 | 共同確認 framing、大小、期限、異常及 TLS；保留 TCP 聊天。 | 正式 Server TLS/憑證拒絕、大小/期限、斷線及聊天生命週期正反例，固定 SHA、G1–G4。 |
+| TD-003 | P0 | 待交付契約／格式缺陷 | BLOCKED | 全組 | front protocol.json 兩個未分隔 object 置於外層 object，非法 JSON；與既有登入 type 整數差異；registry.py 仍五項 pending。 | 共同版本化契約；前端只做離線驗證，不自行改 protocol.json。 | 合法 schema/合成正反例、Type1–4、授權、錯誤、framing/連線期限與共同確認，逐操作 G1–G4。 |
+| TD-004 | P0 | 待交付需求／整合阻塞 | BLOCKED | 後端組／共同審查 | front server/cogs/database/db_manager.py 空檔；新 main 同路徑 28 行、有 MySQL 連線原型；authr.py 83 行；Server 未接入。 | 審閱配置注入、DB schema/唯一約束、最小權限、交易、連線釋放、部署與備份；不假定已建立 DB。 | 隔離 MySQL 初始化、成功/拒絕/重複帳號及 DB 故障測試、授權/復原、共同交付與 G1–G4。 |
+| TD-005 | P1 | 技術債／輸入健壯性 | OPEN | 前端 | qa/contract_check.py:25–47、qa/integration_check.py:20–30 有大小/重複鍵/parse_constant；transport.py:142、tls_server.py:63 僅 parse_constant；指數溢位、深度、surrogate 政策待驗。 | C1 離線先行，C2 共用原語，C3 依相容性評估 Runtime；不將 QA 匯入產品。 | 有限數值、重複鍵、深度/大小、Unicode 正反例及固定安全錯誤；保留合法繁中與邊界語意。 |
+| TD-006 | P1 | 技術債／重現性 | OPEN | 前端 | requirements*.txt：Runtime、Deploy、Test、QA 為範圍，E2E 部分直依賴固定；無全傳遞雜湊鎖。 | D 實際解析分平台、鎖定完整依賴及 hash，保留直接規範與更新回退。 | 乾淨 Windows/Linux venv 安裝、pip check、回歸/稽核，完整版本與雜湊證據。 |
+| TD-007 | P1 | 技術債／入口一致性 | OPEN | 前端文件／共同 CLI 需協調 | client/client.py: legacy port 1060；config.py:41 預設6000；根 main-sever.py 與 server/main_sever.py 入口並存；sim_demo.py:75–76 僅提示 JSON。 | B/F 明確支援 CLI、UI/API、port 預檢；舊 CLI 與共同入口僅列管，不擅改。 | 文件/CLI 一致，實際啟動入口、port 衝突/錯誤退出碼測試；保留舊入口相容性或共同遷移決策。 |
+| TD-008 | P1 | 技術債／維運 | OPEN | 前端／LOCP 獨立交付 | LOCAL_003.md、LOCAL_TESTING.md、LOCP_ROADMAP.md：既有 QA/證據腳本，仍須人工流程與復原。 | F 固定 CLI/預檢/健康/證據介面，LOCP 負責獨立操作自動化。 | 可重複執行、固定退出碼、create-only/外置 Manifest、完整集合核對、無 LOCP 亦可操作。 |
+| TD-009 | P1 | 技術債／文件治理 | IN_PROGRESS | 前端 | client/demolog.txt 與 README、QUALITY_AUDIT 等累積歷史；LOCAL_003 結案取代早期待測紀錄。 | A 建 CURRENT、清冊、任務與索引；只追加歷史，後續定期校正。 | 17項唯一 ID、固定來源及狀態、入口連結、僅文件差異、完整 CI；初次治理不等於長期成本消失。 |
+| TD-010 | P2 | 架構限制 | DEFERRED | 前端／共同部署 | auth_state.py:52–122、126起 Lock/記憶體 session/limiter；DEPLOYMENT.md 單程序限制。 | 維持現行有限單程序；正式多程序需求核定後再評估集中狀態，不提前 Redis。 | 多程序一致性、到期/撤銷、共享限流、故障及部署遷移驗證。 |
+| TD-011 | P2 | 架構限制／待需求 | DEFERRED | 前端／LOCP | security_events.py:42–104 有界 deque/Lock/快照，無持久化；Developer 唯讀觀測。 | LOCP 交付後評估經授權的唯讀匯出、外部觀測及保留策略。 | 固定代碼、容量/期限、脫敏、授權拒絕、匯出與故障測試；不保存帳密、聊天或生成密碼。 |
+| TD-012 | P2 | 技術債／重複原語 | OPEN | 前端與 security_transport | transport.py:29–80、tls_server.py:32–71 有類似期限/JSON 邊界；qa 另有 parser。 | C2/C3 先比較語意再提取共用原語，保留各自大小/錯誤映射；禁止 QA 依賴 Runtime 反向耦合。 | 相容性矩陣、獨立邊界測試、無新增 QA Runtime import、全回歸；不改共同 wire。 |
+| TD-013 | P2 | 架構限制／擴充準備 | OPEN | 前端 | services/gateway.py:15–48 只接受 login adapter，registry.py 七操作。 | E 評估明確 adapter registry 及驗證，未知契約僅設計。 | 未知/停用操作零連線、exact bool/錯誤映射、無授權提升，五項 pending 不變。 |
+| TD-014 | P2 | 技術債／UX 非同步 | OPEN | 前端合成 UI | templates/simulation.html 無 noscript；static/js/ui_api.mjs:27–95、100–163；sim_ui.mjs:25–122；現有 poller 有 abort/epoch，但其他請求期限、遲到回應及逐操作 schema 待強化。 | B：noscript、CLI、取消/期限、過期狀態、逐操作驗證；不替換同儕原稿。 | 五 POST、disabled、CSRF、POST /ui 405、CSP、同源安全文字、遲到/取消/錯誤正反例、Python/JS/四組 E2E。 |
+| TD-015 | P3 | 架構限制／研究 | DEFERRED | 前端研究／共同整合 | ADR-001-LOAD.md、qa/load_parallel.py、LOCAL_003.md：有界配對吞吐提升但 P95/成本取捨。 | 保留串行產品，正式工作負載及預算確認後再評估並行。 | 重複配對、代表性負載、尾端延遲/資源/飽和及資料正確性，回退方案。 |
+| TD-016 | P3 | 研究觀察 | DEFERRED | 前端研究／LOCP | ADR-001-LOAD.md、qa/load_native.py、load_lifecycle.py、load_sustained.py；LOCAL_003 串行 RSS 六輪增加、Windows CPU 粒度限制。 | 長時間隔離 soak 與原生資源歸因，LOCP 有界監控；不宣稱已證實洩漏。 | 明確預算、預熱、重複及資源時間序列、FD/handle/thread、清理和限制。 |
+| TD-017 | P3 | 待需求／資產化 | DEFERRED | LOCP／NLightProject；TCP/IP 僅適配 | LOCP_ROADMAP.md 舊規劃，NLightProject/projects/locp 目前僅 README。 | F 定義 TCP/IP 介面，獨立 LOCP 固定版本交付後整合；不在此實作 LOCP。 | 固定 commit/version/契約/證據、跨專案隔離與無 LOCP 獨立操作。 |
+
+## 變更紀錄
+
+- 2026-12-11：建立初始17項清冊；最新 main 認證及 DB 已有實作進展，修正「DB 空檔」僅指舊 front 快照。main 相對交接基準新增兩個 pyc，另列交付衛生觀察，未擅自移除。TD-001～004 保持 BLOCKED，未視為正式交付或已驗證安全。TD-009 候選待新 CI，治理仍須持續。
+- 正式視覺原稿待交付為獨立需求，非既有合成頁缺陷；SEC-GATE、CTF/JUDGE、報告等仍依各自範圍，不增加虛構漏洞數。

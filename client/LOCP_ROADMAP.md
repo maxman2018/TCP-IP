@@ -45,3 +45,7 @@ D：M01–M08 使用者明確回報8/8 PASS。M06 附截圖與描述：JS disabl
 判定 LOCAL-002 CLOSED_LIMITED_WITH_FINDINGS；A/B PASS、C PASS_WITH_FINDINGS、D USER_REPORTED_PASS、E PASS_WITH_RECORDED_DEVIATIONS。接受既有 SEC-001-IR 使用者限定批准範圍，不宣稱獨立第三方安全、正式後端或公開部署驗收。此結果依使用者提供的終端輸出、人工回報及截圖；不獨立下載或重算本機證據。下一階段 PERF-001，後端待同儕交付，LOCP 仍規劃。文件提交25024c636c5e6f1c798aed5221b51d4578ba92fc 本身工作狀態已核對8/8 success（QA48403589205、audit48403589188、browser48403589032）；此處僅核對 job 結論，不冒稱重讀該提交原始 log。
 
 證據管理子模組需求（LOCAL-OBS-004~006）：工作區固定 SHA 與可恢復的執行環境描述（不得保存秘密）、停止條件涵蓋整個任務、create-only 輸出、排除 manifest 自我引用、跨 PowerShell 版本使用結構化解析、完整檔名/大小/雜湊集合核對，保留失敗與重建版本，不宣稱可追溯還原；未實作。
+
+
+## LOCP｜權威來源調整（2026-12-11）
+現名 Local Operations Control Platform；原 v0.1 規劃為歷史保留。獨立工程資產權威 [NLightProject/projects/locp](https://github.com/NLight41/NLightProject/tree/main/projects/locp)（Private，唯讀核對 main `b8748c0d6a63825b87b66c33200c634d4d5a017ffbc9ace4544d5404e1e791f1`，僅 README.md）。不再於 TCP/IP 建立 dev/locp 或先實作 Core 再抽離；TCP/IP 為首個驗證對象。EARS、完整中心 CI、跨倉庫協議漸進治理。只有固定版本、commit、介面、驗收證據交付後才適配；禁止追蹤浮動 main 作產品依賴。TCP/IP 必須維持無 LOCP 獨立執行；TD-008/011/016/017 見 [TECH_DEBT.md](TECH_DEBT.md)，TDR-001-F 只提供交付介面，不授權修改其他倉庫或新增管理權限。
