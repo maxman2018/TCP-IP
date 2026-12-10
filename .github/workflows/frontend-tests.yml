@@ -80,3 +80,6 @@ jobs:
       - name: 有界多執行緒合成負載比較
         timeout-minutes: 2
         run: python -m client.qa.load_parallel
+      - name: 重複配對負載與獨立 Python 配置量測
+        timeout-minutes: 3
+        run: python -m client.qa.load_resources

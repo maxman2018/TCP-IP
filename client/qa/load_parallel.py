@@ -195,12 +195,15 @@ def experiment_listener(context, ca, *, parallel, evidence):
 
 
 
-def compare(context, ca, clients, cycles):
+def compare(context, ca, clients, cycles, *, reverse_order=False):
     require(type(clients) is int and clients in COHORTS
             and type(cycles) is int and 1 <= cycles <= CYCLES)
+    require(type(reverse_order) is bool)
     modes = {}
     # Alternate model order between cohorts; no claim of randomization.
     order = ("serial", "bounded") if clients in (1, 4) else ("bounded", "serial")
+    if reverse_order:
+        order = tuple(reversed(order))
     for mode in order:
         evidence = {}
 

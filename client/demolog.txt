@@ -421,3 +421,10 @@ LOAD_BASELINE 兩平台 MEASURED、120/120 timed requests each、60 messages eac
 
 ## LOAD-001-B-R1｜Windows 容量模型修正候選（2026-12-10）
 固定基準15366bc；QA48498915046 Windows首次及重跑均在load_parallel INCOMPLETE，其他QA步驟通過。重跑Linux job148991253362：4 clients時peak_admitted=5，證明邏輯客戶端收到回應後與前一連線回收可能重疊；8 clients peak_admitted=8。Windows原因未直接觀測，不能宣稱已定位根因。R1保持4 workers與backlog16，pending由4調整為max(COHORTS)=8，總admission上限12，為最多4個尚未釋放的worker保留生命週期餘裕；滿載立即拒絕、零拒絕才可通過，禁止重試、TLS降級或延長timeout。增加固定cohort/mode/reason/計數診斷，禁止原始例外及封包；新增容量與去識別診斷測試（預期317 Python），待兩平台CI確認。R1與原B容量不同，不直接合併效能數據。Main 194b484新增同儕登入註冊原型、DB目錄移動、序列accept循環；未串接authr，DB空白、明文fixture及原始封包log待同儕處理；本次未合併main或變更正式後端。Readme.docx延後。
+
+
+## LOAD-001-B-R1｜遠端限定驗收（2026-12-10）
+SHA 1cc8cddb96d2d16da06c3d5e35efe60b4d93f28b：QA48500573482 Linux148993597055 317/317 8.257s、Windows148993596620 317/317 15.797s、各7 JS pass；Audit48500573598兩平台success；E2E48500573479四組success；8/8 jobs success。QA原始日誌核對，Audit/E2E僅核對job結論，未獨立重算artifact。HEAD掃描124 entries/122 blobs/2956633 bytes，history75 commits/283 trees/521 blobs/8447121 bytes，四類0 findings、未截斷。兩平台各模式120/120 timed requests、60 messages、零session、零拒絕與worker errors；Linux serial/bounded req/s 573.049/364.537、589.202/741.554、726.664/781.590、720.099/741.835；Windows224.271/250.362、323.931/272.298、316.803/351.639、316.943/336.815；8 clients Linux CPU134205.386→154087.772us、Windows281250→265625us；Windows 4 clients knowledge P95 13141.5→48824us。容量12成功但不能證明原始Windows根因；不同runner不可視為直接性能對比，不導入正式並行runtime。
+
+## LOAD-001-C1｜重複配對及Python配置量測候選
+新增load_resources.py與7項測試（預期324 Python）；load_parallel.compare僅新增可選reverse_order，原B預設不變。固定4/8 clients、每模式3輪×4 cycles，交替順序；576筆未開tracemalloc的計時請求，每輪保留原B完整性、admission與清理，報告批次吞吐、同程序CPU/request及每操作批次P95中位數與配對吞吐比中位數，非合併樣本P95。另以4/8 clients各模式獨立一次tracemalloc全cohort含建立、驗證與清理，192筆額外請求，記錄起始/結束/峰值Python配置byte，禁止將追蹤期間的延遲作效能比較；不包含所有native TLS/OS buffer/thread stack/RSS，不證明長期無洩漏。追蹤須正常停止、不侵入已開啟追蹤的程序，零外部目標、無重試、不降低安全要求；QA兩平台新增3m步驟，無速度門檻。暫緩正式並行化，待跨平台重複證據及後續RSS/長時間量測。Main更新僅作同儕進度參考、不合併、不修改後端；Readme.docx延後。
