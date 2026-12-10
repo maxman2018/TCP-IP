@@ -12,13 +12,11 @@ from threading import Lock
 from time import monotonic
 
 from ..transport import BackendError
+from ..services.errors import FORMAL_CODES
 from ..transport_trace import capture, PHASES, TLS_VERSIONS
 
 # 只允許既知代碼進入診斷資料；未知代碼統一折疊，避免意外洩漏文字。
-KNOWN_CODES = frozenset({
-    "NET_000", "NET_TIMEOUT", "NET_REFUSED", "NET_EOF", "NET_IO", "NET_CONFIG",
-    "PROTO_REQUEST", "PROTO_REQUEST_SIZE", "PROTO_RESPONSE_SIZE", "PROTO_JSON",
-    "PROTO_LOGIN", "TLS_CONFIG", "TLS_CERT", "TLS_IO",
+KNOWN_CODES = FORMAL_CODES | frozenset({
     "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY",
     "SIM_CSRF", "SIM_ALREADY_AUTHENTICATED", "SIM_TRANSPORT", "SIM_PROTOCOL",
     "HTTP_REJECTED",

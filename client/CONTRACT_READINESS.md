@@ -75,3 +75,19 @@ python -m client.qa.contract_check client/contracts/peer_delivery_template.json
 | 3 | INVALID | 格式、識別、大小或型態異常 |
 
 工具只檢查結構、固定 inventory 版本、後端 SHA 字串格式、確認引用、限制、操作覆蓋及合成範例聲明；不查證 SHA 是否存在、批准人身分、文字內容正確性、範例符合 schema、秘密或安全性。任何狀態皆 runtime_admission=false。報告只列固定欄位名稱，不回顯交付內容。不建立網路連線、不執行交付程式、不修改檔案或 Gateway。人工共同審查及 G2–G4 仍不可省略。
+
+
+## 7. CONTRACT-READY-001-C｜既有適配器錯誤邊界
+
+client/services/errors.py 是本機分類表，並非正式後端錯誤協定。Gateway 只保留已知 transport/auth 內部錯誤代碼；未知、非字串、SIM_* 或冒用 SERVICE_* 等代碼一律 SYS_UNKNOWN。原始 BackendError 文字不回傳，固定安全訊息與 code 重新包裝；Python exception context 仍可能存在，不得記錄完整 traceback 或 exception chain 作一般診斷。Gateway 自身的准入決策與 adapter 錯誤分離，非 BackendError 程式錯誤仍正常傳遞。
+
+| 類別 | 既有例子 | 登入處理 |
+|---|---|---|
+| network / timeout | NET_IO / NET_TIMEOUT | 503、AUTH_BACKEND_ERROR |
+| tls / configuration | TLS_CERT / AUTH_MODE | 503、AUTH_BACKEND_ERROR |
+| protocol | PROTO_JSON / PROTO_LOGIN | 503、AUTH_BACKEND_ERROR |
+| admission / input | SERVICE_PENDING / SERVICE_INPUT | Gateway 拒絕，未核定操作不連線 |
+| internal | SYS_UNKNOWN | 503、AUTH_BACKEND_ERROR |
+| 業務拒絕 | 明確 bool False | 401、AUTH_DENIED |
+
+不新增HTTP API、重試、撤銷或授權策略；原有登入限流仍適用。診斷白名單共用正式 code 集合，合成服務維持原有隔離。未來須依共同核定規格新增正式 wire error mapping，不將遠端任意字串、HTTP狀態或合成代碼直接視為正式授權決策。

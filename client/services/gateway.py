@@ -4,6 +4,7 @@
 既有登入仍由 backend.authenticate 處理，維持 Mock/TCP/TLS 行為。
 """
 from .registry import get_operation
+from .errors import adapter_failure
 from ..transport import BackendError
 
 
@@ -37,7 +38,13 @@ class ServiceGateway:
         if (not isinstance(account, str) or not isinstance(password, str)
                 or not account.strip() or not password or len(account) > 128 or len(password) > 256):
             raise ServiceError("登入參數不相容。", code="SERVICE_INPUT")
-        result = self._login_adapter(config, account, password)
+        try:
+            result = self._login_adapter(config, account, password)
+        except BackendError as exc:
+            # Only established internal adapter codes survive this boundary.
+            # Do not expose messages or raw exception chains to callers.
+            code, classification = adapter_failure(exc.code)
+            raise ServiceError(classification.message, code=code) from None
         # An adapter bug must never turn a truthy non-boolean into authentication.
         if type(result) is not bool:
             raise ServiceError("認證適配器回應格式不相容。", code="PROTO_LOGIN")

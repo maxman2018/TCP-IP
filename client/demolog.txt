@@ -472,3 +472,10 @@ SHA 0f663b23a75ade39966f8a7f05511a252f84cd80；QA48533377657 Linux149106278668 3
 
 ## CONTRACT-READY-001-B｜離線交付模板候選
 新增client/contracts/peer_delivery_template.json、client/qa/contract_check.py、11項測試（預期371 Python）。七項內部操作完整盤點，包含既有login與本機logout未來後端撤銷契約；共同欄位與各操作missing項皆以null初始化，無推定wire規格。固定inventory SHA、後端SHA、共同確認引用、限制、synthetic_examples_only與三種合成JSON範例。離線只讀本機UTF-8 JSON上限128KiB、拒絕重複key/NaN/Infinity、未知欄位/操作/重複操作與不符型態；輸出固定欄位識別，不回顯原始內容。0 COMPLETE_FOR_REVIEW、2 INCOMPLETE、3 INVALID，runtime_admission永遠false。僅結構完整性，不驗證SHA存在、共同確認真偽、範例與schema相容性或秘密偵測，不批准、不連線、不寫檔、不啟用服務；無新workflow/依賴/runtime變更，Main/同儕後端不變。下一步C適配器與錯誤映射準備，Readme.docx延後。
+
+
+## CONTRACT-READY-001-B｜遠端限定驗收（2026-12-10）
+SHA 9ced8173967c1e2e5e61a7eae8c3431c596c0d7a；QA48534439980 Linux149109956935 371/371 18.303s、Windows149109957242 371/371 28.063s、各7 JS pass；Audit48534440115雙平台success、E2E48534440713四組success，8/8 jobs success。核對QA原始日誌及Audit/E2E job結論，未獨立重算artifact。HEAD140 entries/138 blobs/3069148 bytes、history82 commits/319 trees/557 blobs/9453433 bytes，四類0 findings、未截斷。
+
+## CONTRACT-READY-001-C｜適配器錯誤正規化候選
+新增client/services/errors.py固定不可變本機分類（network/timeout/tls/configuration/protocol/input/admission/internal），只承認既有transport/auth adapter代碼；Gateway於login adapter的BackendError邊界保留已知code、固定安全message，未知/非字串/合成或准入冒用code折疊SYS_UNKNOWN，不回顯原始例外（from None抑制顯示chain，非刪除Python __context__）。既有直接Gateway准入及bool拒絕不變；程式錯誤仍傳遞，不吞掉或當作拒絕。metrics共用formal code白名單並保留SIM/HTTP既有代碼。HTTP登入503 vs 401、安全事件及限流策略維持，無重試或TLS降級；不推定peer wire error、不新增服務或依賴，不修改Main/同儕後端。新增8項測試（預期379 Python），待CI。下一步D整合准入套件；使用者要求實機驗收時提供Git clone/pull、固定版本確認及完整測試指令，暫不需本機更新。
