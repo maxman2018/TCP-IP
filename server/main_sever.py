@@ -1,6 +1,7 @@
 #main-sever.py
 import argparse
 import socket
+import threading
 import json
 import os
 import sys
@@ -23,22 +24,25 @@ def main():
     server_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server_sock.bind(address)
     server_sock.listen()
-    conn,addr = server_sock.accept()
-    print("Connected by:",addr)
-    getted_payload = recv_json(conn)
-    print("Recived:",getted_payload)
-    if not isinstance(getted_payload,dict) :
-        print("error Format careful! someone tried to hack server!")
-        reply ={"type":1,"ok":False,"msg":"login false ! wrong Fomat!"}
-    elif getted_payload == testdata:
-        print(f"success logn in wellcome{testdata['account']}")
-        reply ={"type":1,"ok":True,"msg":f"wellcome{testdata['account']}!"}  
-    else: 
-        reply = {"type":1,"ok":False,"msg":"Wrong password or account!"}
+    while True:
         
-    send_json(conn,reply)
-    conn.close()
+        conn,addr = server_sock.accept()
+        print("Connected by:",addr)
+        getted_payload = recv_json(conn)
+        print("Recived:",getted_payload)
+        if not isinstance(getted_payload,dict) :
+            print("error Format careful! someone tried to hack server!")
+            reply ={"type":1,"ok":False,"msg":"login false ! wrong Fomat!"}
+        elif getted_payload == testdata:
+            print(f"success logn in wellcome {testdata['account']}")
+            reply ={"type":1,"ok":True,"msg":f"wellcome{testdata['account']}!"}  
+        else: 
+            reply = {"type":1,"ok":False,"msg":"Wrong password or account!"}
+            
+        send_json(conn,reply)
+        conn.close()    
     
+        
         
     
 
