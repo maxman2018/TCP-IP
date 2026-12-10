@@ -68,3 +68,6 @@ jobs:
       - name: 固定合成效能基準
         timeout-minutes: 2
         run: python -m client.qa.perf_baseline
+      - name: 本機 TCP 與 TLS 配對效能量測
+        timeout-minutes: 2
+        run: python -m client.qa.perf_transport
