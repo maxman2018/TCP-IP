@@ -443,3 +443,11 @@ SHA 7ea17dfd978b5f08343d1a210c3307529393b91c；QA48504018055 Linux149005166788 3
 
 ## LOAD-001-D1｜同程序重複生命週期及資源回收候選
 新增load_lifecycle.py與8項測試（預期340 Python）。每平台serial/bounded各一全新子程序、持續同一Python程序及server TLS context；每模式1 warmup+6 rounds、固定8 clients×4 cycles×2 operations，每輪完整建立與回收listener/state、64 verified workload requests，合計每平台896含warmup、768正式輪、雙平台1792含warmup。每輪沿用B-R1正確性、零拒絕/異常/session及admission限制，GC與固定0.1s settle後量測原生resident/peak、FD或Handle及Python threads。必須回收執行緒；資源變化完整呈現warmup delta、final minus warmup、min/max及嚴格遞增診斷，不以RSS或Handle數門檻硬判洩漏。child timeout120s、外層CI5m、無自動重試、父程序清理子程序臨時根；不輸出帳密/權杖/原始例外。D1為短期重複重建，不宣稱同一listener長時間運作或長期無洩漏；D2另行固定listener、持續工作階段、歷史回收及更長負載。無正式runtime、Main、同儕後端或依賴變更，Readme.docx延後。
+
+
+## LOAD-001-D1｜驗收查核（2026-12-10）
+SHA de6bb12cdcfc3102f3ac5b4529380d8766c43348；QA48518577600 Linux149055045436 340/340 10.317s、7 JS pass；Audit48518577544雙平台success、E2E48518577589四組success。Linux原始QA日誌核對、HEAD130 entries/128 blobs/3003162 bytes，history78 commits/301 trees/537 blobs/8869884 bytes，四類0 findings、未截斷。Linux896 workload requests含warmup、零session/rejection/worker errors，FD3→3、threads1→1；serial/bounded RSS warmup delta2174976/2633728 bytes，final-minus-warmup24576/454656 bytes，非嚴格遞增。Audit/E2E僅核對job結論，未重算artifact。
+Windows149055045736 MEASURED、8/8 jobs success；Windows每模式initial/warmup/final handles serial:204/209/209、bounded:204/209/209；RSS final-minus-warmup bytes serial:319488、bounded:102400。D1短期重建不證明長期無洩漏。
+
+## LOAD-001-D2｜固定Listener及持續工作階段候選
+新增load_sustained.py與9項回歸（預期349 Python）。每平台serial/bounded各一獨立子程序、每模式單一listener/state/TLS context與8個帳號權杖跨8輪保留，固定4cycles×2 operations、512 verified workload requests/模式，1024/平台、2048雙平台，不含額外驗證。每輪檢查global連續唯一ID、增量分頁、從origin重讀精確保留歷史、超過100則明確history_gap、最新cursor空結果、8 active sessions與最後登出拒絕；每輪原生資源快照與thread上限、最終回收，bounded零拒絕/異常/未完成工作、父子程序與臨時目錄清理。固定90s child timeout、CI4m、無外部目標/重試/依賴，不以RSS或Handle門檻硬判洩漏，不宣稱長期soak或持續TCP連線（每請求一連線）。正式runtime、Main及同儕後端不變。Readme.docx延後。

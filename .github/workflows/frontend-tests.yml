@@ -89,3 +89,6 @@ jobs:
       - name: 同程序重複生命週期與資源回收量測
         timeout-minutes: 5
         run: python -m client.qa.load_lifecycle
+      - name: 固定Listener與持續工作階段穩定性量測
+        timeout-minutes: 4
+        run: python -m client.qa.load_sustained
