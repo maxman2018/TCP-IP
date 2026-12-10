@@ -54,3 +54,24 @@ G4：明確批准變更 registry 與 Gateway → 完整 CI / E2E、回退方案�
 ## 5. 下一階段
 
 CONTRACT-READY-001-B：共同契約交付模板及離線檢核工具。工具只檢核格式、完整性與證據欄位，不批准新操作、不連線、不生成臆測封包、不修改 runtime。待正式交付後另行整合。
+
+
+## 6. CONTRACT-READY-001-B｜交付模板與離線工具
+
+複製 [peer_delivery_template.json](contracts/peer_delivery_template.json) 至自己的暫存檔（不要將未審查或真實秘密寫入倉庫）。模板保留七項內部操作，包含現有登入及未來 Server 登出；所有未知項以 null 表示。每項 details 為待確認文字規格，examples 為 request/success/error 三個非空合成 JSON object。若某項不適用，文字規格須解釋原因；範例若無法提供，保持 null 並交由人工確認，不填假資料。模板的 operation 為內部識別，並非要求後端採用同名 wire 欄位。
+
+從倉庫根目錄執行（Windows / Linux 均使用相同 Python 指令）：
+
+```powershell
+python -m client.qa.contract_check client/contracts/peer_delivery_template.json
+````
+
+原始空白模板預期退出 2，不是 CI 或工具失敗；複製並填寫後將參數換成自己的檔案路徑。
+
+| Exit | Status | 意義 |
+|---:|---|---|
+| 0 | COMPLETE_FOR_REVIEW | 結構欄位齊全，可進入人工審查 |
+| 2 | INCOMPLETE | 尚有 null 待補充 |
+| 3 | INVALID | 格式、識別、大小或型態異常 |
+
+工具只檢查結構、固定 inventory 版本、後端 SHA 字串格式、確認引用、限制、操作覆蓋及合成範例聲明；不查證 SHA 是否存在、批准人身分、文字內容正確性、範例符合 schema、秘密或安全性。任何狀態皆 runtime_admission=false。報告只列固定欄位名稱，不回顯交付內容。不建立網路連線、不執行交付程式、不修改檔案或 Gateway。人工共同審查及 G2–G4 仍不可省略。

@@ -465,3 +465,10 @@ SHA b778172a4ff442c8f19c6530a8ba80105d7fbcb9；QA48532371437 Linux149102777463 3
 
 ## CONTRACT-READY-001-A｜既有契約盤點候選
 新增client/contracts/contract_inventory.json、client/CONTRACT_READINESS.md與7項回歸（預期360 Python）。盤點七項內部操作、Type與registry精確對應、既有登入wire欄位與嚴格回應型態、五項pending及本機logout禁止Socket、合成envelope不視為正式登入。inventory僅QA/文件，不由runtime讀取或准入；未知契約不猜測、不自動啟用，G0–G4流程待共同核定與正式交付。保留現有NDJSON/TLS與安全政策，不增加workflow、依賴或正式runtime；Main、同儕後端不變，Readme.docx延後。下一步B交付模板與離線完整性檢核。
+
+
+## CONTRACT-READY-001-A｜遠端限定驗收（2026-12-10）
+SHA 0f663b23a75ade39966f8a7f05511a252f84cd80；QA48533377657 Linux149106278668 360/360 19.349s、Windows149106278018 360/360 26.820s、各7 JS pass；Audit48533377777雙平台success、E2E48533377717四組success，8/8 jobs success。核對QA原始日誌及Audit/E2E job結論，未獨立重算artifacts。HEAD137 entries/135 blobs/3049669 bytes、history81 commits/314 trees/552 blobs/9322749 bytes，四類0 findings、未截斷。
+
+## CONTRACT-READY-001-B｜離線交付模板候選
+新增client/contracts/peer_delivery_template.json、client/qa/contract_check.py、11項測試（預期371 Python）。七項內部操作完整盤點，包含既有login與本機logout未來後端撤銷契約；共同欄位與各操作missing項皆以null初始化，無推定wire規格。固定inventory SHA、後端SHA、共同確認引用、限制、synthetic_examples_only與三種合成JSON範例。離線只讀本機UTF-8 JSON上限128KiB、拒絕重複key/NaN/Infinity、未知欄位/操作/重複操作與不符型態；輸出固定欄位識別，不回顯原始內容。0 COMPLETE_FOR_REVIEW、2 INCOMPLETE、3 INVALID，runtime_admission永遠false。僅結構完整性，不驗證SHA存在、共同確認真偽、範例與schema相容性或秘密偵測，不批准、不連線、不寫檔、不啟用服務；無新workflow/依賴/runtime變更，Main/同儕後端不變。下一步C適配器與錯誤映射準備，Readme.docx延後。
