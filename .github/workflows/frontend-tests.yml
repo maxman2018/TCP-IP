@@ -71,3 +71,6 @@ jobs:
       - name: 本機 TCP 與 TLS 配對效能量測
         timeout-minutes: 2
         run: python -m client.qa.perf_transport
+      - name: TLS context 隔離配對實驗
+        timeout-minutes: 2
+        run: python -m client.qa.perf_context
