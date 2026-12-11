@@ -1,16 +1,19 @@
 #main-sever.py
 import argparse
 import socket
+import asyncio
 import threading
-import json
-import os
 import sys
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
+from pathlib import Path
+SERVER_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT =SERVER_DIR.parent
+for path in (str(PROJECT_ROOT),str(SERVER_DIR)):
+    if path not in sys.path:
+        sys.path.insert(0,path)
 from common.my_utils import send_json,recv_json
+from cogs.login_signup.authr import sign_in,sign_up
 
-bind = ('127.0.0.1',6000)
+
 
 
 def main():
