@@ -3,8 +3,10 @@ import mysql.connector
 from dotenv import load_dotenv 
 import os
 import uuid
+import asyncio
+import aiomysql
 import hashlib
-from cogs.database.db_manager import get_connection
+from cogs.database.db_manager import create_db_pool
 
 
 
@@ -19,7 +21,7 @@ def _hashlib_password(password:str,salt:str | None = None)-> str:
     return f"{salt}${digest}"
         
 
-def sign_up(account:str,password:str) ->dict:
+async def sign_up(account:str,password:str) ->dict:
     #將使用者輸入的資料會進來
     account = (account or "").strip()
     password = password or ""
@@ -27,24 +29,22 @@ def sign_up(account:str,password:str) ->dict:
     if not account or not password:
         return{"ok":False,"msg":"account can't be empty"}
     user_uuid = str(uuid.uuid7())
-    pw_hash =_hashlib_password(password)
+    pw_hash =await asyncio.to_thread(_hashlib_password,password)
     
-    conn = get_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute(
-            "INSERT INTO users(uuid,username,password_hash) VALUES(%s,%s,%s)",
-            (user_uuid,account,pw_hash),
-        )
-        conn.commit()
-        return{"ok":True,"msg":"sign up success","uuid":user_uuid}
-    except mysql.connector.IntegrityError:
-        conn.rollback()
-        return {"ok":False,"msg":"Error,account already exist"}
-    finally:
-        cursor.close()
-        conn.close()
-    #有的話就存到mysql
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cursor:
+            try:
+                await cursor.execute(
+                    "INSERT INTO users(uuid,username,password_hash) VALUES(%s,%s,%s)",
+                    (user_uuid,account,pw_hash),
+                )
+                await conn.commit()
+                return{"ok":True,"msg":"sign up success","uuid":user_uuid}
+            except aiomysql.IntegrityError:
+                await conn.rollback()
+                return {"ok":False,"msg":"Error,account already exist"}
+        
+           
     
 def sign_in(account,password)->dict:
     #如果吻合回傳ok否則就失敗

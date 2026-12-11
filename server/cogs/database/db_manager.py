@@ -1,28 +1,40 @@
 import os 
+import asyncio
 import mysql.connector
 from dotenv import load_dotenv 
+import aiomysql
 
 load_dotenv()
 
-def get_connection():
-    return mysql.connector.connect(
-        host= os.getenv("DB_HOST","127.0.0.1"),
-        port=int(os.getenv("DB_PORT","3306")),
-        user=os.getenv("DB_USER","root"),
-        password=os.getenv("DB_PASSWORD","Max1010101"),
-        database=os.getenv("DB_NAME","auth_db"),
+DB_CONFIG = {
+    "host":"127.0.0.1",
+    "port":3306,
+    "user":"root",
+    "password":"Max1010101",
+    "db":"auth_db",
+    "charset":"utf8mb4",
+    "autocommit":False,
+    
+}
+async def create_db_pool()-> aiomysql.Pool:
+    return await aiomysql.create_pool(
+        minsize = 1,
+        maxsize = 10,
+        **DB_CONFIG,
     )
-def test_connection():
-    conn = get_connection()
+async def test_connection():
+    pool = await create_db_pool()
     try:
-        cursor = conn.cursor()
-        cursor.execute("SELECT DATABASE()")
-        db_name = cursor.fetchone()
-        return True ,db_name[0] if db_name else None
+        async with pool.acquire() as conn :
+            async with conn.cursor() as cur:
+                await cur.execute("SELECT DATABSE()")
+                db_name = await cur.fetchone()
+                return True,db_name[0] if db_name else None
     finally:
-        cursor.close()
-        conn.close()
+        pool.close()
+        await pool.wait_closed()
+       
         
 if __name__ == "__main__":
-    ok,current_db = test_connection()
+    ok,current_db = asyncio.run(test_connection())
     print("connection success!,database:",current_db)
