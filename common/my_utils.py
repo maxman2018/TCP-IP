@@ -1,6 +1,13 @@
 import socket
 import json
 import asyncio
+import sys
+from pathlib import Path
+SERVER_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT =SERVER_DIR.parent
+for path in (str(PROJECT_ROOT),str(SERVER_DIR)):
+    if path not in sys.path:
+        sys.path.insert(0,path)
 
 #===============================
 #   給terminal與frontend用
@@ -9,7 +16,7 @@ import asyncio
 #傳送json
 def send_json(sock:socket.socket,payload:dict)-> None:
     raw_text = (json.dumps(payload,ensure_ascii=False)+"\n")
-    sock.sendall(raw_text).encode('utf-8')
+    sock.sendall((raw_text).encode('utf-8'))
 #接收json
 def recv_json(sock:socket.socket)->dict | None:
     buffer = bytearray()
