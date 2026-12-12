@@ -1,6 +1,5 @@
 import os 
 import asyncio
-import mysql.connector
 from dotenv import load_dotenv 
 import aiomysql
 
@@ -27,7 +26,7 @@ async def test_connection():
     try:
         async with pool.acquire() as conn :
             async with conn.cursor() as cur:
-                await cur.execute("SELECT DATABSE()")
+                await cur.execute("SELECT DATABASE()")
                 db_name = await cur.fetchone()
                 return True,db_name[0] if db_name else None
     finally:
