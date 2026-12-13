@@ -5,12 +5,12 @@ No supplied evidence is executed, fetched or trusted as proof of a test.
 """
 import hashlib
 import json
-from pathlib import Path
 import re
 import sys
 
-from .contract_check import (INVENTORY, INVENTORY_COMMIT, MAX_BYTES, MAX_TEXT,
-                             check_delivery, read_json, reject_constant, unique_object)
+from .contract_check import (INVENTORY, INVENTORY_COMMIT, MAX_TEXT,
+                             check_delivery, read_json)
+from .strict_json import parse_snapshot, read_snapshot
 
 GATES = ("G1", "G2", "G3", "G4")
 TOP = {"schema_version", "scope", "inventory_commit", "delivery_sha256",
@@ -19,15 +19,8 @@ TOP = {"schema_version", "scope", "inventory_commit", "delivery_sha256",
 
 def read_delivery(path):
     """Hash and parse the same bounded byte snapshot, avoiding a double-read race."""
-    path = Path(path)
-    if not path.is_file():
-        raise ValueError("not a file")
-    with path.open("rb") as stream:
-        data = stream.read(MAX_BYTES + 1)
-    if not data or len(data) > MAX_BYTES:
-        raise ValueError("invalid size")
-    document = json.loads(data.decode("utf-8"), object_pairs_hook=unique_object,
-                          parse_constant=reject_constant)
+    data = read_snapshot(path)
+    document = parse_snapshot(data)
     return document, hashlib.sha256(data).hexdigest()
 
 

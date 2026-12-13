@@ -8,10 +8,12 @@ from pathlib import Path
 import re
 import sys
 
+from .strict_json import MAX_BYTES as MAX_BYTES
+from .strict_json import parse_snapshot, read_snapshot
+
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "client" / "contracts" / "contract_inventory.json"
 TEMPLATE = ROOT / "client" / "contracts" / "peer_delivery_template.json"
-MAX_BYTES = 131072
 MAX_TEXT = 4096
 INVENTORY_COMMIT = "0f663b23a75ade39966f8a7f05511a252f84cd80"
 COMMON = ("operation_discriminator", "request_schema", "success_response_schema",
@@ -22,29 +24,9 @@ TOP = {"schema_version", "scope", "inventory_commit", "backend_commit",
        "confirmation_reference", "limitations", "synthetic_examples_only", "operations"}
 
 
-def unique_object(pairs):
-    obj = {}
-    for key, value in pairs:
-        if key in obj:
-            raise ValueError("duplicate key")
-        obj[key] = value
-    return obj
-
-
-def reject_constant(_value):
-    raise ValueError("nonstandard JSON constant")
-
-
 def read_json(path):
-    path = Path(path)
-    if not path.is_file():
-        raise ValueError("not a regular file")
-    with path.open("rb") as stream:
-        data = stream.read(MAX_BYTES + 1)
-    if not data or len(data) > MAX_BYTES:
-        raise ValueError("invalid size")
-    return json.loads(data.decode("utf-8"), object_pairs_hook=unique_object,
-                      parse_constant=reject_constant)
+    # MAX_BYTES remains exposed here for existing QA callers.
+    return parse_snapshot(read_snapshot(path))
 
 
 def expected_operations(inventory):

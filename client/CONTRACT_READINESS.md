@@ -123,3 +123,7 @@ A–D 已通過遠端 CI；固定已驗收產品 SHA ba520eadb8f88a36fb266d85e74
 
 ## LOCAL-003｜限定結案（2026-12-11）
 固定受測產品 ba520eadb8f88a36fb266d85e74a6c5f0bee7fd1：391 Python、7 JS、兩瀏覽器各5、兩 fault probes、九項效能工具、九項人工驗收、38/38 證據一致性，詳見 [LOCAL_003.md](LOCAL_003.md)。Manifest SHA-256 c5e909f6de90deeb26f78a8fd6e741301fd3ab53b6a1021a09c98ff594fa1f14（使用者本機重算，不是獨立原件核對）。CLOSED_LIMITED_WITH_FINDINGS；保留已知 B105、CPU 計時限制、RSS 觀察與正式後端/G1–G4 未驗收界線。結案文件提交不替代受測產品。
+
+
+## 2026-12-14｜C1 離線輸入強化／部分交付準備
+共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc Type1已接入async/MySQL，但尚未共同核定或安全聯合驗收。見 [BACKEND_REVIEW_20261214.md](BACKEND_REVIEW_20261214.md)。現有模板要求七項完整，部分交付不可假填G1；C1後評估版本化逐操作交付/證據，不變更既有格式或Runtime准入。本候選兩離線reader共享131072 bytes、最大容器深度64、數字token256 chars、有限float、拒絕重複解碼鍵與孤立surrogate、固定錯誤；合法繁中及配對Unicode保留。delivery hash/parse同一份bytes。只限可信本地路徑，不是OS sandbox；finite underflow/rounding維持Python語意；不驗證實質契約、不通網路、不批准。新增12 Python tests，待完整CI。
