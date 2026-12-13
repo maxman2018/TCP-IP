@@ -6,6 +6,7 @@ import ssl
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 from client.app import create_app
 from client.tcp_client import BackendError, login_tcp
@@ -158,6 +159,21 @@ class TLSIntegrationTest(unittest.TestCase):
         self.assertEqual(seen, [])
         self.assertEqual(versions, [])
         self.assertIsInstance(errors[0], ProtocolError)
+
+    def test_tls_client_rejects_malformed_success_response(self):
+        # Isolated peer intentionally emits invalid response bytes after a
+        # real verified handshake. Do not change the production encoder.
+        for raw in (b'{"type":1,"ok":false,"ok":true}\n',
+                    b'{"type":1,"ok":true,"extra":1e999}\n',
+                    b'{"type":1,"ok":true,"msg":"\\ud800"}\n'):
+            with self.subTest(raw=raw):
+                with patch("security_transport.tls_server.encode_response", return_value=raw):
+                    with tls_peer(self.context) as (addr, versions, errors):
+                        with self.assertRaises(BackendError) as caught:
+                            self.login(addr)
+                        self.assertEqual(caught.exception.code, "PROTO_JSON")
+                self.assertEqual(errors, [])
+                self.assertEqual(len(versions), 1)
 
     def test_flask_tls_login(self):
         with tls_peer(self.context) as (addr, versions, errors):

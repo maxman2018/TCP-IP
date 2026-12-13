@@ -107,6 +107,85 @@ class TransportTest(unittest.TestCase):
     def test_nonstandard_json(self):
         self.assert_error(b'{"type":1,"ok":true,"extra":NaN}\n', "PROTO_JSON")
 
+    def test_strict_response_rejects_duplicate_decoded_keys(self):
+        for raw in (b'{"type":1,"ok":false,"ok":true}\n',
+                    b'{"type":1,"ok":true,"\\u006f\\u006b":false}\n',
+                    b'{"type":1,"ok":true,"extra":{"x":1,"x":2}}\n'):
+            with self.subTest(raw=raw):
+                self.assert_error(raw, "PROTO_JSON")
+
+    def test_strict_response_rejects_overflow_and_numeric_token_limit(self):
+        for token in (b"1e999", b"-1e999", b"9" * 257, b"0." + b"1" * 255):
+            with self.subTest(length=len(token)):
+                self.assert_error(b'{"type":1,"ok":true,"extra":' + token + b"}\n",
+                                  "PROTO_JSON")
+
+    def test_strict_response_depth_boundary(self):
+        # Outer object counts as one container.
+        def message(depth):
+            return (b'{"type":1,"ok":true,"extra":' + b"[" * depth
+                    + b"0" + b"]" * depth + b"}\n")
+        with peer(response(message(63))) as (addr, _):
+            self.assertTrue(login_tcp(*addr, "demo", "demo"))
+        self.assert_error(message(64), "PROTO_JSON")
+
+    def test_strict_response_rejects_lone_surrogates_in_keys_and_values(self):
+        for raw in (b'{"type":1,"ok":true,"msg":"\\ud800"}\n',
+                    b'{"type":1,"ok":true,"\\udfff":0}\n',
+                    b'{"type":1,"ok":true,"extra":["\\ud800"]}\n'):
+            with self.subTest(raw=raw):
+                self.assert_error(raw, "PROTO_JSON")
+
+    def test_strict_response_preserves_unicode_and_finite_values(self):
+        value = {"type": 1, "ok": True, "msg": "繁體中文🌐",
+                 "extra": {"數字": 1e308, "array": [None, 1.25, False]}}
+        for ascii_only in (True, False):
+            raw = (json.dumps(value, ensure_ascii=ascii_only) + "\n").encode("utf-8")
+            with peer(response(raw)) as (addr, received):
+                self.assertEqual(request_json(*addr, {"type": 1}), value)
+            self.assertEqual(received, [{"type": 1}])
+
+    def test_generic_root_types_remain_adapter_responsibility(self):
+        for value in (None, False, 1.5, "測試", [1, 2]):
+            raw = (json.dumps(value, ensure_ascii=False) + "\n").encode("utf-8")
+            with peer(response(raw)) as (addr, _):
+                self.assertEqual(request_json(*addr, {"type": 1}), value)
+            self.assert_error(raw, "PROTO_LOGIN")
+        self.assert_error(b'{"type":1.0,"ok":true}\n', "PROTO_LOGIN")
+
+    def test_strict_response_error_redacted_and_no_retry(self):
+        raw = b'{"type":1,"ok":true,"private-fixture":1e999}\n'
+        with peer(response(raw)) as (addr, received):
+            with patch("client.transport.socket.create_connection",
+                       wraps=socket.create_connection) as connect:
+                with self.assertRaises(BackendError) as caught:
+                    login_tcp(*addr, "demo", "demo")
+                connect.assert_called_once()
+        self.assertEqual(caught.exception.code, "PROTO_JSON")
+        self.assertEqual(str(caught.exception), "後端回應不是有效 JSON。")
+        self.assertNotIn("private-fixture", str(caught.exception))
+        self.assertTrue(caught.exception.__suppress_context__)
+        self.assertEqual(len(received), 1)
+
+    def test_malformed_success_cannot_create_web_session(self):
+        raw = b'{"type":1,"ok":false,"ok":true}\n'
+        with peer(response(raw)) as (addr, received):
+            app = create_app({"TESTING": True, "WEB_PROFILE": "local",
+                              "BACKEND_MODE": "tcp", "TCP_HOST": addr[0],
+                              "TCP_PORT": addr[1], "TCP_TLS": False,
+                              "TRUSTED_HOSTS": ["localhost"], "TCP_TIMEOUT": 5})
+            web = app.test_client()
+            web.get("/login")
+            with web.session_transaction() as session:
+                csrf = session["csrf"]
+            result = web.post("/login", data={"csrf": csrf, "account": "demo",
+                                              "password": "demo"})
+            self.assertEqual(result.status_code, 503)
+            with web.session_transaction() as session:
+                self.assertNotIn("sid", session)
+            self.assertEqual(web.get("/dashboard").status_code, 302)
+        self.assertEqual(len(received), 1)
+
     def test_wrong_login_type(self):
         self.assert_error(b'{"type":true,"ok":true}\n', "PROTO_LOGIN")
 

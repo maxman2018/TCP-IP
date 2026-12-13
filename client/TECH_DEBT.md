@@ -46,3 +46,5 @@
 - 最新共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 再核對：TD-001已接async認證，敏感日誌及Session/撤銷/授權待驗；TD-002 asyncio與LF、持久連線基礎已建立，TLS/共同大小/期限未定；TD-003 Type+Action已出現，需求澄清但契約未定；TD-004 aiomysql Pool 1–10已實作，硬編碼憑證、最小權限、schema、交易及部署待處理。取代清冊舊快照作現行判讀，P0仍BLOCKED。PRE-A1部分交付候選不解除阻塞。現行統計 BLOCKED4、OPEN4、IN_PROGRESS1、DEFERRED5、MITIGATED3、RESOLVED0。
 
 - 2026-12-14：PRE-A1 2c4b5c166b41689ee4dfea7251e297e580a9cbfc 三workflow/8jobs success，限定分批檢查工具。TD-005仍IN_PROGRESS，TD-012 IN_PROGRESS（C2共用原語候選，C3傳輸邊界未接入）。現行統計 BLOCKED4、OPEN3、IN_PROGRESS2、DEFERRED5、MITIGATED3、RESOLVED0。共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 無新提交，P0不變。
+
+- 2026-12-14：C2 17272fbee0245a9588927308200f3d255842fec7 3workflow/8jobs success，共用原語72 statements、coverage100%（此次報告）；C3-A候選已接Client回應，C3-B仍待。TD-005/012 IN_PROGRESS，P0仍BLOCKED；現行統計 BLOCKED4、OPEN3、IN_PROGRESS2、DEFERRED5、MITIGATED3、RESOLVED0。共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動。

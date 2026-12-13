@@ -8,12 +8,17 @@ import socket
 import ssl
 import time
 
+from security_transport.strict_json import parse_json
+
 from .config import valid_timeout
 from .transport_trace import phase, negotiated
 
 # 位元組上限包含 LF；此處只限制前端，後端須自行實作對應防護。
 MAX_REQUEST = 8192
 MAX_RESPONSE = 65536
+# C3-A：回應解析政策獨立於 QA 與 TLS Server 請求政策。
+MAX_RESPONSE_DEPTH = 64
+MAX_RESPONSE_NUMBER_CHARS = 256
 
 
 class BackendError(Exception):
@@ -77,11 +82,6 @@ def exchange(conn, data, deadline):
         return read_line(conn, deadline)
 
 
-def reject_constant(_value):
-    """拒絕非標準 JSON 數值 NaN、Infinity 與 -Infinity。"""
-    raise ValueError("non-standard JSON constant")
-
-
 def request_json(host, port, payload, timeout=5, *, tls=False,
                  ca_file=None, server_name=None):
     """建立連線、傳送一筆 JSON、回傳解碼後的物件。
@@ -138,7 +138,10 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
     except (ValueError, OverflowError) as exc:
         raise BackendError("通訊設定無效。", code="NET_CONFIG") from exc
 
+    # Framing and size are already enforced by read_line; preserve the
+    # generic JSON root type and leave operation-specific shape to adapters.
     try:
-        return json.loads(line.decode("utf-8"), parse_constant=reject_constant)
-    except (UnicodeError, ValueError, RecursionError) as exc:
-        raise BackendError("後端回應不是有效 JSON。", code="PROTO_JSON") from exc
+        return parse_json(line, max_bytes=MAX_RESPONSE, max_depth=MAX_RESPONSE_DEPTH,
+                          max_number_chars=MAX_RESPONSE_NUMBER_CHARS)
+    except ValueError:
+        raise BackendError("後端回應不是有效 JSON。", code="PROTO_JSON") from None

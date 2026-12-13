@@ -557,3 +557,11 @@ PRE-A1 PASS_LIMITED：固定受測 2c4b5c166b41689ee4dfea7251e297e580a9cbfc（�
 ## TDR-001-C2｜共用 JSON 原語候選
 C2 新增 security_transport/strict_json.py（標準函式庫、無QA/Flask/網路/檔案依賴），移入C1相同解析原語，QA保留本地snapshot與原上限。呼叫端須明示max_bytes、max_depth、max_number_chars，exact int且1至既有安全上限131072/64/256；不同邊界可採更小值，無默認值。UTF-8、重鍵、有限float、數字token、深度、Unicode scalar及固定錯誤；保留合法根型態、LF/空白計入bytes、finite underflow/rounding。不是framing/encoder/schema/授權。C2僅QA已接入共用原語，client/transport.py與security_transport/tls_server.py未改，正式Runtime解碼仍待C3逐邊界相容性驗證；不改wire、大小、期限、TLS或Registry。新增10 Python測試（預期430），新CI待查。
 TD-012 IN_PROGRESS、TD-005 IN_PROGRESS；只改我方client/及security_transport/，不改傳輸runtime、正式Registry、CI、共同後端或其他倉庫。C3待CI，LOCAL-003不重跑。
+
+
+## TDR-001-C2｜PASS_LIMITED（2026-12-14）
+C2 PASS_LIMITED：固定受測 17272fbee0245a9588927308200f3d255842fec7（父 2c4b5c166b41689ee4dfea7251e297e580a9cbfc），QA49151384246、Audit49151384235、E2E49151384221，全3/3 workflows、8/8 jobs success；原始logs兩平台430 Python、各17 JS（0 fail/skip）、四組各6 E2E；Runtime coverage97.18565592374036%，security_transport/strict_json.py 72 statements、module coverage100%（當次branch coverage報告，非安全完備證明），Ruff0、Bandit既有LOW1、8部署依賴0已知漏洞/0 skipped、HEAD/歷史掃描0特徵命中、兩平台LOAD_SUSTAINED MEASURED。未重算artifacts，僅共用原語及QA接入驗收，不代表既有Runtime已全接入、正式後端或LOCAL-004。
+
+## TDR-001-C3-A｜Client回應候選
+C3-A候選：client/transport.py的明文TCP與已驗證TLS共用回應解碼改用security_transport.strict_json.parse_json；明示65536 bytes（含LF）、容器深度64、數字token256 chars；拒重複解碼鍵、非有限float/指數溢位、非法surrogate、超限深度/數字。保留UTF-8 JSON+LF、read_line大小/EOF/期限、原request encoder、TLS憑證及無降級/重試、generic JSON root型態；login仍自行檢查精確type/ok，合法額外欄位保留。解析失敗固定PROTO_JSON、from None抑制原始例外顯示（不承諾清除Python context）；未改TLS Server request parser、共同Server/Registry。新增8 TCP及1 TLS test methods（預期439 Python），包含真正loopback、已驗證TLS異常success、Web 503/no session、合法Unicode與有限數、錯誤遮蔽、原根型態。測試中的TLS peer僅patch合成encoder以發出異常bytes，不修改正式encoder。新增安全限制會拒絕原先接受的超深/超長數值/重鍵資料；後端共同政策待確認。
+TD-005/012 IN_PROGRESS，四P0 BLOCKED；共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 無新提交。新CI待查，C3-B未改；保留CI、歷史證據、共同後端與其他倉庫。
