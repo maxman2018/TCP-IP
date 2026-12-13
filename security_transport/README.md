@@ -69,3 +69,7 @@ SEC-001-PRE：固定公開合成測試帳密集中至 demo_auth.py；正式 TCP/
 ## TDR-001-C2｜共用 JSON 原語候選（2026-12-14）
 C2 新增 security_transport/strict_json.py（標準函式庫、無QA/Flask/網路/檔案依賴），移入C1相同解析原語，QA保留本地snapshot與原上限。呼叫端須明示max_bytes、max_depth、max_number_chars，exact int且1至既有安全上限131072/64/256；不同邊界可採更小值，無默認值。UTF-8、重鍵、有限float、數字token、深度、Unicode scalar及固定錯誤；保留合法根型態、LF/空白計入bytes、finite underflow/rounding。不是framing/encoder/schema/授權。C2僅QA已接入共用原語，client/transport.py與security_transport/tls_server.py未改，正式Runtime解碼仍待C3逐邊界相容性驗證；不改wire、大小、期限、TLS或Registry。新增10 Python測試（預期430），新CI待查。
 共用parser不讀檔、不連線、不處理NDJSON分隔或任意handler；由各呼叫端負責政策及錯誤映射。C3前不宣稱TLS Server已啟用此政策。
+
+## C3-B｜獨立TLS請求嚴格解析候選（2026-12-14）
+C3-B候選：security_transport/tls_server.py receive_request在既有LF framing與8192 bytes上限後，以共用parse_json(bytes(data))、深度64、數字token256 chars解析；拒重鍵（含Unicode等價鍵）、非有限數與溢位、孤立surrogate、非法UTF-8及超限深度/數字。維持object根型態、ProtocolError固定訊息、from None抑制原解析例外顯示；異常不進handler。保留原reject_constant名稱作共用原語相容性re-export（非實際解碼路徑），避免舊匯入失效。不改TLS驗證、I/O期限、關閉、單次請求、encoder、合法封包及業務欄位。perf_transport的合成明文receive_request亦使用此安全政策。新增7項真實驗證TLS loopback測試，含零handler、固定錯誤、合法繁中/emoji、精確8192 bytes含LF、容器64層與數字256字元邊界；預期447 Python/17 JS/各6 E2E，待CI。
+不變更共同server/common；未接入同儕async持久連線。C3-D回應encoder一致性另行驗收。

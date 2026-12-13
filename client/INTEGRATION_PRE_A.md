@@ -49,3 +49,6 @@ PRE-A2仍待同儕確認；PRE-A3先盤點現行測試：test_transport.py已有
 
 ## PRE-A3 可獨立補強／C3-A候選（2026-12-14）
 C2 PASS_LIMITED（17272fbee0245a9588927308200f3d255842fec7，8/8 jobs）。C3-A新增9項loopback/TLS/Web回應測試方法：重鍵、溢位、深度、Unicode、generic root/精確type、無重送、異常success不建立sid。候選待CI；這是我方隔離資產，並非正式G2/G3。共同後端DB、Session/revocation、register仍待交付；不更改正式Registry。
+
+## C3-B 隔離請求負向案例（2026-12-14）
+C3-A-R1 PASS_LIMITED（86696ffa2c219c37879640c53faa17c328d13784，8/8 jobs）；C3-B新增7項TLS請求測試，異常資料在handler前拒絕，候選待CI。依使用者批准追加HTTP及encoder邊界；仍非正式後端或G1–G4驗收。共同Type/Action/Session/TLS/DB契約待交付。

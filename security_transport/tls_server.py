@@ -8,9 +8,14 @@ import math
 import ssl
 import time
 
+from .strict_json import parse_json, reject_constant as reject_constant
+
 # 與 NET-001 相同的位元組限制（包含 LF）。
 MAX_REQUEST = 8192
 MAX_RESPONSE = 65536
+# C3-B：入站請求政策；不改 framing、handler 或回應編碼。
+MAX_REQUEST_DEPTH = 64
+MAX_REQUEST_NUMBER_CHARS = 256
 
 
 class ProtocolError(Exception):
@@ -37,11 +42,6 @@ def remaining(deadline):
     return seconds
 
 
-def reject_constant(_value):
-    """拒絕 NaN / Infinity 等非標準 JSON 常數。"""
-    raise ValueError("non-standard JSON constant")
-
-
 def receive_request(conn, deadline):
     """讀取一筆 UTF-8 JSON 物件，以 LF 為邊界，拒絕超限及不完整資料。"""
     data = bytearray()
@@ -60,9 +60,11 @@ def receive_request(conn, deadline):
         if len(data) >= MAX_REQUEST:
             raise ProtocolError("request too large")
     try:
-        value = json.loads(data.decode("utf-8"), parse_constant=reject_constant)
-    except (UnicodeError, ValueError, RecursionError) as exc:
-        raise ProtocolError("invalid JSON request") from exc
+        value = parse_json(bytes(data), max_bytes=MAX_REQUEST,
+                           max_depth=MAX_REQUEST_DEPTH,
+                           max_number_chars=MAX_REQUEST_NUMBER_CHARS)
+    except ValueError:
+        raise ProtocolError("invalid JSON request") from None
     if not isinstance(value, dict):
         raise ProtocolError("request must be a JSON object")
     return value
