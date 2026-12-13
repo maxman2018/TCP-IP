@@ -20,7 +20,7 @@ from client.qa.perf_transport import (
     REQUEST, RESPONSE, ROUNDS, SAMPLES, WARMUP, TIMEOUT, peer,
 )
 from client.qa.secret_scan import ROOT
-from client.transport import encode_request, exchange, reject_constant, remaining
+from client.transport import decode_response, encode_request, exchange, remaining
 from client.transport_trace import TLS_VERSIONS
 from security_transport.dev_certificates import generate
 from security_transport.tls_server import server_context
@@ -64,7 +64,7 @@ def round_trip(address, ca, reused=None):
             version = conn.version()
             require(version in TLS_VERSIONS and not conn.session_reused)
             line = exchange(conn, data, deadline)
-    reply = json.loads(line.decode("utf-8"), parse_constant=reject_constant)
+    reply = decode_response(line)
     elapsed = time.perf_counter_ns() - started
     require(reply == RESPONSE)
     result = {"total": elapsed, "handshake": handshake_ns}

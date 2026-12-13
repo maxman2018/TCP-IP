@@ -9,13 +9,17 @@ from unittest.mock import Mock, patch
 
 from client.qa import perf_context as perf
 from client.qa.perf_baseline import BenchmarkIncomplete
+from client.transport import BackendError, decode_response
 from security_transport.dev_certificates import generate
 from security_transport.tls_server import server_context
 
 
 class ContextBenchmarkTest(unittest.TestCase):
     def test_real_paired_rounds_without_session_resumption(self):
-        result = perf.collect(rounds=2, samples=2, warmup=1)
+        with patch.object(perf, "decode_response", wraps=decode_response) as decode:
+            result = perf.collect(rounds=2, samples=2, warmup=1)
+        # Both modes and warmup must exercise the actual runtime policy.
+        self.assertEqual(decode.call_count, 12)
         self.assertEqual(result["requests_per_mode"], 6)
         self.assertEqual(len(result["rounds"]), 2)
         self.assertIs(result["session_resumption"], False)
@@ -29,6 +33,21 @@ class ContextBenchmarkTest(unittest.TestCase):
                 for values in phases.values():
                     self.assertEqual(values["samples"], 2)
                     self.assertGreaterEqual(values["min_us"], 0)
+
+    def test_context_experiment_rejects_invalid_json_response(self):
+        """Real verified TLS in both modes; a malformed response is not a sample."""
+        invalid = b'{"type":"benchmark","answer":"TCP","answer":"duplicate"}\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            ca, cert, key = generate(Path(tmp) / "server")
+            context = server_context(cert, key)
+            for reused in (None, perf.verified_context(ca)):
+                with self.subTest(reused=reused is not None):
+                    with patch("security_transport.tls_server.encode_response", return_value=invalid):
+                        with perf.peer(context, 1) as (address, versions):
+                            with self.assertRaises(BackendError) as caught:
+                                perf.round_trip(address, ca, reused)
+                            self.assertEqual(caught.exception.code, "PROTO_JSON")
+                    self.assertEqual(len(versions), 1)
 
     def test_insecure_context_and_external_address_rejected_before_connection(self):
         insecure = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

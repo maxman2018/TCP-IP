@@ -82,6 +82,21 @@ def exchange(conn, data, deadline):
         return read_line(conn, deadline)
 
 
+def decode_response(line):
+    """Decode the bounded response snapshot returned by read_line/exchange.
+
+    Framing is the receiver's responsibility. Preserve generic JSON root
+    types and leave operation-specific shape validation to the adapter.
+    Both the normal client and isolated TLS context experiment use this
+    same policy and error mapping.
+    """
+    try:
+        return parse_json(line, max_bytes=MAX_RESPONSE, max_depth=MAX_RESPONSE_DEPTH,
+                          max_number_chars=MAX_RESPONSE_NUMBER_CHARS)
+    except ValueError:
+        raise BackendError("後端回應不是有效 JSON。", code="PROTO_JSON") from None
+
+
 def request_json(host, port, payload, timeout=5, *, tls=False,
                  ca_file=None, server_name=None):
     """建立連線、傳送一筆 JSON、回傳解碼後的物件。
@@ -138,10 +153,4 @@ def request_json(host, port, payload, timeout=5, *, tls=False,
     except (ValueError, OverflowError) as exc:
         raise BackendError("通訊設定無效。", code="NET_CONFIG") from exc
 
-    # Framing and size are already enforced by read_line; preserve the
-    # generic JSON root type and leave operation-specific shape to adapters.
-    try:
-        return parse_json(line, max_bytes=MAX_RESPONSE, max_depth=MAX_RESPONSE_DEPTH,
-                          max_number_chars=MAX_RESPONSE_NUMBER_CHARS)
-    except ValueError:
-        raise BackendError("後端回應不是有效 JSON。", code="PROTO_JSON") from None
+    return decode_response(line)
