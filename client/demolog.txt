@@ -540,3 +540,11 @@ TD-014 MITIGATED，保留實機/正式整合限制。
 
 ## BACKEND-REVIEW-20261214 / TDR-001-C1候選
 共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc（7新提交）；Type1接入async/MySQL，Type2–4未完成，P0仍BLOCKED；已記錄不含憑證原值的安全差距、Python3.14與Type4衝突、分批Type1 G1/G2準備優先路線；上游repo/branches 404。C1兩離線reader共用strict_json：131072 bytes、depth64、number token256、有限float、拒重鍵/孤立surrogate、同snapshot hash、固定錯誤；12新增Python測試、預期404 Python/17 JS/各6 E2E。未改Runtime/CI/main/server/common/protocol/Registry，無實際DB/網路測試；TD-005 IN_PROGRESS、C1待CI。詳見BACKEND_REVIEW_20261214.md；不重跑LOCAL-003。
+
+
+## TDR-001-C1｜PASS_LIMITED（2026-12-14）
+C1 PASS_LIMITED：固定受測 adac439cef79e268897488f92f7c33d0f60d003f（父 25a8925ee60763ddc3725eb226a1c21ab70bb59d）。QA49148512378、Audit49148512315、E2E49148512318，3/3 workflows、8/8 jobs success；本次重新查核原始logs：Windows/Linux各404 Python、各17 JS（0 fail/skip）、四組各6 E2E，Runtime coverage 97.02922855773838%、Ruff0、Bandit1既有LOW B105、當次依賴無已知漏洞、HEAD/歷史秘密特徵0命中、兩平台LOAD_SUSTAINED MEASURED；8部署依賴數依v5.0交接（未重算artifacts）。限定離線C1，不代表Runtime JSON、LOCAL-004或正式後端驗收。
+
+## INTEGRATION-001-PRE-A1｜v5.0 分批交付候選
+2026-12-14 使用者 v5.0 澄清：Type 4 — Password Generation and Cryptographic Tools。密碼生成器本來即與加密工具搭配，AES與密碼生成並非衝突；取代前次衝突判斷、保留歷史。研究候選為 password generation、AES key generation、encryption、decryption、key derivation；AES-GCM、CSPRNG、Nonce唯一性、KDF、敏感資料不落地可作安全評估，模式、金鑰格式、KDF參數及wire均待共同核定。不將密碼直接當AES key，不新增正式操作或API；password/generate仍pending_contract，TD-003仍BLOCKED。
+共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動，再核對後端關鍵原始碼，不複製憑證、不執行後端。新增partial_check.py、兩份Type1 v2模板、16 Python測試與INTEGRATION_PRE_A.md；v1、inventory、Runtime及Registry不改。固定明示scope、backend SHA、原始bytes digest、逐操作G1–G4、拒跨操作reference重用及INVALID前綴清除；所有報告runtime_admission=false。A2靜態範例已整理，A3矩陣NOT_RUN；預期420 Python/17 JS/各6 E2E，新CI待查。四P0仍BLOCKED，TD-005 IN_PROGRESS，LOCAL-003不重跑，C2/C3/D/E/F/G待下一檢查點。

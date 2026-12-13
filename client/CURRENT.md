@@ -35,3 +35,8 @@ TD-007 MITIGATED（入口提示已驗收，F及共同CLI協調尚待）；TD-014
 
 B2 固定受測 25a8925ee60763ddc3725eb226a1c21ab70bb59d：QA48612736268、Audit48612736311、E2E48612736272，全3/3 workflows、8/8 jobs success。原始 log 核對兩平台392 Python、各17 JS（0 fail/skip）、四組各6 E2E（含 malformed response/no replay）、覆蓋率97.02922855773838%、Ruff0、既有Bandit LOW1、HEAD/歷史掃描0命中。未重算 artifacts，未獨立實機/BFCache/正式後端驗收。
 TD-014 MITIGATED（合成UI遠端驗收，實機與正式原稿仍待）；TD-005 IN_PROGRESS（C1候選）。共同main最新 b5598e592b62c112df25c33e7f7c76fadf7d9cdc，新增7提交，Type1已接async/MySQL，仍有P0。詳見 [BACKEND_REVIEW_20261214.md](BACKEND_REVIEW_20261214.md)（取代上方舊main觀測作最新參考，非正式交付）；Type1分批整合準備優先，未改Registry。
+
+## v5.0｜C1 結案及 PRE-A1 候選（2026-12-14）
+C1 PASS_LIMITED：固定受測 adac439cef79e268897488f92f7c33d0f60d003f（父 25a8925ee60763ddc3725eb226a1c21ab70bb59d）。QA49148512378、Audit49148512315、E2E49148512318，3/3 workflows、8/8 jobs success；本次重新查核原始logs：Windows/Linux各404 Python、各17 JS（0 fail/skip）、四組各6 E2E，Runtime coverage 97.02922855773838%、Ruff0、Bandit1既有LOW B105、當次依賴無已知漏洞、HEAD/歷史秘密特徵0命中、兩平台LOAD_SUSTAINED MEASURED；8部署依賴數依v5.0交接（未重算artifacts）。限定離線C1，不代表Runtime JSON、LOCAL-004或正式後端驗收。
+共同main live仍為 b5598e592b62c112df25c33e7f7c76fadf7d9cdc，再次靜態核對Server/Utils/DB/Auth/requirements/protocol，未執行或同步。2026-12-14 使用者 v5.0 澄清：Type 4 — Password Generation and Cryptographic Tools。密碼生成器本來即與加密工具搭配，AES與密碼生成並非衝突；取代前次衝突判斷、保留歷史。研究候選為 password generation、AES key generation、encryption、decryption、key derivation；AES-GCM、CSPRNG、Nonce唯一性、KDF、敏感資料不落地可作安全評估，模式、金鑰格式、KDF參數及wire均待共同核定。不將密碼直接當AES key，不新增正式操作或API；password/generate仍pending_contract，TD-003仍BLOCKED。
+現行任務 [INTEGRATION_PRE_A.md](INTEGRATION_PRE_A.md)：PRE-A1 v2分批交付/逐操作證據候選待CI；A2靜態候選說明已整理、A3測試矩陣NOT_RUN。C1已限定結案，TD-005 IN_PROGRESS（待C2/C3）、TD-001～004仍BLOCKED；其餘狀態不變。以本節取代上方舊候選狀態。先PRE-A1 CI，再補適用隔離測試與C2/C3/D/E/F/G；若正式交付先評估INTEGRATION-001。LOCAL-003不重跑。

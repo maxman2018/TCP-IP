@@ -156,3 +156,7 @@ python -m client.app
 
 ## 11. CONTRACT-READY-001-A｜最新整合準備入口（2026-12-10）
 前述單次Server與早期CI描述屬歷史基準，不視為最新Main。後端尚未正式交付；以 [CONTRACT_READINESS.md](CONTRACT_READINESS.md) 及 [唯讀契約盤點](contracts/contract_inventory.json) 管理目前相容基準、未知項與整合准入。不得以合成API或Main開發原型自動啟用正式操作。
+
+## v5.0｜Type 4 與分批整合（2026-12-14）
+2026-12-14 使用者 v5.0 澄清：Type 4 — Password Generation and Cryptographic Tools。密碼生成器本來即與加密工具搭配，AES與密碼生成並非衝突；取代前次衝突判斷、保留歷史。研究候選為 password generation、AES key generation、encryption、decryption、key derivation；AES-GCM、CSPRNG、Nonce唯一性、KDF、敏感資料不落地可作安全評估，模式、金鑰格式、KDF參數及wire均待共同核定。不將密碼直接當AES key，不新增正式操作或API；password/generate仍pending_contract，TD-003仍BLOCKED。
+共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 已接async Type1與DB pool，現有login wire靜態相容，未聯合驗收。Flask維持同步短連線，Chat Transport另設；不替換既有transport，不降級TLS。先Type1分批準備，詳見 [INTEGRATION_PRE_A.md](INTEGRATION_PRE_A.md)。

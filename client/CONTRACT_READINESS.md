@@ -127,3 +127,7 @@ A–D 已通過遠端 CI；固定已驗收產品 SHA ba520eadb8f88a36fb266d85e74
 
 ## 2026-12-14｜C1 離線輸入強化／部分交付準備
 共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc Type1已接入async/MySQL，但尚未共同核定或安全聯合驗收。見 [BACKEND_REVIEW_20261214.md](BACKEND_REVIEW_20261214.md)。現有模板要求七項完整，部分交付不可假填G1；C1後評估版本化逐操作交付/證據，不變更既有格式或Runtime准入。本候選兩離線reader共享131072 bytes、最大容器深度64、數字token256 chars、有限float、拒絕重複解碼鍵與孤立surrogate、固定錯誤；合法繁中及配對Unicode保留。delivery hash/parse同一份bytes。只限可信本地路徑，不是OS sandbox；finite underflow/rounding維持Python語意；不驗證實質契約、不通網路、不批准。新增12 Python tests，待完整CI。
+
+## v5.0｜分批交付與 Type 4 澄清（2026-12-14）
+2026-12-14 使用者 v5.0 澄清：Type 4 — Password Generation and Cryptographic Tools。密碼生成器本來即與加密工具搭配，AES與密碼生成並非衝突；取代前次衝突判斷、保留歷史。研究候選為 password generation、AES key generation、encryption、decryption、key derivation；AES-GCM、CSPRNG、Nonce唯一性、KDF、敏感資料不落地可作安全評估，模式、金鑰格式、KDF參數及wire均待共同核定。不將密碼直接當AES key，不新增正式操作或API；password/generate仍pending_contract，TD-003仍BLOCKED。
+PRE-A1候選 v2 partial_check、兩份Type1草案；v1不變。明示scope與完全相符的operation集合，單/多操作，固定backend SHA及原始bytes hash；逐操作G1–G4、不同操作獨立reference，INVALID批次不輸出進階紀錄，not_delivered不視為完成；完整結構不等於批准。詳見 [INTEGRATION_PRE_A.md](INTEGRATION_PRE_A.md)。C1 PASS_LIMITED，PRE-A1待CI；A2/A3非正式驗收。

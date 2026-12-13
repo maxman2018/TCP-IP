@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "scope": "partial_integration_evidence_for_review",
+  "inventory_commit": "0f663b23a75ade39966f8a7f05511a252f84cd80",
+  "delivery_sha256": null,
+  "backend_commit": null,
+  "operations": [
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "login",
+      "gates": {
+        "G1": {
+          "result": null,
+          "reference": null
+        },
+        "G2": {
+          "result": null,
+          "reference": null
+        },
+        "G3": {
+          "result": null,
+          "reference": null
+        },
+        "G4": {
+          "result": null,
+          "reference": null
+        }
+      }
+    },
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "register",
+      "gates": {
+        "G1": {
+          "result": null,
+          "reference": null
+        },
+        "G2": {
+          "result": null,
+          "reference": null
+        },
+        "G3": {
+          "result": null,
+          "reference": null
+        },
+        "G4": {
+          "result": null,
+          "reference": null
+        }
+      }
+    }
+  ],
+  "delivery_scope": [
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "login"
+    },
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "register"
+    }
+  ]
+}

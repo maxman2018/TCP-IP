@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "scope": "peer_partial_delivery_for_review",
+  "inventory_commit": "0f663b23a75ade39966f8a7f05511a252f84cd80",
+  "backend_commit": null,
+  "confirmation_reference": null,
+  "limitations": null,
+  "synthetic_examples_only": null,
+  "operations": [
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "login",
+      "details": {
+        "operation_discriminator": null,
+        "request_schema": null,
+        "success_response_schema": null,
+        "error_response_schema": null,
+        "authorization": null,
+        "connection_lifecycle": null,
+        "timeouts_and_retry": null,
+        "data_and_logging_policy": null,
+        "backend_session_contract": null,
+        "production_tls_acceptance": null
+      },
+      "examples": {
+        "request": null,
+        "success": null,
+        "error": null
+      }
+    },
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "register",
+      "details": {
+        "operation_discriminator": null,
+        "request_schema": null,
+        "success_response_schema": null,
+        "error_response_schema": null,
+        "authorization": null,
+        "connection_lifecycle": null,
+        "timeouts_and_retry": null,
+        "data_and_logging_policy": null,
+        "duplicate_account_policy": null,
+        "password_storage_policy": null
+      },
+      "examples": {
+        "request": null,
+        "success": null,
+        "error": null
+      }
+    }
+  ],
+  "delivery_scope": [
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "login"
+    },
+    {
+      "type": 1,
+      "service": "auth",
+      "operation": "register"
+    }
+  ]
+}
