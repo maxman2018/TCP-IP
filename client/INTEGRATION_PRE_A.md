@@ -42,3 +42,7 @@ python -m client.qa.partial_check client/contracts/partial_delivery_type1_templa
 | 未授權操作、UUID冒充Token、登出後撤銷 | 預設拒絕、跨使用者隔離、uuid不授權；待正式Session契約 |
 
 可先複用現有隔離adapter/transport/QA案例，再補Type1專屬缺口。PRE-A3目前NOT_RUN，既有合成通過不移植為正式G2/G3。G1–G4需要實質獨立證據與批准。若後端尚未正式交付，先完成C2/C3、D、E、F、G；若提前交付則在固定安全檢查點切換。禁止公開部署、未核定Socket及真實DB連線。
+
+## PRE-A1 限定驗收／獨立維修續行（2026-12-14）
+PRE-A1 PASS_LIMITED：固定受測 2c4b5c166b41689ee4dfea7251e297e580a9cbfc（父 adac439cef79e268897488f92f7c33d0f60d003f），QA49150673625、Audit49150673547、E2E49150673572，全3/3 workflows、8/8 jobs success；原始logs核對兩平台420 Python、各17 JS（0 fail/skip）、四組各6 E2E、Runtime coverage97.02922855773838%、Ruff0、Bandit既有LOW1、當次依賴0已知漏洞、HEAD/歷史掃描0特徵命中、兩平台LOAD_SUSTAINED MEASURED。未重算全部artifacts。僅離線分批工具，不代表正式G1/G2/G3/G4、MySQL或LOCAL-004。
+PRE-A2仍待同儕確認；PRE-A3先盤點現行測試：test_transport.py已有精確login封包、拒絕、fragment/EOF、size、invalid JSON/UTF8/NaN、bool Type、ok型態、timeout與TLS不降級；test_tls.py已有CA/hostname/expired、明文拒絕及異常請求；test_contract_inventory.py已有pending/local零連線、legacy回應精確bool與不信任msg；C1已有離線重鍵/深度/Unicode/overflow。這些是既有資產，不是新後端驗收。註冊DB語意、共同session/uuid與撤銷、非整數request Type、認證限流及並行等仍待共同規格；C3補Runtime嚴格JSON負向測試。正式PRE-A3/G1–G4未執行或批准。C2/C3優先並保持分批工具可用，無需停工。

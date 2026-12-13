@@ -65,3 +65,7 @@ TLS-001 程式基準 40c36b2fbc01d0e9ca07c151b00eadcb575fc9f8：GitHub Actions r
 TLS-002 程式基準 fc544728c34b1354a17efb94bdbd67b48bf5e4e9：GitHub Actions run 48121390480，Windows/Linux Python 3.13 各 Ran 67 tests / OK。新增真實 HTTP 至 TLS 合成後端登入、憑證失敗階段觀測、資料隔離及正常停止清理驗證；不代表正式後端或期末全功能驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48121390480)。
 
 SEC-001-PRE：固定公開合成測試帳密集中至 demo_auth.py；正式 TCP/TLS 服務不應匯入該模組。展示協定不變，待 CI；不得以本機 fixture 取代正式後端身分驗證。
+
+## TDR-001-C2｜共用 JSON 原語候選（2026-12-14）
+C2 新增 security_transport/strict_json.py（標準函式庫、無QA/Flask/網路/檔案依賴），移入C1相同解析原語，QA保留本地snapshot與原上限。呼叫端須明示max_bytes、max_depth、max_number_chars，exact int且1至既有安全上限131072/64/256；不同邊界可採更小值，無默認值。UTF-8、重鍵、有限float、數字token、深度、Unicode scalar及固定錯誤；保留合法根型態、LF/空白計入bytes、finite underflow/rounding。不是framing/encoder/schema/授權。C2僅QA已接入共用原語，client/transport.py與security_transport/tls_server.py未改，正式Runtime解碼仍待C3逐邊界相容性驗證；不改wire、大小、期限、TLS或Registry。新增10 Python測試（預期430），新CI待查。
+共用parser不讀檔、不連線、不處理NDJSON分隔或任意handler；由各呼叫端負責政策及錯誤映射。C3前不宣稱TLS Server已啟用此政策。

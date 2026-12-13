@@ -548,3 +548,12 @@ C1 PASS_LIMITED：固定受測 adac439cef79e268897488f92f7c33d0f60d003f（父 25
 ## INTEGRATION-001-PRE-A1｜v5.0 分批交付候選
 2026-12-14 使用者 v5.0 澄清：Type 4 — Password Generation and Cryptographic Tools。密碼生成器本來即與加密工具搭配，AES與密碼生成並非衝突；取代前次衝突判斷、保留歷史。研究候選為 password generation、AES key generation、encryption、decryption、key derivation；AES-GCM、CSPRNG、Nonce唯一性、KDF、敏感資料不落地可作安全評估，模式、金鑰格式、KDF參數及wire均待共同核定。不將密碼直接當AES key，不新增正式操作或API；password/generate仍pending_contract，TD-003仍BLOCKED。
 共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動，再核對後端關鍵原始碼，不複製憑證、不執行後端。新增partial_check.py、兩份Type1 v2模板、16 Python測試與INTEGRATION_PRE_A.md；v1、inventory、Runtime及Registry不改。固定明示scope、backend SHA、原始bytes digest、逐操作G1–G4、拒跨操作reference重用及INVALID前綴清除；所有報告runtime_admission=false。A2靜態範例已整理，A3矩陣NOT_RUN；預期420 Python/17 JS/各6 E2E，新CI待查。四P0仍BLOCKED，TD-005 IN_PROGRESS，LOCAL-003不重跑，C2/C3/D/E/F/G待下一檢查點。
+
+
+## INTEGRATION-001-PRE-A1｜PASS_LIMITED（2026-12-14）
+PRE-A1 PASS_LIMITED：固定受測 2c4b5c166b41689ee4dfea7251e297e580a9cbfc（父 adac439cef79e268897488f92f7c33d0f60d003f），QA49150673625、Audit49150673547、E2E49150673572，全3/3 workflows、8/8 jobs success；原始logs核對兩平台420 Python、各17 JS（0 fail/skip）、四組各6 E2E、Runtime coverage97.02922855773838%、Ruff0、Bandit既有LOW1、當次依賴0已知漏洞、HEAD/歷史掃描0特徵命中、兩平台LOAD_SUSTAINED MEASURED。未重算全部artifacts。僅離線分批工具，不代表正式G1/G2/G3/G4、MySQL或LOCAL-004。
+共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動；A2待確認/A3正式NOT_RUN，四P0 BLOCKED。
+
+## TDR-001-C2｜共用 JSON 原語候選
+C2 新增 security_transport/strict_json.py（標準函式庫、無QA/Flask/網路/檔案依賴），移入C1相同解析原語，QA保留本地snapshot與原上限。呼叫端須明示max_bytes、max_depth、max_number_chars，exact int且1至既有安全上限131072/64/256；不同邊界可採更小值，無默認值。UTF-8、重鍵、有限float、數字token、深度、Unicode scalar及固定錯誤；保留合法根型態、LF/空白計入bytes、finite underflow/rounding。不是framing/encoder/schema/授權。C2僅QA已接入共用原語，client/transport.py與security_transport/tls_server.py未改，正式Runtime解碼仍待C3逐邊界相容性驗證；不改wire、大小、期限、TLS或Registry。新增10 Python測試（預期430），新CI待查。
+TD-012 IN_PROGRESS、TD-005 IN_PROGRESS；只改我方client/及security_transport/，不改傳輸runtime、正式Registry、CI、共同後端或其他倉庫。C3待CI，LOCAL-003不重跑。
