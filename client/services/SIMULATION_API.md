@@ -57,3 +57,6 @@ SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions
 ## DEV-002（可選診斷）
 
 可使用 `python -m client.sim_demo --developer` 與獨立 DEVELOPER_TOKEN 開啟本機唯讀診斷。只回傳固定操作名稱、延遲、實際 TLS 版本及合成狀態總量，非正式 Server 資訊。詳見 [Developer API](../developer/README.md)。
+
+## C3-C｜HTTP JSON 入站候選（2026-12-14）
+C3-C候選：僅合成HTTP入口client/services/sim_http.py改讀原始UTF-8 bytes並共用parse_json，保留application/json與application/*+json MIME、CSRF前置、object、SIM_INPUT/400與BODY_LIMIT/413、Session/權限及觀測。維持8192 bytes/深度64/數字token256；拒重鍵、非有限數、溢位、非法surrogate/UTF-8、超限及非object。對WSGI input_terminated stream使用request-local limit+1 sentinel（最多8193 bytes）辨識恰好8192有效前綴後的超限資料，未標示terminated且無長度的stream依WSGI安全空輸入處理；信任WSGI framing，非HTTP伺服器級request smuggling/慢速連線防護。未改正式Flask、TCP encoder或共同後端。新增9 Python測試（預期456），含兩種body大小、原始重鍵、CSRF/權限、零adapter、合法Unicode、無Session/無回顯。待CI；HTTP body上限不保證加上wire envelope後仍在TCP 8192 bytes內，現有傳輸限制保留。

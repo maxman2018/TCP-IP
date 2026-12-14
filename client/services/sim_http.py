@@ -10,7 +10,9 @@ from threading import Lock
 from time import monotonic
 
 from flask import Flask, abort, jsonify, make_response, render_template, request, session
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
+
+from security_transport.strict_json import parse_json
 
 from ..auth_state import new_session_id, SessionCapacityError
 from ..developer import init_developer
@@ -23,6 +25,9 @@ from ..transport import BackendError
 
 SESSION_SECONDS = 1800
 SESSION_LIMIT = 100
+JSON_BODY_LIMIT = 8192
+JSON_BODY_DEPTH = 64
+JSON_NUMBER_CHARS = 256
 ERROR_STATUS = {"SIM_INPUT": 400, "SIM_AUTH": 401, "SIM_UNKNOWN": 404,
                 "SIM_ACCOUNT_EXISTS": 409, "SIM_CAPACITY": 503}
 
@@ -82,7 +87,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
     app.config.update(DEBUG=False, SECRET_KEY=secrets.token_hex(32),
                       SESSION_COOKIE_NAME="tcpip_sim_session",
                       SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
-                      SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=8192,
+                      SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=JSON_BODY_LIMIT,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
     init_security_events(app)
     store = BrowserSessions()
@@ -194,7 +199,28 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         if (request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site"
                 or not expected or not secrets.compare_digest(expected.encode(), supplied.encode())):
             return failure("SIM_CSRF", 403)
-        arguments = request.get_json(silent=True)
+        # Inspect original UTF-8 bytes, not Flask's already-decoded dict:
+        # a duplicate key would otherwise disappear before TCP validation.
+        if not request.is_json:
+            return failure("SIM_INPUT", 400)
+        limit = min(JSON_BODY_LIMIT, app.config["MAX_CONTENT_LENGTH"])
+        try:
+            # WSGI-terminated streams may have no trustworthy length header.
+            # Read at most one sentinel byte beyond the policy, so an exact
+            # limit-sized JSON prefix cannot hide trailing excess data.
+            if request.environ.get("wsgi.input_terminated"):
+                request.max_content_length = limit + 1
+            raw = request.get_data(cache=False)
+            if len(raw) > limit:
+                raise RequestEntityTooLarge()
+            arguments = parse_json(raw, max_bytes=limit,
+                                   max_depth=JSON_BODY_DEPTH,
+                                   max_number_chars=JSON_NUMBER_CHARS)
+        except RequestEntityTooLarge:
+            record_security_event(app, "BODY_LIMIT")
+            raise
+        except ValueError:
+            return failure("SIM_INPUT", 400)
         if not isinstance(arguments, dict):
             return failure("SIM_INPUT", 400)
         sid = session.get("sid")

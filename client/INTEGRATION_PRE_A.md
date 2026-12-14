@@ -52,3 +52,6 @@ C2 PASS_LIMITED（17272fbee0245a9588927308200f3d255842fec7，8/8 jobs）。C3-A�
 
 ## C3-B 隔離請求負向案例（2026-12-14）
 C3-A-R1 PASS_LIMITED（86696ffa2c219c37879640c53faa17c328d13784，8/8 jobs）；C3-B新增7項TLS請求測試，異常資料在handler前拒絕，候選待CI。依使用者批准追加HTTP及encoder邊界；仍非正式後端或G1–G4驗收。共同Type/Action/Session/TLS/DB契約待交付。
+
+## C3-C 隔離HTTP邊界（2026-12-14）
+C3-B PASS_LIMITED（5ea6cd7322e2dc75be9b2c4f35134d4477513556，8/8 jobs）；C3-C新增9項候選測試，異常原始JSON不抵達合成adapter。仍非正式G2/G3，未批准新服務；C3-D及共同後端待驗收。

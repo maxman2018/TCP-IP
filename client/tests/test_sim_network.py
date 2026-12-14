@@ -90,6 +90,106 @@ class BoundaryTest(unittest.TestCase):
             self.assertNotIn(token, str(dict(s)))
 
 
+class StrictHttpJsonTest(unittest.TestCase):
+    """C3-C: raw HTTP JSON is validated before adapter invocation."""
+
+    def setUp(self):
+        self.adapter = Mock()
+        self.adapter.invoke.return_value = {}
+        self.app = create_sim_app(self.adapter)
+        self.web = self.app.test_client()
+        self.csrf = self.web.get("/sim/api/session").get_json()["csrf"]
+
+    def post(self, raw, *, content_type="application/json", terminated=False,
+             unframed=False, csrf=True, path="auth/register"):
+        environ = {}
+        if terminated or unframed:
+            environ["CONTENT_LENGTH"] = ""
+        if terminated:
+            environ["wsgi.input_terminated"] = True
+        return self.web.post("/sim/api/" + path, data=raw,
+                             content_type=content_type,
+                             headers={"X-CSRF-Token": self.csrf} if csrf else {},
+                             environ_overrides=environ)
+
+    def assert_invalid(self, raw, **options):
+        reply = self.post(raw, **options)
+        self.assertEqual(reply.status_code, 400)
+        self.assertEqual(reply.get_json(), {"simulation": True, "ok": False, "error": "SIM_INPUT"})
+        self.adapter.invoke.assert_not_called()
+
+    def test_duplicate_keys_rejected_before_adapter(self):
+        for raw in (b'{"account":"first","account":"second"}',
+                    b'{"account":"first","\\u0061ccount":"second"}',
+                    b'{"extra":{"x":1,"x":2}}'):
+            with self.subTest(raw=raw):
+                self.assert_invalid(raw)
+        state = self.app.extensions["security_events"].snapshot()
+        self.assertEqual(state["rules"]["SIM_INPUT_DENIED"]["total"], 3)
+
+    def test_invalid_numeric_and_unicode_values(self):
+        for raw in (b'{"x":1e999}', b'{"x":NaN}', b'{"x":Infinity}',
+                    b'{"x":-Infinity}', b'{"x":' + b"9" * 257 + b"}",
+                    b'{"x":"\\ud800"}', b'{"\\udfff":0}', b'{"x":"\xff"}',
+                    '{"x":"測試"}'.encode("utf-16")):
+            with self.subTest(raw=raw):
+                self.assert_invalid(raw)
+
+    def test_depth_and_numeric_boundary(self):
+        raw = b'{"x":' + b"[" * 64 + b"0" + b"]" * 64 + b"}"
+        self.assert_invalid(raw)
+        valid = b'{"x":' + b"[" * 63 + b"9" * 256 + b"]" * 63 + b"}"
+        self.assertEqual(self.post(valid).status_code, 200)
+        self.adapter.invoke.assert_called_once_with("auth", "register", json.loads(valid), token=None)
+
+    def test_root_syntax_and_content_type(self):
+        for raw in (b"", b"null", b"[]", b"true", b"1", b'{"x":1}{}'):
+            with self.subTest(raw=raw):
+                self.assert_invalid(raw)
+        self.assert_invalid(b"{}", content_type="text/plain")
+        self.assertEqual(self.post(b"{}", content_type="application/vnd.test+json").status_code, 200)
+        self.adapter.invoke.assert_called_once_with("auth", "register", {}, token=None)
+
+    def test_preserves_valid_unicode_and_number_types(self):
+        value = {"text": "繁體中文🌐", "values": [None, True, 1, 1.25, 1e308]}
+        for ascii_only in (True, False):
+            self.adapter.reset_mock()
+            raw = json.dumps(value, ensure_ascii=ascii_only).encode("utf-8")
+            self.assertEqual(self.post(raw).status_code, 200)
+            self.adapter.invoke.assert_called_once_with("auth", "register", value, token=None)
+
+    def test_declared_body_size_limit(self):
+        exact = b"{}" + b" " * 8190
+        self.assertEqual(self.post(exact).status_code, 200)
+        self.adapter.invoke.assert_called_once()
+        self.adapter.reset_mock()
+        self.assertEqual(self.post(exact + b" ").status_code, 413)
+        self.adapter.invoke.assert_not_called()
+        self.assertEqual(self.app.extensions["security_events"].snapshot()["rules"]["BODY_LIMIT"]["total"], 1)
+
+    def test_terminated_body_size_limit_rejects_trailing_excess(self):
+        exact = b"{}" + b" " * 8190
+        self.assertEqual(self.post(exact, terminated=True).status_code, 200)
+        self.adapter.invoke.assert_called_once()
+        self.adapter.reset_mock()
+        self.assertEqual(self.post(exact + b" ", terminated=True).status_code, 413)
+        self.adapter.invoke.assert_not_called()
+        self.assertEqual(self.app.extensions["security_events"].snapshot()["rules"]["BODY_LIMIT"]["total"], 1)
+
+    def test_unframed_body_and_csrf_precedence(self):
+        self.assert_invalid(b"{}", unframed=True)
+        self.assertEqual(self.post(b'{"x":1,"x":2}', csrf=False).status_code, 403)
+        self.assertEqual(self.post(b"{}", path="chat/send").status_code, 401)
+        self.adapter.invoke.assert_not_called()
+
+    def test_invalid_login_does_not_create_session_or_echo_body(self):
+        reply = self.post(b'{"private-marker":1e999}', path="auth/login")
+        self.assertEqual(reply.status_code, 400)
+        self.assertNotIn("private-marker", reply.get_data(as_text=True))
+        self.assertFalse(self.web.get("/sim/api/session").get_json()["authenticated"])
+        self.adapter.invoke.assert_not_called()
+
+
 class HttpClient:
     """測試 HTTP 客戶端，獨立 CookieJar 模擬不同瀏覽器。"""
 
