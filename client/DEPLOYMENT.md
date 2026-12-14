@@ -54,3 +54,8 @@ SEC-001-C：正式 Waitress 4 threads 中，認證准入最多 2（AUTH_INFLIGHT
 ## PKG-001-D1｜版本約束候選（2026-12-14）
 D1候選：由固定C3-D八個jobs的Successfully installed日誌整理，觀測同名版本無衝突，Windows Audit另有colorama；47個觀測版本寫入requirements-constraints.txt及dependency-baseline.json；原五種requirements*.txt直接需求/繼承保留，base requirements引入-c，共用約束自動適用既有CI及安裝指令；不強制安裝QA/E2E工具到Runtime。Runtime/Deploy 7/8為現有依賴樹推定（非獨立乾淨安裝），Test 11、Audit Linux 43、E2E 14為實際安裝日誌集合，Windows可能有預裝colorama；不將安裝日誌當完整freeze。無artifact hash、不宣稱完整傳遞鎖/離線重現，D2須乾淨Win/Linux Python3.13 venv分profile解析、pip check、精確版本與wheel SHA256、hash安裝/稽核、保留更新與回退；本輪CI不改流程，預期467 Python/17 JS/24 E2E。TD-006 OPEN→IN_PROGRESS。
 詳見 [DEPENDENCIES.md](DEPENDENCIES.md)。不改正式proxy/TLS部署門檻；老師電腦尚未驗證。
+
+## F1｜部署前唯讀檢查候選（2026-12-14）
+F1候選：新增python -m client.preflight --mode local|simulation|proxy，檢查CPython3.13/隔離venv/對應套件版本/pip check/既有config與適用CA本機載入；輸出固定JSON、PASS_LIMITED exit0或BLOCKED exit2；不啟動/停止程序、不探測網路、不寫設定、不輸出主機/金鑰/路徑/原始錯誤。simulation使用test profile及隔離設定；proxy不得降級，formal_admission永遠false；listener/DB/後端連通/hash/額外套件均未驗。D2會在乾淨runtime/test環境執行F1 local/simulation；非老師電腦或正式部署。CLI為LOCP未來可接的唯讀資料契約，不依賴LOCP、不改其他倉庫。新增8項離線測試，預期475 Python/17 JS/24 E2E，並增2個D2 jobs。
+
+於專案根目錄、選定venv內執行 `python -m client.preflight --mode local`（本機一般前端）、`--mode simulation`（合成四功能展示）或 `--mode proxy`（僅正式配置預檢）。exit0只是限定預檢，exit2需排除問題；不會自動啟動服務，亦不得據此對外開放。F2再規劃listener/健康及展示操作清單。詳見DEPENDENCIES.md。

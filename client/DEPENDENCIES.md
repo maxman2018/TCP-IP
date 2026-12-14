@@ -17,3 +17,9 @@ Linux 對應 `python3.13 -m venv .venv-front`、`.venv-front/bin/python -m pip i
 ## D2 驗收與維護
 
 乾淨環境分用途、平台取得resolver report/完整freeze，核對實際wheel名稱及SHA-256，將部署與測試鎖分離；不使用未核實hash。驗證 pip check、hash install、既有回歸與部署依賴稽核。升級須獨立版本更新與CI，不因鎖定忽略新漏洞；回退使用固定Git commit及對應依賴證據。Python patch、OS/架構、pip、瀏覽器與Node版本也記錄，版本約束不保證位元組級重現。D1不包含MySQL或共同後端安裝。
+
+## D1限定結案／D2重建候選（2026-12-14）
+D1 PASS_LIMITED：固定受測 67c02a81e3d37e0ea0fefd68e16f52bbdb5f732e，QA49216120693、Audit49216120702、E2E49216120694，3/3 workflows、8/8 jobs success；兩平台467 Python、17 JS（0 fail/skip）、四組各6 E2E，coverage97.32181425485962%、Ruff0、Bandit既有LOW1、部署8依賴0已知漏洞/0 skipped、HEAD/歷史0特徵命中、兩平台LOAD_SUSTAINED MEASURED；已核對八組安裝日誌與既有觀測版本相符，未重算artifacts。D1非hash lock或老師電腦驗收。
+D2候選：新增共用dependency_policy及獨立唯讀CI Frontend Dependency Rebuild，固定Windows/Linux x64 CPython3.13，各自五種profile乾淨venv，固定PyPI HTTPS wheel-only下載（不執行sdist建置），從實際wheel METADATA及bytes取得名稱/版本/SHA256，核對既有版本基準，拒絕未觀測/缺漏/漂移；產生平台專屬候選lock，使用--no-index --find-links --require-hashes離線重裝、pip check、完整已安裝套件比對及wheel hash複核。每平台輸出五份lock及manifest artifact；不保留wheel、不自動提交lock、不保證來源可信或可在未來下載同一wheel。失敗明確INCOMPLETE，不修改舊CI。需取得新CI實際結果及artifact核對後才可判定TD-006。
+
+在專案根目錄以CPython3.13 x64執行 `python -m client.qa.dependency_rebuild --output <新證據目錄>`；可用 `--profile runtime|deploy|test|qa|e2e` 做單一用途。需要網路下載公開PyPI wheel；之後從暫存wheelhouse離線驗證安裝。禁止覆寫既有證據目錄；輸出不含原始pip日誌。manifest與lock為候選，CI通過也不等同正式供應鏈安全。保留既有需求入口，不將所有依賴裝到老師電腦。待兩平台重建實際結果。
