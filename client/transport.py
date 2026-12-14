@@ -3,12 +3,11 @@
 保持既有 TCP + UTF-8 JSON + LF 協定，不增加封包標頭或新欄位。
 只處理一條連線的一筆請求與回應；不自動重試、不降級 TLS。
 """
-import json
 import socket
 import ssl
 import time
 
-from security_transport.strict_json import parse_json
+from security_transport.strict_json import JsonSizeError, encode_json_line, parse_json
 
 from .config import valid_timeout
 from .transport_trace import phase, negotiated
@@ -16,6 +15,9 @@ from .transport_trace import phase, negotiated
 # 位元組上限包含 LF；此處只限制前端，後端須自行實作對應防護。
 MAX_REQUEST = 8192
 MAX_RESPONSE = 65536
+# C3-D: outbound request mirrors the owned server's inbound JSON limits.
+MAX_REQUEST_DEPTH = 64
+MAX_REQUEST_NUMBER_CHARS = 256
 # C3-A：回應解析政策獨立於 QA 與 TLS Server 請求政策。
 MAX_RESPONSE_DEPTH = 64
 MAX_RESPONSE_NUMBER_CHARS = 256
@@ -42,12 +44,13 @@ def remaining(deadline):
 def encode_request(payload):
     """將 JSON 物件編碼為既有 NDJSON 訊息，限制請求長度。"""
     try:
-        data = (json.dumps(payload, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
-    except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
-        raise BackendError("請求無法編碼。", code="PROTO_REQUEST") from exc
-    if len(data) > MAX_REQUEST:
-        raise BackendError("請求超過大小限制。", code="PROTO_REQUEST_SIZE")
-    return data
+        return encode_json_line(payload, max_bytes=MAX_REQUEST,
+                                max_depth=MAX_REQUEST_DEPTH,
+                                max_number_chars=MAX_REQUEST_NUMBER_CHARS)
+    except JsonSizeError:
+        raise BackendError("請求超過大小限制。", code="PROTO_REQUEST_SIZE") from None
+    except ValueError:
+        raise BackendError("請求無法編碼。", code="PROTO_REQUEST") from None
 
 
 def read_line(conn, deadline):

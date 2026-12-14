@@ -3,12 +3,13 @@
 由呼叫者建立 listener、管理並行與服務邏輯。此模組取得 raw socket 所有權，
 不論交握、收送或 handler 失敗均關閉連線。不允許明文回退。
 """
-import json
 import math
 import ssl
 import time
 
-from .strict_json import parse_json, reject_constant as reject_constant
+from .strict_json import (
+    JsonSizeError, encode_json_line, parse_json, reject_constant as reject_constant,
+)
 
 # 與 NET-001 相同的位元組限制（包含 LF）。
 MAX_REQUEST = 8192
@@ -16,6 +17,9 @@ MAX_RESPONSE = 65536
 # C3-B：入站請求政策；不改 framing、handler 或回應編碼。
 MAX_REQUEST_DEPTH = 64
 MAX_REQUEST_NUMBER_CHARS = 256
+# C3-D: outbound response mirrors the owned client's inbound JSON limits.
+MAX_RESPONSE_DEPTH = 64
+MAX_RESPONSE_NUMBER_CHARS = 256
 
 
 class ProtocolError(Exception):
@@ -75,12 +79,13 @@ def encode_response(value):
     if not isinstance(value, dict):
         raise ProtocolError("response must be a JSON object")
     try:
-        data = (json.dumps(value, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
-    except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
-        raise ProtocolError("invalid JSON response") from exc
-    if len(data) > MAX_RESPONSE:
-        raise ProtocolError("response too large")
-    return data
+        return encode_json_line(value, max_bytes=MAX_RESPONSE,
+                                max_depth=MAX_RESPONSE_DEPTH,
+                                max_number_chars=MAX_RESPONSE_NUMBER_CHARS)
+    except JsonSizeError:
+        raise ProtocolError("response too large") from None
+    except ValueError:
+        raise ProtocolError("invalid JSON response") from None
 
 
 def serve_connection(raw, context, handler, timeout=5):

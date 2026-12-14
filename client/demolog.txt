@@ -591,3 +591,12 @@ C3-B PASS_LIMITED：固定受測 5ea6cd7322e2dc75be9b2c4f35134d4477513556（父 
 C3-C候選：僅合成HTTP入口client/services/sim_http.py改讀原始UTF-8 bytes並共用parse_json，保留application/json與application/*+json MIME、CSRF前置、object、SIM_INPUT/400與BODY_LIMIT/413、Session/權限及觀測。維持8192 bytes/深度64/數字token256；拒重鍵、非有限數、溢位、非法surrogate/UTF-8、超限及非object。對WSGI input_terminated stream使用request-local limit+1 sentinel（最多8193 bytes）辨識恰好8192有效前綴後的超限資料，未標示terminated且無長度的stream依WSGI安全空輸入處理；信任WSGI framing，非HTTP伺服器級request smuggling/慢速連線防護。未改正式Flask、TCP encoder或共同後端。新增9 Python測試（預期456），含兩種body大小、原始重鍵、CSRF/權限、零adapter、合法Unicode、無Session/無回顯。待CI；HTTP body上限不保證加上wire envelope後仍在TCP 8192 bytes內，現有傳輸限制保留。
 展示收斂建議（待使用者確認整體時程，不另行擴權）：完成C3-D後對TD-005/012作限定MITIGATED評估（不以全系統RESOLVED誤導）；停止新增非必要架構及追求覆蓋率。D依賴鎖定與F老師電腦本機部署預檢優先，E只做實際交付所需Adapter準備，保留未核定服務停用。建議12/19前完成我方展示候選與部署清單、12/20起優先正式分批整合及一次集中LOCAL-004、12/22–23保留彩排和修復緩衝；此為建議節點，非後端交付承諾。未交付功能僅明確標示合成展示，不假冒正式功能；MySQL schema/低權限、憑證、共同契約與安全驗收仍須同儕完成。
 共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動；不改CI、共同後端、Registry或其他倉庫。
+
+
+## TDR-001-C3-C｜PASS_LIMITED（2026-12-14）
+C3-C PASS_LIMITED：固定受測 057f4defd86f1e9945900ad212004d68e6232e7c（父 5ea6cd7322e2dc75be9b2c4f35134d4477513556）；QA49211175657、Audit49211175670、E2E49211175704，3/3 workflows、8/8 jobs success；原始logs兩平台456 Python、各17 JS（0 fail/skip）、四組各6 E2E、Runtime coverage97.22097714029583%、Ruff0、Bandit既有LOW 1、8部署依賴0已知漏洞/0 skipped、HEAD/歷史掃描0特徵命中、兩平台PERF_CONTEXT與LOAD_SUSTAINED MEASURED。未重算artifacts，非正式後端或LOCAL-004驗收。
+
+## TDR-001-C3-D｜雙向編碼候選
+C3-D候選：共用security_transport.strict_json.encode_json_line與JsonSizeError；明示bytes/depth/numeric limits，保留原json.dumps(ensure_ascii=False,allow_nan=False)+LF的合法輸出順序/空白及位元組格式；內建dict/list/tuple/str/int/float/bool/None，tuple維持array語意，其他型態及非字串鍵明確拒絕，避免轉字串碰撞。前置有界遍歷、容器深度64、active-path cycle偵測、共享非循環容器逐次計入保守輸出budget、int bit_length預檢再判256字元、有限float及嚴格UTF-8；最終實際bytes含LF上限，前置budget是下界非精確配置量，非Python任意物件/同時修改或CPU硬期限保證。雙向encoder使用8192/65536 bytes與對端一致的深度/數字政策，保留Client原generic root語意、TLS Server response object限制，schema/授權仍由呼叫端。PROTO_REQUEST/PROTO_REQUEST_SIZE與ProtocolError既有固定分類；混合超限與非法資料以先偵測到的錯誤為準。Client非法請求在socket/TLS context前拒絕，Server非法回應不送出（不保證已執行handler回滾）。不改收送、TLS、共同wire contract、Registry、CI。新增11 Python測試（預期467），含1000組固定種子合法wire相容、root/tuple、重鍵碰撞、數值、Unicode、循環/共享/大小及paired decode。另本輪Python3.13.5隔離沙盒以同一候選encoder與policy上限做8組測試（含1000組合法bytes比對）全PASS；非完整倉庫或正式CI。
+C3-D完成遠端驗收後，先作我方已知JSON邊界收斂審查，TD-005/012僅依適用證據評估MITIGATED，不提前RESOLVED；不為覆蓋率新增無必要模組。接續D依賴重現，F部署預檢提高優先，E依正式交付需要；共同main仍b5598e592b62c112df25c33e7f7c76fadf7d9cdc，四P0 BLOCKED，未取得正式交付。
+不改CI、共同後端、Registry或其他倉庫。新CI待查。

@@ -55,3 +55,6 @@ C3-A-R1 PASS_LIMITED（86696ffa2c219c37879640c53faa17c328d13784，8/8 jobs）；
 
 ## C3-C 隔離HTTP邊界（2026-12-14）
 C3-B PASS_LIMITED（5ea6cd7322e2dc75be9b2c4f35134d4477513556，8/8 jobs）；C3-C新增9項候選測試，異常原始JSON不抵達合成adapter。仍非正式G2/G3，未批准新服務；C3-D及共同後端待驗收。
+
+## C3-D｜隔離雙向編碼（2026-12-14）
+C3-C PASS_LIMITED（057f4defd86f1e9945900ad212004d68e6232e7c，8/8 jobs）；C3-D新增11項候選測試，包含paired encode/decode及Client零連線。正式Type1交付、共同wire、DB/TLS/Session仍待核定；非正式G2/G3。
