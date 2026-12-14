@@ -64,36 +64,60 @@ def run(args, timeout, *, capture=False, clean_app=False):
     return result.stdout if capture else None
 
 
-def rebuild(profile, policy, system, output):
+def rebuild(profile, policy, system, output, progress):
     with tempfile.TemporaryDirectory(prefix="tcpip-d2-") as temp:
         root = Path(temp)
         venv, wheels = root / "venv", root / "wheels"
         wheels.mkdir()
+        progress["stage"] = "VENV"
         run([sys.executable, "-m", "venv", str(venv)], 90)
         py = str(venv / ("Scripts/python.exe" if system == "Windows" else "bin/python"))
         pip = [py, "-m", "pip"]
+        progress["stage"] = "BOOTSTRAP"
         before = json.loads(run([*pip, "list", "--format=json"], 30, capture=True))
         if {normalize_name(row["name"]) for row in before} != {"pip"}:
             raise ValueError("venv is not clean")
         pip_version = before[0]["version"]
+        progress["stage"] = "DOWNLOAD"
         run([*pip, "download", "--no-cache-dir", "--only-binary=:all:",
              "--index-url", "https://pypi.org/simple", "--dest", str(wheels),
              "-r", str(ROOT / "client" / PROFILES[profile])], 240)
+        progress["stage"] = "INVENTORY"
         rows = wheel_inventory(wheels)
         resolved = {name: row["version"] for name, row in rows.items()}
+        progress["stage"] = "RESOLUTION"
+        # Report only fixed policy names and aggregate counts, not wheel URLs,
+        # unknown package names, arbitrary versions or raw pip diagnostics.
+        required = set(policy["profiles"][profile])
+        permitted = required | ({"colorama"} if system == "Windows" else set())
+        progress["resolution"] = {
+            "missing": sorted(required - resolved.keys()),
+            "unexpected_count": len(resolved.keys() - permitted),
+            "drifted": sorted(name for name in resolved.keys() & permitted
+                              if policy["versions"].get(name) != resolved[name]),
+        }
         validate_resolved(policy, profile, system, resolved)
+        progress["stage"] = "LOCK"
         lock = root / "requirements.lock"
         lock.write_text(lock_text(rows), encoding="utf-8", newline="\n")
+        progress["stage"] = "HASH_INSTALL"
+        # pip-api depends on pip. If it is in the measured wheelhouse,
+        # actually reinstall its pinned wheel rather than trust ensurepip.
+        reinstall = ["--force-reinstall"] if "pip" in resolved else []
         run([*pip, "install", "--no-index", "--find-links", str(wheels),
-             "--only-binary=:all:", "--require-hashes", "-r", str(lock)], 180)
+             "--only-binary=:all:", "--require-hashes", *reinstall, "-r", str(lock)], 180)
+        progress["stage"] = "PIP_CHECK"
         run([*pip, "check"], 30)
+        progress["stage"] = "INSTALLED_SET"
         installed = json.loads(run([*pip, "list", "--format=json"], 30, capture=True))
         actual = {normalize_name(row["name"]): row["version"] for row in installed
-                  if normalize_name(row["name"]) != "pip"}
+                  if normalize_name(row["name"]) != "pip" or "pip" in resolved}
         if actual != resolved:
             raise ValueError("installed versions differ from wheelhouse")
+        progress["stage"] = "WHEEL_RECHECK"
         if wheel_inventory(wheels) != rows:
             raise ValueError("wheelhouse changed during install")
+        progress["stage"] = "PREFLIGHT"
         mode = {"runtime": "local", "test": "simulation"}.get(profile)
         preflight = None
         if mode:
@@ -101,6 +125,7 @@ def rebuild(profile, policy, system, output):
                                        60, capture=True, clean_app=True))
             if preflight["status"] != "PASS_LIMITED":
                 raise ValueError("preflight failed")
+        progress["stage"] = "EVIDENCE"
         (output / f"{profile}.lock").write_bytes(lock.read_bytes())
         return {"status": "PASS_LIMITED", "pip": pip_version, "packages": rows,
                 "lock_sha256": sha256(lock), "pip_check": "PASS",
@@ -133,11 +158,19 @@ def main():
         if not re.fullmatch(r"[0-9a-f]{40}", report["head"]):
             raise ValueError("invalid commit identity")
         for profile in ([args.profile] if args.profile else PROFILES):
-            report["profiles"][profile] = {"status": "INCOMPLETE"}
-            report["profiles"][profile] = rebuild(profile, policy, system, args.output)
-            print("DEPENDENCY_PROFILE " + json.dumps({"profile": profile, "status": "PASS_LIMITED",
-                  "packages": len(report["profiles"][profile]["packages"])}), flush=True)
-        report["status"] = "PASS_LIMITED"
+            progress = {"status": "INCOMPLETE", "stage": "START"}
+            report["profiles"][profile] = progress
+            try:
+                report["profiles"][profile] = rebuild(profile, policy, system, args.output, progress)
+                event = {"profile": profile, "status": "PASS_LIMITED",
+                         "packages": len(report["profiles"][profile]["packages"])}
+            except (OSError, ValueError, KeyError, TypeError, BadZipFile,
+                    subprocess.SubprocessError) as exc:
+                progress["error_type"] = type(exc).__name__
+                event = {"profile": profile, **progress}
+            print("DEPENDENCY_PROFILE " + json.dumps(event), flush=True)
+        if all(row["status"] == "PASS_LIMITED" for row in report["profiles"].values()):
+            report["status"] = "PASS_LIMITED"
     except (OSError, ValueError, KeyError, TypeError, BadZipFile, subprocess.SubprocessError) as exc:
         report["error_type"] = type(exc).__name__
     try:

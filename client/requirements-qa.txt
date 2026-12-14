@@ -4,3 +4,5 @@ coverage>=7.10,<8
 ruff>=0.12,<1
 bandit>=1.8,<2
 pip-audit>=2.9,<3
+# D2-R1: pip-api requires pip; pin the observed QA bootstrap version.
+pip==26.3

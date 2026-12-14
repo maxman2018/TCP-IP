@@ -2,6 +2,7 @@
 from flask import Flask, abort, request
 from .config import load_config, validate_config
 from .routes import register_routes
+from .health import register_local_health
 from .developer import init_developer
 from .security_events import init_security_events, record_security_event
 
@@ -19,6 +20,8 @@ def create_app(config=None, *, isolated=False):
     initial_profile = app.config["WEB_PROFILE"]
     init_security_events(app)
     register_routes(app)
+    if initial_profile == "local":
+        register_local_health(app, "local")
     init_developer(app)
 
     @app.before_request

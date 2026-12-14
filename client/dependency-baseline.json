@@ -50,6 +50,7 @@
     "msgpack": "1.2.4",
     "packageurl-python": "0.17.6",
     "packaging": "26.4",
+    "pip": "26.3",
     "pip-api": "0.0.35",
     "pip-audit": "2.10.1",
     "pip-requirements-parser": "32.0.1",
@@ -130,6 +131,7 @@
       "msgpack",
       "packageurl-python",
       "packaging",
+      "pip",
       "pip-api",
       "pip-audit",
       "pip-requirements-parser",
@@ -170,5 +172,14 @@
   "platform_notes": {
     "colorama": "Observed only in Windows QA install log; may be preinstalled on other Windows runners. Constrain whenever resolved; D2 verifies clean environments."
   },
-  "hashes_verified": false
+  "hashes_verified": false,
+  "bootstrap_evidence": {
+    "pip": "26.3",
+    "source_commit": "2a8bab0f3ec1fe557cc59f6bcba263b5ce778311",
+    "source_jobs": [
+      151412265446,
+      151412265783
+    ],
+    "scope": "QA pip-api dependency; preinstalled in both successful audit jobs"
+  }
 }

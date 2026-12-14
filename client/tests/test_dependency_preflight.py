@@ -4,12 +4,15 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from zipfile import ZipFile
 
 from client import preflight
 from client.dependency_policy import load_baseline, profile_versions, validate_resolved, normalize_name
 from client.qa.dependency_rebuild import wheel_inventory, lock_text
+from client.app import create_app
+from client.services.sim_http import create_sim_app
+from test_security_boundary import proxy_config
 
 
 class DependencyPolicyTest(unittest.TestCase):
@@ -97,3 +100,49 @@ class PreflightTest(unittest.TestCase):
         self.assertFalse(report["configuration"] if "configuration" in report else report["checks"]["configuration"])
         self.assertNotIn("private-marker", json.dumps(report))
         self.assertFalse(report["formal_admission"])
+
+class DualTrackRegressionTest(unittest.TestCase):
+    def test_qa_pip_is_explicit_but_other_profiles_exclude_it(self):
+        policy = load_baseline()
+        for system in ("Windows", "Linux"):
+            required, _ = profile_versions(policy, "qa", system)
+            self.assertEqual(required["pip"], "26.3")
+            validate_resolved(policy, "qa", system, required)
+            bad = dict(required)
+            del bad["pip"]
+            with self.assertRaises(ValueError):
+                validate_resolved(policy, "qa", system, bad)
+            for profile in ("runtime", "deploy", "test", "e2e"):
+                required, permitted = profile_versions(policy, profile, system)
+                self.assertNotIn("pip", permitted)
+
+    def test_health_local_and_simulation_no_backend_or_session(self):
+        adapter = Mock()
+        for mode, app in (("local", create_app(isolated=True)),
+                          ("simulation", create_sim_app(adapter))):
+            with patch("client.routes.authenticate") as auth:
+                reply = app.test_client().get("/healthz")
+                self.assertEqual(reply.status_code, 200)
+                self.assertEqual(reply.get_json(), {
+                    "schema_version": 1, "service": "tcpip_frontend", "mode": mode,
+                    "status": "LIVE", "backend": "NOT_CHECKED", "mysql": "NOT_CHECKED",
+                    "formal_admission": False})
+                self.assertEqual(reply.headers["Cache-Control"], "no-store")
+                self.assertNotIn("Set-Cookie", reply.headers)
+                auth.assert_not_called()
+        adapter.invoke.assert_not_called()
+
+    def test_health_rejects_nonlocal_and_forwarded(self):
+        for app in (create_app(isolated=True), create_sim_app(Mock())):
+            web = app.test_client()
+            self.assertEqual(web.get("/healthz", environ_overrides={
+                "REMOTE_ADDR": "192.0.2.1"}).status_code, 404)
+            self.assertEqual(web.get("/healthz", headers={
+                "X-Forwarded-For": "127.0.0.1"}).status_code, 404)
+            self.assertEqual(web.get("/healthz", headers={
+                "Forwarded": "for=127.0.0.1"}).status_code, 404)
+
+    def test_proxy_has_no_health_route(self):
+        app = create_app(proxy_config())
+        self.assertEqual(app.test_client().get("/healthz",
+                         base_url="https://club.example").status_code, 404)

@@ -18,6 +18,7 @@ from ..auth_state import new_session_id, SessionCapacityError
 from ..developer import init_developer
 from ..security_events import init_security_events, record_security_event
 from ..transport_trace import capture
+from ..health import register_local_health
 
 from .sim_wire import OPERATIONS
 from .simulation import SimulationError
@@ -90,6 +91,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
                       SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=JSON_BODY_LIMIT,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
     init_security_events(app)
+    register_local_health(app, "simulation")
     store = BrowserSessions()
     if developer_token is not None:
         if (not isinstance(developer_token, str) or not 32 <= len(developer_token) <= 256
