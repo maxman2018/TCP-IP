@@ -95,3 +95,8 @@ CHD：僅F2-B-R1獨立修復，不修改launcher、lock、Runtime wire或共同s
 
 ### F2-B-R1 操作差異（候選）
 既有capture命令仍可保存預檢證據，但若未明示Git執行檔，來源NOT_CHECKED、exit2。使用者先自行核實Git安裝位置及來源，再以 `--git-executable 'C:\Program Files\Git\cmd\git.exe'`（僅路徑示例，按實際安裝位置替換）追加至capture；不得直接信任任意PATH或下載目錄中的執行檔。verify不需Git，維持原收據驗證。若Git觀測失敗，不降低安全門檻或自動改用PATH。
+
+## F2-B-R1 限定結案／F 收斂／LOCAL-004-A（2026-12-15）
+F2-B-R1 PASS_LIMITED：固定受測 fc2c6f7676f5e5e821ed538a531fb4152a4df99f（父 c6da119e872dd2e0966b70a3c3fe9e1125f1ed1a），QA49527729927、Audit49527729792、E2E49527729691；3/3 workflows、8/8 jobs SUCCESS。原始logs兩平台503 Python、各17 JS（0 fail/skip）、四組各6 E2E、coverage92.04819277108433%、Ruff0、Bandit LOW5（deployment_evidence/preflight各B404/B603及demo_auth B105）；B607不再出現，未抑制警告。8部署依賴0已知漏洞/0 skipped、HEAD/歷史0特徵命中、兩平台PERF_CONTEXT/LOAD_SUSTAINED MEASURED。未重算本輪artifacts；真實Git隔離fixture及其餘回歸限定通過，不等於Git來源認證、敵對repo沙盒或正式准入。
+F階段遠端限定收斂：D2-R1/ARCHIVE、F1、F2-A/B/C及F2-B-R1既有證據合併評估，TD-008 IN_PROGRESS→MITIGATED（固定CLI、合成啟停、健康與create-only證據管理；不等同實機/LOCP/正式部署驗收）。現行統計 BLOCKED4 OPEN1 IN_PROGRESS0 DEFERRED5 MITIGATED7 RESOLVED0。停止新增維運模組，固定展示候選 fc2c6f7676f5e5e821ed538a531fb4152a4df99f；僅修復實際驗收阻塞。共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動，TD-001～004 BLOCKED，TD-013 OPEN；正式E/G1–G4按同儕交付，F3暫緩。
+LOCAL-004-A READY_FOR_LOCAL_EXECUTION（合成展示限定實機）；依使用者2026-12-15指示，能遠端驗證由開發者完成，只有原生環境/人工/正式聯合驗收需要使用者執行。固定受測產品為上述F2-B-R1，文件與操作腳本提交不替代受測產品。新的detached worktree、獨立venv及repo外證據；Windows x64 CPython3.13、test.lock hash install、pip check、simulation preflight、真實capture/verify及manifest外部收據、launcher --check-only、最後HEAD/工作樹核對。保留現有Clone/本機改動/LOCAL-003，不重跑503/17/24完整遠端套件、不啟動真實後端/MySQL。人工四功能及Ctrl+C另依清單；正式LOCAL-004-B待交付，不借用合成結果。未取得實機結果，操作腳本未在Windows執行；詳見LOCAL_004.md。
