@@ -79,3 +79,11 @@ python -m client.deployment_evidence capture --mode simulation --output D:\TCPIP
 python -m client.deployment_evidence verify --output D:\TCPIP-Evidence\demo-001 --manifest-sha256 <保存的64字元SHA256>
 ```
 先自行建立父目錄；將第一指令輸出的manifest_sha256保存於證據目錄外的可信紀錄，再代入第二指令（勿照抄尖括號）。重跑須換新目錄。失敗的部分目錄保留，不自動清除或覆寫。verify成功只表示對應外部receipt的完整性；非簽章、來源證明或安全准入。
+
+## F2-B 限定結案／F2-C 展示啟動候選（2026-12-15）
+F2-B PASS_LIMITED：固定受測 ebfd5e1945e3ee33d9ee0a17899b5dd83d7391cf（父 2cc2209fd06f9755b24af4886d5addc7374777df），QA49375103803、Audit49375103788、E2E49375103889，3/3 workflows、8/8 jobs success；原始logs兩平台487 Python、各17 JS（0 fail/skip）、四組各6 E2E、coverage92.77594426109277%、Ruff0、Bandit LOW8（deployment_evidence新增B404及兩組B607/B603，preflight B404/B603，demo_auth B105）；8部署依賴0已知漏洞/0 skipped、HEAD/歷史0特徵命中、兩平台PERF_CONTEXT/LOAD_SUSTAINED MEASURED。未重算本輪artifacts；D2不觸發，舊D2收據仍固定舊SHA。F2-B離線測試限定成功，非老師電腦真實capture/verify或正式准入。新增維運程式擴大覆蓋分母；保留B607 PATH信任及實際Git觀測等剩餘問題，不隱藏警告。
+F2-C候選：新增python -m client.demo_launcher --port 5001 [--check-only]（0為OS分配埠）；僅四功能合成展示，先F1 simulation preflight，失敗不啟動；復用simulation_environment臨時CA、TLS、HTTP listener，HTTP worker與主程序協作停止；固定127.0.0.1實際GET /healthz、無代理/redirect、2秒socket timeout、1024-byte bounded strict JSON與精確schema，LIVE才輸出UI入口。check-only通過立即釋放資源；一般前景Ctrl+C正常停止。不搜查/終止他人程序，不自動重試/切換埠、不公開服務、不查DB/正式後端、不授權正式部署。exit0正常停止（包含check-only），exit2預檢阻塞，exit3啟動/健康/執行失敗；CLI參數錯誤依argparse。Werkzeug自身可能有bind/HTTP日誌，固定DEMO_LAUNCH JSON不含原始例外或秘密。健康僅存活，不證明後端ready、程序所有權或正式准入；socket timeout非硬整體期限，協作shutdown不保證卡死handler/強制中止後清理。新增8項測試，含真實loopback與憑證清理、占用埠不影響原listener、異常health/preflight，預期495 Python；待CI。
+CHD本次只提交F2-C功能/測試及前階段收據；TD-008 IN_PROGRESS、TD-006 MITIGATED，長期hash lock保存與B607信任邊界後續獨立小任務，不合併本次；共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動、四P0 BLOCKED；不改正式Registry/server/common/CI，F3延後，E依實際交付，LOCAL-004集中。
+
+### F2-C 操作（候選）
+使用 requirements-test.txt 獨立venv，專案根目錄執行 `python -m client.demo_launcher --port 0 --check-only` 完成一次真實HTTP存活驗證及正常清理；正式合成展示 `python -m client.demo_launcher --port 5001`，依LIVE輸出的/ui入口，Ctrl+C停止。僅合成demo/demo，不是正式後端交付。若埠占用，明確檢查後選其他埠，不停止未知服務。仍可使用原client.sim_demo入口。
