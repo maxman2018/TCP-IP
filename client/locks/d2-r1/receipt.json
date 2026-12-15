@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "status": "ARCHIVED_VERIFIED_LOCK_CANDIDATE",
+  "source_commit": "2cc2209fd06f9755b24af4886d5addc7374777df",
+  "source_run": 49300421361,
+  "policy_hashes": {
+    "baseline": {
+      "linux": "960fc73a2e62cd60158a89f43a75a2f6b66e4616a18aa2831f4ac22703f9ab47",
+      "windows": "4bd293279209ef4e5788c06c5892aa6ced3b37d89f1371a2d089427b7cf8d450"
+    },
+    "constraints": {
+      "linux": "8b8286139f50c39cc139deff6c8cc5197573db3cf87b7acd01f473fe6a6db60c",
+      "windows": "bac36201402e5789ce72e335b50658f08c895173adbc4731807591cf0a4fa72b"
+    }
+  },
+  "platforms": {
+    "linux": {
+      "artifact_id": 16757567436,
+      "artifact_sha256": "3f26b3acf3198871a9113e624fbc84588e4ffe351a06cfc09ebb15f2c2e64bf7",
+      "python": "3.13.18",
+      "machine": "x86_64",
+      "job_id": 151690966327,
+      "profiles": {
+        "deploy": {
+          "sha256": "d4f2e9136967af4ab171785c4d0643546805709d5e8a953439b809955d6356dd",
+          "bytes": 757,
+          "packages": 8
+        },
+        "e2e": {
+          "sha256": "5e9f7e0484cd51417d7c0003c1c2bd09d47bba59421a9829131224470608acfc",
+          "bytes": 1329,
+          "packages": 14
+        },
+        "qa": {
+          "sha256": "1e55a2174ab91b134d10ceb50b7d0fb2f2e90a62f6427beca7fcba1365124c56",
+          "bytes": 4255,
+          "packages": 44
+        },
+        "runtime": {
+          "sha256": "ca796c951c27f2f4f994917034756adf4859920d2bb01aabcfb2d37794a7ed12",
+          "bytes": 662,
+          "packages": 7
+        },
+        "test": {
+          "sha256": "eec3990c0747314500901b7b41b14e23bb7cb18b0545b2877109051ff6c82712",
+          "bytes": 1043,
+          "packages": 11
+        }
+      }
+    },
+    "windows": {
+      "artifact_id": 16757652364,
+      "artifact_sha256": "d7d8d70e74453387e589b2c9fd959ce95ed2fecd2b1604a3b138d38e468afd18",
+      "python": "3.13.17",
+      "machine": "AMD64",
+      "job_id": 151690966900,
+      "profiles": {
+        "deploy": {
+          "sha256": "cda15e116ffebffb0a8f1a72daddd829ef53fe86cc69ee6eb32d675503762cb4",
+          "bytes": 757,
+          "packages": 8
+        },
+        "e2e": {
+          "sha256": "dc9317f991d5e41ef34b1ccd9f8f266b5d88892e6123e9b9f3ebcca793219060",
+          "bytes": 1329,
+          "packages": 14
+        },
+        "qa": {
+          "sha256": "c17c8bc97ab991d77da08e8fac4e199d096317a0364ca024ed246f4d222af363",
+          "bytes": 4350,
+          "packages": 45
+        },
+        "runtime": {
+          "sha256": "b73dc5d2d7484a386b315afe169194f5681d4b7ce62b7ac1df59641bf6e76c99",
+          "bytes": 662,
+          "packages": 7
+        },
+        "test": {
+          "sha256": "7dc4d11a5bbdae302099b31cde90d753e70a3b166a7cf6c05655f7672a3fc6ba",
+          "bytes": 1043,
+          "packages": 11
+        }
+      }
+    }
+  },
+  "wheel_bytes_archived": false,
+  "active_install_policy_changed": false
+}
