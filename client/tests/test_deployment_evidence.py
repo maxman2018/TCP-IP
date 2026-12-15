@@ -1,5 +1,8 @@
 """F2-B: isolated create-only evidence and receipt regressions."""
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -102,3 +105,105 @@ class DeploymentEvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.capture(report)
         self.assertEqual(list(self.output.iterdir()), [])
+
+
+class GitIdentityTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.executable = self.root / ("git.exe" if os.name == "nt" else "git")
+        self.executable.write_bytes(b"fixture only")
+        self.executable.chmod(0o700)
+        self.unknown = {"head": None, "tracked_state": "NOT_CHECKED"}
+
+    def observe(self, *outputs):
+        def run(*args, **kwargs):
+            return subprocess.CompletedProcess(args[0], 0, stdout=next(iterator))
+        iterator = iter(outputs)
+        return patch.object(evidence.subprocess, "run", side_effect=run)
+
+    def test_no_implicit_path_search_or_relative_execution(self):
+        with patch.object(evidence.subprocess, "run") as run:
+            for value in (None, Path("git"), Path("git.exe"), self.root / "missing.exe", self.root):
+                self.assertEqual(evidence.git_identity(value), self.unknown)
+            run.assert_not_called()
+
+    def test_explicit_path_and_sanitized_fixed_commands(self):
+        head = b"a" * 40 + b"\n"
+        with patch.object(evidence, "ROOT", self.root), \
+                patch.dict("os.environ", {"GIT_DIR": "wrong", "git_config_count": "7",
+                                          "GIT_WORK_TREE": "wrong", "GIT_CONFIG_GLOBAL": "wrong"}), \
+                self.observe(str(self.root).encode("utf-8") + b"\n", head, b"", head) as run:
+            self.assertEqual(evidence.git_identity(self.executable),
+                             {"head": "a" * 40, "tracked_state": "CLEAN_TRACKED"})
+        self.assertEqual(run.call_count, 4)
+        for call in run.call_args_list:
+            self.assertEqual(call.args[0][:4],
+                             [str(self.executable), "--no-pager", "-c", "core.fsmonitor=false"])
+            env = call.kwargs["env"]
+            self.assertNotIn("GIT_DIR", env)
+            self.assertNotIn("git_config_count", env)
+            self.assertNotIn("GIT_WORK_TREE", env)
+            self.assertEqual(env["GIT_CONFIG_GLOBAL"], os.devnull)
+            self.assertEqual(env["GIT_OPTIONAL_LOCKS"], "0")
+            self.assertEqual(env["GIT_NO_LAZY_FETCH"], "1")
+            self.assertEqual(call.kwargs["cwd"], self.root)
+            self.assertTrue(call.kwargs["check"])
+            self.assertEqual(call.kwargs["timeout"], 10)
+
+    def test_wrong_repository_and_head_drift_fail_closed(self):
+        head = b"a" * 40 + b"\n"
+        with patch.object(evidence, "ROOT", self.root):
+            with self.observe(str(self.root.parent).encode("utf-8") + b"\n") as run:
+                self.assertEqual(evidence.git_identity(self.executable), self.unknown)
+                run.assert_called_once()
+            with self.observe(str(self.root).encode("utf-8") + b"\n", head, b"", b"b" * 40 + b"\n"):
+                self.assertEqual(evidence.git_identity(self.executable), self.unknown)
+
+    def test_timeout_and_invalid_head_fail_closed(self):
+        with patch.object(evidence, "ROOT", self.root), \
+                patch.object(evidence.subprocess, "run", side_effect=subprocess.TimeoutExpired("git", 10)):
+            self.assertEqual(evidence.git_identity(self.executable), self.unknown)
+        with patch.object(evidence, "ROOT", self.root), \
+                self.observe(str(self.root).encode("utf-8") + b"\n", b"invalid"):
+            self.assertEqual(evidence.git_identity(self.executable), self.unknown)
+
+    def test_capture_without_git_is_valid_but_not_source_verified(self):
+        output = self.root / "evidence"
+        with patch.object(evidence, "check_environment", return_value=fixture()), \
+                patch.object(evidence.subprocess, "run") as run:
+            receipt = evidence.capture("simulation", output)
+        run.assert_not_called()
+        self.assertEqual(receipt["tracked_state"], "NOT_CHECKED")
+        self.assertEqual(receipt["integrity"], "MATCH")
+        self.assertFalse(receipt["formal_admission"])
+
+    def test_actual_git_clean_dirty_and_untracked_scope(self):
+        # The CI environment supplies Git; PATH is used here only to select
+        # a test executable, not by the production observation function.
+        git = shutil.which("git")
+        self.assertIsNotNone(git, "Git is required for this regression")
+        git = str(Path(git).resolve())
+        root = self.root / "repo"
+        root.mkdir()
+        env = evidence.git_environment()
+
+        def run(*args):
+            subprocess.run([git, *args], cwd=root, env=env, check=True,
+                           capture_output=True, timeout=20)
+
+        run("init")
+        tracked = root / "tracked.txt"
+        tracked.write_text("original\n", encoding="utf-8")
+        run("add", "tracked.txt")
+        run("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "-m", "fixture")
+        with patch.object(evidence, "ROOT", root):
+            clean = evidence.git_identity(git)
+            self.assertEqual(clean["tracked_state"], "CLEAN_TRACKED")
+            (root / "untracked.txt").write_text("ignored by observation", encoding="utf-8")
+            self.assertEqual(evidence.git_identity(git), clean)
+            tracked.write_text("changed\n", encoding="utf-8")
+            self.assertEqual(evidence.git_identity(git),
+                             {"head": clean["head"], "tracked_state": "DIRTY_TRACKED"})

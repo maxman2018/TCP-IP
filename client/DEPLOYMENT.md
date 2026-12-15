@@ -87,3 +87,11 @@ CHD本次只提交F2-C功能/測試及前階段收據；TD-008 IN_PROGRESS、TD-
 
 ### F2-C 操作（候選）
 使用 requirements-test.txt 獨立venv，專案根目錄執行 `python -m client.demo_launcher --port 0 --check-only` 完成一次真實HTTP存活驗證及正常清理；正式合成展示 `python -m client.demo_launcher --port 5001`，依LIVE輸出的/ui入口，Ctrl+C停止。僅合成demo/demo，不是正式後端交付。若埠占用，明確檢查後選其他埠，不停止未知服務。仍可使用原client.sim_demo入口。
+
+## D2-ARCHIVE限定結案／F2-B-R1候選（2026-12-15）
+D2-ARCHIVE PASS_LIMITED：固定受測 c6da119e872dd2e0966b70a3c3fe9e1125f1ed1a（父00db8d08b152f3d37f883e8f9195ae70ff92b8f5）；QA49525734508、Audit49525734573、E2E49525734396，3/3 workflows、8/8 jobs SUCCESS；原始logs兩平台497 Python、各17 JS（0 fail/skip）、四組各6 E2E、coverage91.7952314165498%、Ruff0、Bandit LOW8、8部署依賴0已知漏洞/0 skipped、HEAD/歷史0特徵命中、兩平台PERF_CONTEXT/LOAD_SUSTAINED MEASURED。已核對遠端commit範圍19檔及既有收據，包含十份平台lock/receipt/.gitattributes與2項回歸；本輪未重新下載原ZIP或重算lock/wheel，未重建環境。保留原D2-R1固定受測證據，不冒稱新hash install。TD-006維持MITIGATED。
+F2-B-R1候選（TD-008）：capture新增可選--git-executable <操作者信任的絕對Git執行檔>；預設不解析PATH、不執行Git，仍保存preflight證據，tracked_state=NOT_CHECKED、exit2；相對路徑/不存在/非檔案拒絕觀測，Windows限定.exe、POSIX需可執行。明示選擇後解析絕對路徑、固定指令及cwd，清除繼承GIT_*，停用system/global Git config、optional locks、terminal prompt、lazy fetch及core.fsmonitor；核對repo根、前後HEAD及tracked status；失敗/逾時/不符皆NOT_CHECKED。原capture/verify manifest schema與退出碼不變，verify無Git執行；不輸出執行檔路徑、環境或原始錯誤。不宣稱驗證Git簽章、檔案所有權或防止本地執行檔置換、repository本地config/filters或同時修改；信任操作者與本機受控repo，非任意不可信repo沙盒；未追蹤檔仍不在觀測範圍。新增6項測試（預期503 Python），含實際隔離Git fixture clean/dirty/untracked與負向mock。預期B607形式警告可能減少，B404/B603仍如實稽核；不壓制警告。
+CHD：僅F2-B-R1獨立修復，不修改launcher、lock、Runtime wire或共同server/common/Registry/CI；共同main b5598e592b62c112df25c33e7f7c76fadf7d9cdc 未移動，四P0 BLOCKED，TD-008 IN_PROGRESS，統計BLOCKED4 OPEN1 IN_PROGRESS1 DEFERRED5 MITIGATED6 RESOLVED0。F2-B-R1通過後停止擴張維運工具，收斂F、準備LOCAL-004集中驗收及正式交付；F3暫緩。
+
+### F2-B-R1 操作差異（候選）
+既有capture命令仍可保存預檢證據，但若未明示Git執行檔，來源NOT_CHECKED、exit2。使用者先自行核實Git安裝位置及來源，再以 `--git-executable 'C:\Program Files\Git\cmd\git.exe'`（僅路徑示例，按實際安裝位置替換）追加至capture；不得直接信任任意PATH或下載目錄中的執行檔。verify不需Git，維持原收據驗證。若Git觀測失敗，不降低安全門檻或自動改用PATH。

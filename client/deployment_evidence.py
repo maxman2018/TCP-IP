@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -82,19 +83,66 @@ def validate_report(report):
         raise ValueError("inconsistent dependency checks")
 
 
-def git_identity():
-    """Only a fixed HEAD and tracked-worktree observation; no raw output."""
+def trusted_git_path(value):
+    """Operator-selected executable, not a PATH search or authenticity proof."""
+    if value is None:
+        return None
+    path = Path(value)
+    if not path.is_absolute():
+        raise ValueError("absolute Git executable required")
+    path = path.resolve(strict=True)
+    if not path.is_file():
+        raise ValueError("invalid Git executable")
+    if os.name == "nt":
+        if path.suffix.lower() != ".exe":
+            raise ValueError("native Git executable required")
+    elif not os.access(path, os.X_OK):
+        raise ValueError("Git executable not executable")
+    return path
+
+
+def git_environment():
+    """Do not inherit Git repository/config override variables."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1")
+    return env
+
+
+def git_identity(git_executable=None):
+    """Only a fixed HEAD and tracked-worktree observation; no raw output.
+
+    Trust the operator-selected executable, repository and local OS. Do not
+    launch anything when the executable was not supplied. This is not a
+    sandbox for hostile repositories or proof of executable provenance.
+    """
+    unknown = {"head": None, "tracked_state": "NOT_CHECKED"}
     try:
-        result = subprocess.run(["git", "rev-parse", "--verify", "HEAD"], cwd=ROOT,
-                                capture_output=True, timeout=10, check=True)
-        head = result.stdout.decode("ascii").strip()
+        executable = trusted_git_path(git_executable)
+        if executable is None:
+            return unknown
+        root = ROOT.resolve()
+        env = git_environment()
+        command = [str(executable), "--no-pager", "-c", "core.fsmonitor=false"]
+
+        def observe(*arguments):
+            result = subprocess.run([*command, *arguments], cwd=root, env=env,
+                                    capture_output=True, timeout=10, check=True)
+            return result.stdout
+
+        top = observe("rev-parse", "--show-toplevel").decode("utf-8").rstrip("\r\n")
+        if not top or Path(top).resolve(strict=True) != root:
+            return unknown
+        head = observe("rev-parse", "--verify", "HEAD").decode("ascii").strip()
         if not is_digest(head, 40):
-            raise ValueError("invalid HEAD")
-        result = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
-                                cwd=ROOT, capture_output=True, timeout=10, check=True)
-        return {"head": head, "tracked_state": "DIRTY_TRACKED" if result.stdout else "CLEAN_TRACKED"}
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return {"head": None, "tracked_state": "NOT_CHECKED"}
+            return unknown
+        status = observe("status", "--porcelain", "--untracked-files=no")
+        # Guard against an ordinary HEAD move during the status observation.
+        if observe("rev-parse", "--verify", "HEAD").decode("ascii").strip() != head:
+            return unknown
+        return {"head": head, "tracked_state": "DIRTY_TRACKED" if status else "CLEAN_TRACKED"}
+    except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError):
+        return unknown
 
 
 def safe_new_directory(output):
@@ -124,14 +172,14 @@ def read_file(directory, name):
     return raw
 
 
-def capture(mode, output):
+def capture(mode, output, *, git_executable=None):
     if mode not in MODES:
         raise ValueError("invalid mode")
     directory = safe_new_directory(output)
-    before = git_identity()
+    before = git_identity(git_executable)
     report = check_environment(mode)
     validate_report(report)
-    after = git_identity()
+    after = git_identity(git_executable)
     source = before if before == after else {"head": None, "tracked_state": "CHANGED"}
     raw = json_bytes(report)
     manifest = {"schema_version": 1, "scope": "deployment_preflight_evidence",
@@ -198,13 +246,15 @@ def main():
     save = commands.add_parser("capture")
     save.add_argument("--mode", choices=MODES, required=True)
     save.add_argument("--output", type=Path, required=True)
+    save.add_argument("--git-executable", type=Path,
+                      help="operator-trusted absolute Git executable; omitted means NOT_CHECKED")
     check = commands.add_parser("verify")
     check.add_argument("--output", type=Path, required=True)
     check.add_argument("--manifest-sha256", required=True)
     args = parser.parse_args()
     try:
         if args.command == "capture":
-            report = capture(args.mode, args.output)
+            report = capture(args.mode, args.output, git_executable=args.git_executable)
             code = 0 if (report["preflight_status"] == "PASS_LIMITED"
                          and report["tracked_state"] == "CLEAN_TRACKED") else 2
         else:
