@@ -725,3 +725,7 @@ R1只改測試fixture先resolve(strict=True)，有限成功斷言附安全checks
 ## PKG-001-B｜原生 Preview 啟動器候選（2026-12-17 Asia/Taipei）
 父提交 e948c6b11435979955ad83ac0dd9e6a5c0fbf63f，A-R1 已達 PASS_LIMITED_SOURCE_CI。新增 client/preview_controller.py 與 client/preview_gui.py：單一自有非daemon服務工作執行緒、Tk主執行緒100ms讀取不可變狀態；依source/frozen選擇原預檢、固定loopback OS指派埠、實際HTTP /healthz後開放網址，每2秒重探HTTP；不把此結果解讀為TLS業務、正式後端或MySQL通過。使用 Windows OS預設URL關聯（不採BROWSER任意命令或其他瀏覽器fallback），背景呼叫，失敗可複製當前網址；非Windows source僅手動網址。固定診斷與最多12項事件，不顯示錯誤原文或祕密。停止立即撤銷網址、取消啟動或等待自有HTTP/TLS及臨時檔清理；超過10秒顯示等待而非宣稱停止；清理UNVERIFIED時阻止重啟，不強制終止。瀏覽器已交由OS處理時，可能在停止後才開啟，無法撤銷OS請求；不宣稱已載入頁面。
 新增14項headless控制/GUI安全門檻測試及1項真實loopback重複啟停整合測試（2次，檢查探測、埠回收、工作執行緒與憑證目錄）；預期530 Python。當前本機沙盒 CPython 3.13 語法通過、14/14控制測試PASS；因缺Flask/Werkzeug與桌面，真實網路整合待遠端CI，Windows Tk視覺、Windows真實瀏覽器與frozen未實測。狀態 CANDIDATE_PENDING_CI；C待B的source CI結果，D仍須乾淨Windows人工驗收。未改原CLI、wire、Browser UI、正式registry、main/server/common、CI、依賴或部署授權。
+
+
+## PKG-001-B｜固定候選 source CI 驗收（2026-12-17 Asia/Taipei）
+固定候選 44eafe60b57b98821edebe75d8d1bb4670d5e326，新舊兩平台原始QA及Audit皆530 Python，17 JS各平台，四組Browser E2E共28；QA 49870177729、Audit 49870177695、E2E 49870177824全SUCCESS。Audit job 153677983314/153677984136：coverage 88.3167%、Ruff 0、Bandit LOW 5（新Preview模組無Bandit發現）、部署依賴漏洞0；controller 92.44%、GUI 7.24%，整體較A-R1 92.09%下降3.77百分點，因原生Tk桌面程式尚未實際操作覆蓋，不以headless模擬代替。真實source loopback重複啟停測試兩個平台PASS，實際Windows GUI繪製／原生瀏覽器／Frozen EXE及乾淨環境仍未驗收。PASS_LIMITED_SOURCE_CI；下一步PKG-001-C固定建置工具鏈、metadata及資源、Windows x64 onedir與實際Frozen smoke，之後D集中人工驗收。共同main及正式准入不變。

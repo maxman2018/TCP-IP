@@ -6,7 +6,7 @@
 
 | 項目 | 版本／狀態 |
 |---|---|
-| 開發分支 | dev/frontend；PKG-001-B 候選父提交 `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f` |
+| 開發分支 | dev/frontend；PKG-001-B 固定受測 `44eafe60b57b98821edebe75d8d1bb4670d5e326` |
 | 共同後端 main（唯讀） | `fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5` |
 | GUI 固定受測產品 | `977de04e62281df897676f914f7d2a2241808ea7`；UI-005-C PASS_LIMITED |
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
@@ -20,12 +20,13 @@
 |---|---|---|
 | DOC-001-B | 已提交，原件 blob 核對相同 | 自身 Windows QA/Audit failure；後續 A-R1 跨平台成功；實體分類搬移另立任務 |
 | PKG-001-A-R1 | PASS_LIMITED_SOURCE_CI | 兩平台 515 Python / 17 JS；實際 frozen 待 C |
-| PKG-001-B | CANDIDATE_PENDING_CI | 原生啟動器、14 項控制測試及 1 項真實 loopback 整合測試；預期 530 Python |
-| PKG-001-C/D | 待 B 驗收 | Windows x64 onedir EXE、乾淨環境與實機驗收 |
+| PKG-001-B | PASS_LIMITED_SOURCE_CI | 530 Python / 17 JS 各平台，28 E2E；真實 Tk 視覺、瀏覽器及 frozen 待驗收 |
+| PKG-001-C | NEXT | 固定建置工具鏈、資源、metadata、Windows x64 onedir EXE 與 frozen smoke |
+| PKG-001-D | PLANNED | 乾淨環境及實際 GUI 人工驗收 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |
 
-A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126351)、[Audit 49864126379](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126379)、[E2E 49864126478](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126478) 全 SUCCESS；515 Python、17 JS（各平台）、28 E2E、coverage 92.09%、Ruff 0、Bandit LOW 5、部署依賴弱點 0；原先失敗及未證實根因見 [PKG_001.md](PKG_001.md)。B 候選本地 CPython 3.13 語法及 14/14 headless 控制測試通過；真實整合待 CI，Tk 視覺及 frozen 尚未驗收。
+A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126351)、[Audit 49864126379](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126379)、[E2E 49864126478](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126478) 全 SUCCESS；515 Python、17 JS（各平台）、28 E2E、coverage 92.09%、Ruff 0、Bandit LOW 5、部署依賴弱點 0；原先失敗及未證實根因見 [PKG_001.md](PKG_001.md)。B 固定候選 [QA 49870177729](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177729)、[Audit 49870177695](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177695)、[E2E 49870177824](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177824) SUCCESS；530 Python / 17 JS 各平台、28 E2E、coverage 88.32%（controller 92.44%，GUI 7.24%）、Ruff 0、Bandit LOW 5、部署依賴漏洞 0。原生 Tk 桌面未實測；不代表 frozen 或正式准入。
 
 ## 交付與安全邊界
 

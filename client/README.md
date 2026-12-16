@@ -23,7 +23,7 @@ python -m venv .venv-preview
 
 確認預檢 LIVE、STOPPED 且 exit 0 後，擇一啟動。
 
-原生啟動器候選（PKG-001-B，非 EXE；仍待 CI 與人工驗收）：
+原生啟動器候選（PKG-001-B，source CI 已通過，非 EXE；仍待人工驗收）：
 
 ```powershell
 & .\.venv-preview\Scripts\python.exe -m client.preview_gui
