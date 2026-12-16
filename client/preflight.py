@@ -18,6 +18,8 @@ def check_environment(mode):
     """No secrets, host names, environment paths or exception text in the report."""
     if mode not in MODES:
         raise ValueError("invalid preflight mode")
+    if getattr(sys, "frozen", False):
+        raise ValueError("source preflight is not available in a frozen executable")
     profile = MODES[mode]
     checks = {}
     system = platform.system()
