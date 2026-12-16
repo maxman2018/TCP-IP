@@ -21,13 +21,23 @@ python -m venv .venv-preview
 & .\.venv-preview\Scripts\python.exe -m client.demo_launcher --port 0 --check-only
 ```
 
-確認預檢 LIVE、STOPPED 且 exit 0 後，再執行：
+確認預檢 LIVE、STOPPED 且 exit 0 後，擇一啟動。
+
+原生啟動器候選（PKG-001-B，非 EXE；仍待 CI 與人工驗收）：
+
+```powershell
+& .\.venv-preview\Scripts\python.exe -m client.preview_gui
+```
+
+按「啟動服務」，實際 HTTP 健康檢查通過後可開啟或複製本機網址；關閉時等待自有服務清理。
+
+原 CLI（開發者）：
 
 ```powershell
 & .\.venv-preview\Scripts\python.exe -m client.demo_launcher --port 5001
 ```
 
-瀏覽 LIVE 回報的本機 /ui，測試帳密 demo/demo；使用合成資料，不輸入真實帳密或金鑰。Ctrl+C 正常停止。埠被占用時選擇另一埠或 0，不停止未知程序。此模式只在 loopback 啟動隔離 HTTP/TLS 服務，不連真實 MySQL，不代表正式聊天室或加密工具已完成。
+瀏覽 LIVE 回報的本機 /ui，Ctrl+C 正常停止 CLI。埠被占用時選擇另一埠或 0，不停止未知程序。兩種模式均僅使用合成資料（測試帳密 demo/demo），不輸入真實帳密或金鑰，只在 loopback 啟動隔離 HTTP/TLS 服務，不連真實 MySQL，不代表正式聊天室或加密工具已完成。
 
 ## 模組
 
@@ -38,6 +48,7 @@ python -m venv .venv-preview
 | services/ | [服務目錄](services/README.md) 與 [合成 API](services/SIMULATION_API.md) |
 | templates/ / static/ | Jinja、CSS、JavaScript、工作區 |
 | demo_launcher.py / sim_demo.py | 隔離展示與生命週期 |
+| preview_controller.py / preview_gui.py | 原生啟停與唯讀診斷候選 |
 | preflight.py / frozen_preflight.py | 分離 source 與候選 frozen 預檢 |
 | tests/ / qa/ | 自動化測試、品質及效能檢查 |
 | developer/ | [唯讀診斷](developer/README.md) |
