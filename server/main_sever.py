@@ -14,7 +14,7 @@ from cogs.database.db_manager import create_db_pool
 from cogs.login_signup.authr import sign_in,sign_up
 
 
-async def route_request(payload:dict,pool:aiomysql.Pool)->dict:
+async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
     """根據JSON三層信封的type 與action分派請求給對應模組"""
     if not isinstance(payload,dict):
         return {"type":0,"ok":False,"msg":"封包格式錯誤，必須為JSON物件!!!"}
@@ -30,10 +30,15 @@ async def route_request(payload:dict,pool:aiomysql.Pool)->dict:
             res = await sign_up(pool,account,password)
         elif action in("login","signin"):
             res = await sign_in(pool,account,password)
+            if res.get("ok"):
+                session["uuid"] = res["uuid"]
+                session["account"]=account.strip()
         else:
             res = {"ok":False,"msg":f"not supported access:{action}"}
             
         return{"type":1,**res}
+    if session.get("uuid") is None:
+        return {"type": req_type or 0, "ok": False, "msg": "尚未登入，拒絕存取"}
     if req_type == 2:
         return {"type":2,"ok":False,"msg":"TCP/IP knowledge base is developing"}
     if req_type == 3 :
@@ -49,6 +54,7 @@ async def handle_client(
     pool:aiomysql.Pool,
 )-> None:
     addr = writer.get_extra_info("peername")
+    session ={"uuid":None,"account":None}
     print(f"[連線建立]{addr}")
     try:
         while True:
@@ -56,7 +62,7 @@ async def handle_client(
             if payload is None:
                 break
             print(f"[catch package]{addr}->{payload}")
-            reply = await route_request(payload,pool)
+            reply = await route_request(payload,pool,session)
             await async_send_json(writer,reply)
     except asyncio.CancelledError:
         pass
