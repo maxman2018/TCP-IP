@@ -18,13 +18,13 @@
 
 | 任務 | 狀態 | 下一步 |
 |---|---|---|
-| DOC-001-B | 文件入口收斂候選 | 驗證索引與歷史原件；實體分類搬移另立任務 |
-| PKG-001-A | Windows CI failure | 獨立修復並重跑驗收，不降低檢查門檻 |
+| DOC-001-B | 已提交，原件 blob 核對相同 | CI 待核對；實體分類搬移另立任務 |
+| PKG-001-A-R1 | CANDIDATE_PENDING_CI | 修正測試 root 契約，新增真實目錄解析測試；待 Windows CI |
 | PKG-001-B/C/D | 待 A 驗收 | 原生雙層啟動器、Windows x64 onedir EXE、乾淨環境與實機驗收 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |
 
-PKG-001-A 固定候選原始 CI： [QA 49862439369](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439369) FAILURE、[Audit 49862439251](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439251) FAILURE（Windows；Linux job success）、[E2E 49862439254](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439254) SUCCESS、[Dependency Rebuild 49862439266](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439266) SUCCESS。尚未確認根因，不得結案。UI-005-C 歷史原始日誌證據：503 Python／17 JS 每平台、28 E2E（四組各7）、coverage 92.05%、Ruff 0、Bandit LOW 5；僅該固定版本與範圍。
+PKG-001-A 固定候選原始 CI： [QA 49862439369](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439369) FAILURE、[Audit 49862439251](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439251) FAILURE（Windows；Linux job success）、[E2E 49862439254](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439254) SUCCESS、[Dependency Rebuild 49862439266](https://github.com/NLight41/TCP-IP_homework/actions/runs/49862439266) SUCCESS。Windows QA 原始日誌 513 項、6 失敗，皆為新增 frozen 預檢測試；R1 初步假設為 fixture root 未解析（Windows 短檔名或別名），尚未實機重現根因。R1 保留正式檢查，待固定新候選 CI 驗證，不得結案。UI-005-C 歷史原始日誌證據：503 Python／17 JS 每平台、28 E2E（四組各7）、coverage 92.05%、Ruff 0、Bandit LOW 5；僅該固定版本與範圍。
 
 ## 交付與安全邊界
 

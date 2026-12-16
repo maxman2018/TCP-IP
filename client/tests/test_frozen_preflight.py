@@ -1,4 +1,5 @@
 """Source-host unit tests; do not claim a real frozen Windows runtime."""
+from contextlib import ExitStack
 import hashlib
 import json
 from pathlib import Path
@@ -14,7 +15,9 @@ class FrozenPreviewTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
+        # Match the production _bundle_root() contract. Windows temp paths may
+        # contain short-name aliases; containment is checked against a resolved root.
+        self.root = Path(directory.name).resolve(strict=True)
         self.manifest = {"schema_version": 1, "profile": "preview-windows-x64-onedir",
                          "source_sha": "a" * 40, "assets": {}}
         for name in fp.ASSETS:
@@ -38,7 +41,7 @@ class FrozenPreviewTest(unittest.TestCase):
 
     def test_limited_pass_is_not_health_or_admission(self):
         result = fp.check_frozen_preview()
-        self.assertEqual(result["status"], "PASS_LIMITED")
+        self.assertEqual(result["status"], "PASS_LIMITED", result["checks"])
         self.assertTrue(all(x == "PASS" for x in result["checks"].values()))
         self.assertEqual(result["health"], "NOT_RUN")
         self.assertIs(result["formal_admission"], False)
@@ -88,6 +91,47 @@ class FrozenPreviewTest(unittest.TestCase):
     def test_missing_metadata(self):
         with patch.object(fp.metadata, "version", side_effect=fp.metadata.PackageNotFoundError):
             self.assertEqual(fp.check_frozen_preview()["checks"]["dependency_metadata"], "FAIL")
+
+
+class FrozenLayoutTest(unittest.TestCase):
+    """Exercise real filesystem resolution, mocking only runtime identity."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix="tcpip preview ")
+        self.addCleanup(directory.cleanup)
+        self.home = Path(directory.name)
+        self.internal = self.home / "_internal"
+        self.internal.mkdir()
+        self.executable = self.home / "TCPIP-Preview.exe"
+        self.executable.write_bytes(b"fixture")
+        self.module = self.internal / "client" / "frozen_preflight.py"
+        self.module.parent.mkdir()
+        self.module.write_bytes(b"fixture")
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        for obj, name, value in (
+            (fp.sys, "frozen", True),
+            (fp.sys, "_MEIPASS", str(self.internal)),
+            (fp.sys, "executable", str(self.executable)),
+            (fp.sys, "version_info", (3, 13, 0)),
+            (fp, "__file__", str(self.module)),
+        ):
+            stack.enter_context(patch.object(obj, name, value, create=True))
+        for name, value in (("system", "Windows"), ("machine", "AMD64"),
+                            ("python_implementation", "CPython")):
+            stack.enter_context(patch.object(fp.platform, name, return_value=value))
+
+    def test_real_root_resolves_and_reads_asset(self):
+        root = fp._bundle_root()
+        self.assertEqual(root, self.internal.resolve(strict=True))
+        self.assertEqual(fp._read_asset(root, "client/frozen_preflight.py", 32), b"fixture")
+
+    def test_foreign_bundle_root_refused(self):
+        other = self.home / "foreign"
+        other.mkdir()
+        with patch.object(fp.sys, "_MEIPASS", str(other)):
+            with self.assertRaises(ValueError):
+                fp._bundle_root()
 
 
 REAL_ROOT = fp._bundle_root

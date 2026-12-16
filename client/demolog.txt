@@ -711,3 +711,8 @@ A CANDIDATE_PENDING_CI：新增 client/frozen_preflight.py，獨立Windows x64 C
 ## DOC-001-B｜文件入口收斂候選（2026-12-17 Asia/Taipei）
 固定盤點 f68ce739152b10aa9998a9d1d3b72ed3ccae01ae：全倉35份MD、client32份、client根28份；CURRENT開頭仍12/14、根README與client README有18個相同二級標題。全倉引用掃描超過工具呼叫上限，故不批量移動；本次僅client文件治理。CURRENT改為最新狀態/下一步，README改為開發與操作入口，docs/INDEX.md分類索引。舊兩份原件按原Git blob保存在docs/archive/20261217/，歷史相對連結以固定原位置為準；demolog原文僅追加。其他文件路徑、根README、程式、CI及main均不改。實體分類移動另立DOC-001-C，先核對引用。
 PKG-001-A 原候選 f68ce739152b10aa9998a9d1d3b72ed3ccae01ae：QA49862439369及Audit49862439251 FAILURE（Windows，Linux成功），E2E49862439254、Dependency Rebuild49862439266 SUCCESS。兩個Windows原始job log 153650579617/153650579476顯示預檢有限成功及後續階段測試失敗；尚未確認根因，不結案。下一步獨立R1修復，不降低安全檢查。
+
+
+## PKG-001-A-R1｜Windows 測試 root 契約修復候選（2026-12-17 Asia/Taipei）
+原候選 f68ce739152b10aa9998a9d1d3b72ed3ccae01ae Windows QA job153650579617原始log：513項、6 failures（limited pass、missing/oversized/tampered asset、missing metadata、version drift），後續檢查NOT_RUN；Windows Audit亦FAIL，Linux兩job SUCCESS。假設：mock _bundle_root 回傳未resolve的temp root，不符合正式函式回傳canonical root之契約；Windows短檔名/別名可能使resolved asset containment比較失敗，尚未取得實際路徑或獨立Windows重現，非已證實根因。
+R1只改測試fixture先resolve(strict=True)，有限成功斷言附安全checks供定位；新增兩項真實filesystem layout/containment測試（只mock runtime identity），含正常root解析與拒絕foreign root。原10項門檻不放寬、不skip，production frozen/source preflight與strict_json完全不改。預期515 Python，待CI及後續真實EXE smoke。DOC-001-B文件提交 a1e1e9c53cd0b64fd609369fdd85714d18eeb4c3 已保存舊CURRENT/README原Git blob且核對相同；其CI尚未核對。共同main與正式准入不變。
