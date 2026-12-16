@@ -19,24 +19,20 @@
     </div>
   </aside>
   <section class="workspace-content" aria-labelledby="workspace-heading">
-    <header class="section-heading" id="overview">
-      <p class="eyebrow">WORKSPACE / OVERVIEW</p>
+    <header class="section-heading">
+      <p class="eyebrow">WORKSPACE / LOCAL</p>
       <h1 id="workspace-heading">網路技術工作站</h1>
-      <p class="muted">由側邊欄選擇功能。此環境僅用於合成展示，尚非正式後端。</p>
+      <p class="muted">本機合成展示，尚非正式後端。</p>
     </header>
+    {% include "simulation/overview.html" %}
     <fieldset id="tools" class="module-fieldset" disabled>
       <legend>合成工具（登入後啟用）</legend>
-      <div class="module-grid">
+      <div class="module-pages">
         {% include "simulation/knowledge.html" %}
         {% include "simulation/chat.html" %}
         {% include "simulation/password.html" %}
       </div>
     </fieldset>
-    <section class="panel future">
-      <p class="eyebrow">COMMUNITY / ROADMAP</p>
-      <h2>文章社區</h2>
-      <p class="muted">預留技術文章、投稿與討論功能。尚未開放，無文章寫入或儲存服務。</p>
-    </section>
   </section>
 </div>
 {% endblock %}

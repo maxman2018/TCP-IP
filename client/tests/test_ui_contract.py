@@ -41,6 +41,9 @@ class UiContractTest(unittest.TestCase):
             self.assertIn('id="' + id_ + '"', body)
         self.assertIn('src="/static/js/sim_ui.mjs"', body)
         self.assertIn('id="workspace-view" hidden', body)
+        self.assertIn('id="overview" data-workspace-view', body)
+        for view in ("knowledge", "chat", "password-tools"):
+            self.assertIn('id="' + view + '" data-workspace-view hidden', body)
         self.assertIn('id="auth-view"', body)
         self.assertIn('id="show-register"', body)
         self.assertIn('src="/static/js/theme.js"', body)
@@ -49,7 +52,8 @@ class UiContractTest(unittest.TestCase):
             with web.get(path) as asset:
                 self.assertEqual(asset.status_code, 200)
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
-        for path in ("/static/js/sim_ui.mjs", "/static/js/ui_api.mjs"):
+        for path in ("/static/js/sim_ui.mjs", "/static/js/ui_api.mjs",
+                     "/static/js/workspace_nav.mjs"):
             with web.get(path) as asset:
                 self.assertEqual(asset.status_code, 200)
                 self.assertEqual(asset.mimetype, "text/javascript")

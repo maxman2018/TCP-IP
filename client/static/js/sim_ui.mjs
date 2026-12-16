@@ -1,9 +1,13 @@
 /** WEB-004 / TDR-001-B2：語意化合成頁；只呈現文字，隔離舊工作階段回應。 */
 import {UiApi, ChatPoller} from "./ui_api.mjs";
+import {createWorkspaceNavigation} from "./workspace_nav.mjs";
 
 const api = new UiApi("simulation");
 const poller = new ChatPoller(api);
 const el = id => document.getElementById(id);
+const navigation = createWorkspaceNavigation(el("workspace-view"), previous => {
+  if (previous === "chat") poller.stop();
+});
 const status = text => { el("status").textContent = text; };
 let authenticated = false;
 let ready = false;
@@ -25,6 +29,7 @@ function setAuthMode(mode) {
 function refreshControls() {
   el("auth-view").hidden = !active || (ready && authenticated);
   el("workspace-view").hidden = !active || !ready || !authenticated;
+  navigation.setEnabled(active && ready && authenticated);
   for (const id of ["show-login", "show-register"])
     el(id).disabled = !active || !ready || authenticated || busy;
   for (const id of ["register-form", "login-form"])
@@ -121,6 +126,7 @@ bind("register-form", "auth/register", credentials, () => {
 });
 bind("login-form", "auth/login", credentials, () => {
   authenticated = true;
+  navigation.home();
   clearResults();
   status("合成登入成功");
 });
@@ -138,7 +144,7 @@ bind("chat-form", "chat/send", data => ({message:data.get("message")}), () => {
   status("訊息已發送");
 });
 el("poll-start").addEventListener("click", () => {
-  if (!active || !authenticated || busy || !ready) return;
+  if (!active || !authenticated || busy || !ready || navigation.current() !== "chat") return;
   const epoch = generation;
   el("chat-messages").replaceChildren();
   poller.start((messages, gap) => {

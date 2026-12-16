@@ -90,3 +90,11 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border);
   .brand strong { font-size: .8rem; }
   .inline-form > button { width: 100%; }
 }
+
+/* UI-005-B: independent workspace views; shared form and shell remain unchanged. */
+.sidebar-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; box-shadow: inset 3px 0 var(--accent); }
+.module-pages { min-width: 0; }
+.module-pages .module { width: 100%; }
+.module-link { display: inline-block; font-weight: 650; padding: .4rem 0; }
+.future-module { border-style: dashed; }
+.tools h3 { margin: 0 0 .6rem; font-size: 1.1rem; }

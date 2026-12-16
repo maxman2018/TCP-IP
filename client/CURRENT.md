@@ -134,3 +134,8 @@ LOCAL-ARCHIVE-005/006使用者回報 CLOSED_LIMITED、stage=DONE、precheck=PASS
 
 ## UI-005-A｜前端介面接手與工作站候選
 使用者確認 HTML 由我方開發，認證入口分離、側邊欄、深灰藍/青藍、亮暗主題及社區遠期方向。UI-005-A CANDIDATE_PENDING_CI；模板/樣式/呈現控制/測試限定變更，保留固定展示產品 fc2c6f7676f5e5e821ed538a531fb4152a4df99f 及 LOCAL-004-A 歷史驗收，不借用舊結果認定新版。正式工具契約不變、main 唯讀，社區只預留無操作介面。詳見 UI_ARCHITECTURE.md。
+
+## UI-005-B｜獨立功能工作區
+UI-005-A 固定 5e3d6c5f865a39d1246364bcdf7a666fc80a7418 PASS_LIMITED：QA49842607931、Audit49842607839、E2E49842607980全部SUCCESS；已查閱8個原始job log，兩平台各503 Python、17 JS（0 fail/skip），四瀏覽器組各6 E2E；Python coverage92.04819277108433%。故障注入40秒TIMEOUT為預期，remaining_live=0。尚未獨立驗證新UI實機視覺，仍保留原展示固定版本。
+B候選：合成 /ui 保持同一路由，固定 fragment 白名單 overview/knowledge/chat/password-tools；同時僅顯示選取工作區，sidebar aria-current、總覽入口、瀏覽器歷史及reload，未知fragment回總覽，登入回總覽；離開聊天室停止輪詢，不重送操作，不把fragment用於API、任意模板或權限判定。共用導覽控制拆至workspace_nav.mjs；正式dashboard維持原契約，不新增正式路由、後端、DB、依賴或CI配置。保留原安全回歸及DOM綁定，E2E新增導覽、未知fragment、reload/back及離開聊天室停止觀測。新版仍待CI及後續集中人工驗收。
+共同main已由b5598e592b62c112df25c33e7f7c76fadf7d9cdc更新至fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5（server/cogs/crypto.py、server/main_sever.py，未寫入我方client）。靜態查核：登入工作階段改綁定TCP連線，既有一次請求登入適配器不適用後續正式工具授權；需共同確立token或長連線所有權、撤銷、序列化、逾時/斷線策略。Type2/3/4仍placeholder；crypto.py末尾try未完整、PBKDF2HMAC關鍵字interations拼字錯誤、未接分派，禁止提前准入；原始payload日誌含敏感資料風險、DB憑證治理與依賴/資料庫初始化仍待後端。前端視覺開發獨立推進，不合併main、不改正式registry狀態、不以合成環境代替正式整合。

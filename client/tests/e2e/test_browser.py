@@ -105,6 +105,16 @@ class BrowserTest(unittest.TestCase):
             else:
                 assertion.to_be_disabled()
 
+    @staticmethod
+    def open_module(page, name):
+        page.locator(f'.sidebar-nav a[href="#{name}"]').click()
+        expect(page.locator(f"#{name}")).to_be_visible()
+        expect(page.locator(f'.sidebar-nav a[href="#{name}"]')).to_have_attribute(
+            "aria-current", "page")
+        for other in ("overview", "knowledge", "chat", "password-tools"):
+            if other != name:
+                expect(page.locator(f"#{other}")).to_be_hidden()
+
     def sim_login(self, page, base, account="demo", password="demo"):
         page.goto(base + "/ui")
         expect(page.locator("#login-form button")).to_be_enabled()
@@ -159,9 +169,12 @@ class BrowserTest(unittest.TestCase):
             expect(page.locator("#auth-view")).to_be_hidden()
             expect(page.get_by_role("navigation", name="工作站導覽")).to_be_visible()
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+            expect(page.locator("#overview")).to_be_visible()
+            self.open_module(page, "knowledge")
             page.locator("#knowledge-form [name=query]").fill("TCP")
             page.locator("#knowledge-form button").click()
             expect(page.locator("#knowledge-result")).to_contain_text("TCP")
+            self.open_module(page, "password-tools")
             page.locator("#password-form [name=length]").fill("24")
             page.locator("#password-form button").click()
             expect(page.locator("#password-result")).to_have_text(re.compile(r"^.{24}$"))
@@ -171,9 +184,15 @@ class BrowserTest(unittest.TestCase):
             page.reload()
             self.expect_tools(page, True)
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
+            expect(page.locator("#password-tools")).to_be_visible()
             page.locator("#theme-toggle").click()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             expect(page.locator("#password-result")).to_be_empty()
+            self.open_module(page, "knowledge")
+            page.go_back()
+            expect(page.locator("#password-tools")).to_be_visible()
+            page.evaluate("window.location.hash = '#unknown-module'")
+            expect(page.locator("#overview")).to_be_visible()
             page.locator("#logout").click()
             expect(page.locator("#login-form button")).to_be_enabled()
             expect(page.locator("#auth-view")).to_be_visible()
@@ -191,6 +210,8 @@ class BrowserTest(unittest.TestCase):
             expect(b.locator("#status")).to_have_text("合成帳號註冊完成")
             self.fill_auth(b, "login-form", "peer", "synthetic-pass")
             self.expect_tools(b, True)
+            self.open_module(a, "chat")
+            self.open_module(b, "chat")
             # 無害的測試標記：若錯用 innerHTML，將建立 img 元素。
             marker = '<img src=x onerror="window.__e2e_marker=1">'
             a.locator("#chat-form [name=message]").fill(marker)
@@ -213,6 +234,12 @@ class BrowserTest(unittest.TestCase):
             expect(b.locator("#status")).to_have_text("訊息已發送")
             a.locator("#poll-start").click()
             expect(a.locator("#chat-messages li").last).to_have_text("peer： reply")
+            b.locator("#poll-start").click()
+            expect(b.locator("#chat-messages li").last).to_have_text("peer： reply")
+            self.open_module(b, "overview")
+            count = len(polls)
+            b.wait_for_timeout(1900)
+            self.assertEqual(len(polls), count)
             a.locator("#logout").click()
             self.expect_tools(a, False)
             expect(a.locator("#chat-messages")).to_be_empty()
@@ -231,6 +258,7 @@ class BrowserTest(unittest.TestCase):
             sent = []
             b.on("request", lambda request: sent.append(request.url)
                  if request.url.endswith("/sim/api/password/generate") else None)
+            self.open_module(b, "password-tools")
             b.locator("#password-form button").click()
             expect(b.locator("#login-form button")).to_be_enabled()
             self.expect_tools(b, False)
@@ -248,6 +276,7 @@ class BrowserTest(unittest.TestCase):
                 route.fulfill(status=200, content_type="application/json",
                               body='{"simulation":true,"ok":true,"data":{"password":123}}')
             page.route("**/sim/api/password/generate", malformed)
+            self.open_module(page, "password-tools")
             page.locator("#password-form button").click()
             expect(page.locator("#status")).to_have_text(
                 "操作結果未確認：UI_RESPONSE；未重送原操作；合成工作階段已登入")
