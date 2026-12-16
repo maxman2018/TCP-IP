@@ -109,6 +109,7 @@ class BrowserTest(unittest.TestCase):
     def open_module(page, name):
         page.locator(f'.sidebar-nav a[href="#{name}"]').click()
         expect(page.locator(f"#{name}")).to_be_visible()
+        expect(page.locator(f"#{name} h2")).to_be_focused()
         expect(page.locator(f'.sidebar-nav a[href="#{name}"]')).to_have_attribute(
             "aria-current", "page")
         for other in ("overview", "knowledge", "chat", "password-tools"):

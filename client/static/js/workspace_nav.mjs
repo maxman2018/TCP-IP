@@ -21,7 +21,7 @@ export function createWorkspaceNavigation(root, onLeave = () => {}) {
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    if (focus) panels.get(selected).querySelector("h2")?.focus();
+    if (focus) panels.get(selected).querySelector("h2")?.focus({preventScroll: true});
   }
 
   function sync(focus = false) {
@@ -29,7 +29,24 @@ export function createWorkspaceNavigation(root, onLeave = () => {}) {
     render(viewFromHash(window.location.hash), focus);
   }
 
-  window.addEventListener("hashchange", () => sync(true));
+  // Handle intentional local navigation synchronously, before a user can
+  // interact with the newly visible form. Native hash scrolling and delayed
+  // focus changes must not compete with a subsequent field or submit click.
+  root.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!enabled || !link || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const href = link.getAttribute("href");
+    if (!VIEWS.some(id => href === "#" + id)) return;
+    event.preventDefault();
+    if (window.location.hash !== href)
+      window.history.pushState(window.history.state, "", href);
+    render(viewFromHash(href), true);
+  });
+  // History traversal or external fragment changes only update presentation.
+  // They must not steal focus from an input or an in-flight operation.
+  window.addEventListener("hashchange", () => sync());
+  window.addEventListener("popstate", () => sync());
   render("overview");
   return {
     setEnabled(value) {
