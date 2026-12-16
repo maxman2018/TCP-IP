@@ -37,7 +37,7 @@ def check_password_strength(password:str)->dict:
         "length_8":len(password)>=8,
         "digit":bool(re.search(r"[0-9]",password)),
     }
-    score = sum(checks.value())
+    score = sum(checks.values())
     return{
         "strong":score == 4,
         "score":score,
@@ -57,7 +57,8 @@ def derive_key(password:str,salt:bytes,algo:str="sha256",key_length:int=32)->byt
         algorithm=hashes_algo,
         length=key_length,
         salt=salt,
-        interations=600_000,
+        iterations=600_000,
+        
     )
     return kdf.derive(password.encode('utf-8'))
 
@@ -128,7 +129,7 @@ def _decrypt_sync(encrypted_data:dict,password:str)->str:
     except KeyError as e:
         raise ValueError(f"cipher_data leak data:{e}")
     except ValueError:
-        ValueError("salt or ciphertext illegal hex format")
+        raise ValueError("salt or ciphertext illegal hex format")
     key_length = 64 if mode =="cbc"else 32
     long_key = derive_key(password,salt,algo="sha256",key_length=key_length)
     enc_key = long_key[:32]
@@ -180,7 +181,7 @@ def _decrypt_sync(encrypted_data:dict,password:str)->str:
         raise ValueError(f"{mode.upper()} valid fail,cipher error or crypto has been changed")
     except UnicodeDecodeError:
         raise ValueError("decrpyted fail：password error，can't back to access words")
-async def handle_cypto_request(payload:dict)->dict:
+async def handle_crypto_request(payload:dict)->dict:
     action = (payload.get("action")or "").strip().lower()
     
     try:
@@ -193,8 +194,8 @@ async def handle_cypto_request(payload:dict)->dict:
             data = await asyncio.to_thread(_encrypt_sync,plaintext,password, mode)
             return {"ok":True,"msg":f"AES-{mode.upper()}加密成功","data":data}
         elif action == "decrypt":
-            encrypted_data =payload.get(data) or payload.get("encypted_data")
-            password = payload.get(password,str) or ""
+            encrypted_data =payload.get("data") or payload.get("encrypted_data")
+            password = payload.get("password") or ""
             if not isinstance(password,str) or not password:
                 return {"ok":False,"msg":"decrypted cipher can't be empty"}
             plaintext = await asyncio.to_thread(_decrypt_sync,encrypted_data,password)
