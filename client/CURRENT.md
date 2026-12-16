@@ -155,3 +155,9 @@ B候選：合成 /ui 保持同一路由，固定 fragment 白名單 overview/kno
 ## UI-005-C｜功能工作區呈現候選（2026-12-17 Asia/Taipei）
 父提交 489f1268620fe6a58c8c65914afd450d7f4e13c3 的三個workflow QA49856065226、Audit49856065116、E2E49856065100均SUCCESS（本次查詢workflow結論，非重讀原始logs）；R1固定受測與LOCAL-004-A歷史基準保持不變。共同main fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5 未移動。
 CANDIDATE_PENDING_CI：知識查詢依已驗證合成items.title/content，以createElement/textContent呈現獨立卡片、數量及空結果；reload/工作階段失效時清空。聊天室新增接收狀態（開始、停止、錯誤中止、離開工作區及session reset），發送者與訊息仍以純文字呈現，保留100筆上限、短輪詢、停止/取消及不重送既有政策。Type4密碼學工具箱保留既有生成器，AES、雜湊/編碼、KDF/密碼檢查僅靜態未開放說明，沒有新增操作/表單/API；不假定正式wire。採共用色彩token、窄版排版及文字折行。未改ui_api.mjs、server/common、Registry、TLS、依賴或CI。新增1個瀏覽器E2E方法（每組預期7），保留原6項並增強卡片/空結果、literal HTML、安全隔離、狀態及375px版面檢查；新候選須CI及集中人工驗收，不以本提交宣稱已通過。正式LOCAL-004-B NOT_RUN；長連線契約待共同核定。
+
+
+## UI-005-C 限定結案／UI-005-D GUI 收斂／PRES-HANDOFF-001（2026-12-17 Asia/Taipei）
+UI-005-C PASS_LIMITED：固定受測 977de04e62281df897676f914f7d2a2241808ea7，QA49858834256、Audit49858834354、E2E49858834205，3/3 workflows、8/8 jobs SUCCESS。本輪讀取8個原始job logs：兩平台503 Python、17 JS（0 fail/skip），四瀏覽器組各7 E2E（28/28、cleanup remaining_live=0，新增knowledge cards literal/empty/reset通過）；兩平台QA_SUMMARY coverage92.04819277108433%、Ruff0、Bandit既有LOW5、8部署依賴0已知漏洞/0 skipped；兩平台PERF_CONTEXT/LOAD_SUSTAINED MEASURED。未重算artifacts，非實機視覺、真實後端或公開部署驗收。
+依使用者需保留簡報同學時間之要求，UI-005-D 停止非必要UI擴張，固定新版合成UI候選 977de04e62281df897676f914f7d2a2241808ea7；狀態 READY_FOR_LIMITED_MANUAL_REVIEW，人工D01–D07、實際截圖尚未取得。不得覆寫LOCAL-004-A原固定受測產品或借用其人工結果。PRES-HANDOFF-001 v0.1 TEXT_READY / SCREENSHOTS_PENDING / FORMAL_INTEGRATION_PENDING，新增 [PRES_HANDOFF_001.md](PRES_HANDOFF_001.md) 供簡報同學先行使用，含逐頁素材、架構/流程圖、測試證據、截圖清單及集中人工確認。12/18 UI初步交付、12/20主要功能凍結為規劃目標，非後端承諾；12/24展示。未傳送組員，待使用者轉交。
+共同main fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5 未移動，四P0仍BLOCKED，正式分批INTEGRATION-001待固定交付與G1–G4，LOCAL-004-B NOT_RUN。此提交僅文件新增及追加，不改Runtime、Registry、server/common、CI、依賴、歷史證據。下一步僅必要UI修復、簡報截圖與正式整合，不再開新非必要功能。
