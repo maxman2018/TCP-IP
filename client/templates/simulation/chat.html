@@ -2,15 +2,19 @@
   <p class="eyebrow">MODULE 03 / CHAT</p>
   <h2 id="chat-heading" tabindex="-1">即時聊天室</h2>
   <p class="muted">合成通訊展示。正式 TCP 聊天室須另行驗收。</p>
-  <div class="button-row">
+  <div class="chat-toolbar">
+    <p id="chat-receive-state" class="receive-state" role="status">接收已停止</p>
+    <div class="button-row">
     <button id="poll-start" class="secondary" type="button">開始接收</button>
     <button id="poll-stop" class="secondary" type="button">停止接收</button>
+    </div>
   </div>
-  <ol class="chat-log" id="chat-messages" aria-live="polite"></ol>
+  <p class="muted tool-hint">合成短輪詢；離開聊天室會停止接收。最多呈現最近 100 筆已接收訊息。</p>
+  <ol class="chat-log" id="chat-messages" aria-label="已接收訊息" aria-live="polite"></ol>
   <form id="chat-form" method="post" action="{{ url_for('test_ui') }}">
     <label for="chat-message">訊息</label>
     <div class="inline-form">
-      <input id="chat-message" name="message" required maxlength="500">
+      <input id="chat-message" name="message" required maxlength="500" placeholder="輸入合成測試訊息">
       <button type="submit">發送</button>
     </div>
   </form>

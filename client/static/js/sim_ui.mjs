@@ -6,7 +6,7 @@ const api = new UiApi("simulation");
 const poller = new ChatPoller(api);
 const el = id => document.getElementById(id);
 const navigation = createWorkspaceNavigation(el("workspace-view"), previous => {
-  if (previous === "chat") poller.stop();
+  if (previous === "chat") stopReceiving();
 });
 const status = text => { el("status").textContent = text; };
 let authenticated = false;
@@ -38,8 +38,14 @@ function refreshControls() {
   el("tools").disabled = !active || !ready || !authenticated || busy;
 }
 
-function clearResults() {
+function stopReceiving(label = "接收已停止") {
   poller.stop();
+  el("chat-receive-state").textContent = label;
+}
+
+function clearResults() {
+  stopReceiving();
+  el("knowledge-count").textContent = "尚未查詢";
   for (const id of ["knowledge-result", "chat-messages", "password-result"])
     el(id).replaceChildren();
 }
@@ -136,7 +142,18 @@ el("logout").addEventListener("click", () => {
   void run("auth/logout", {}, () => { void initialize(); });
 });
 bind("knowledge-form", "knowledge/search", data => ({query:data.get("query")}), result => {
-  el("knowledge-result").textContent = JSON.stringify(result.items, null, 2);
+  const cards = result.items.map(entry => {
+    const card = document.createElement("article");
+    card.className = "knowledge-card";
+    const heading = document.createElement("h4");
+    heading.textContent = entry.title;
+    const content = document.createElement("p");
+    content.textContent = entry.content;
+    card.append(heading, content);
+    return card;
+  });
+  el("knowledge-result").replaceChildren(...cards);
+  el("knowledge-count").textContent = cards.length ? `共 ${cards.length} 筆結果` : "查無符合的資料";
   status("查詢完成");
 });
 bind("chat-form", "chat/send", data => ({message:data.get("message")}), () => {
@@ -147,19 +164,27 @@ el("poll-start").addEventListener("click", () => {
   if (!active || !authenticated || busy || !ready || navigation.current() !== "chat") return;
   const epoch = generation;
   el("chat-messages").replaceChildren();
+  el("chat-receive-state").textContent = "正在接收（合成）";
   poller.start((messages, gap) => {
     if (!current(epoch) || !authenticated) return;
     for (const message of messages) {
       const item = document.createElement("li");
-      item.textContent = message.sender + "： " + message.message;
+      const sender = document.createElement("span");
+      sender.className = "chat-sender";
+      sender.textContent = message.sender;
+      item.append(sender, document.createTextNode("： " + message.message));
       el("chat-messages").append(item);
     }
     while (el("chat-messages").children.length > 100)
       el("chat-messages").firstElementChild.remove();
     if (gap) status("部分較舊訊息已被淘汰");
-  }, err => showError(err, epoch));
+  }, err => {
+    if (!current(epoch) || !authenticated) return;
+    stopReceiving("接收中止；請手動重新開始");
+    showError(err, epoch);
+  });
 });
-el("poll-stop").addEventListener("click", () => poller.stop());
+el("poll-stop").addEventListener("click", () => stopReceiving());
 bind("password-form", "password/generate", data => {
   el("password-result").textContent = "";
   return {length:Number(data.get("length")), categories:data.getAll("categories")};

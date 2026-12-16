@@ -98,3 +98,30 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border);
 .module-link { display: inline-block; font-weight: 650; padding: .4rem 0; }
 .future-module { border-style: dashed; }
 .tools h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
+
+/* UI-005-C: tool-specific presentation, no transport or admission changes. */
+.tool-region { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); min-width: 0; }
+.tool-region h3 { font-size: 1rem; margin: 0 0 .5rem; }
+.tool-hint { font-size: .85rem; margin-bottom: .65rem; }
+.knowledge-results { display: grid; gap: .75rem; min-width: 0; }
+.knowledge-card, .planned-tool { border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); padding: .85rem; min-width: 0; overflow-wrap: anywhere; }
+.knowledge-card h4, .planned-tool h4 { margin: 0 0 .4rem; font-size: 1rem; }
+.knowledge-card p { white-space: pre-wrap; margin: 0; }
+.chat-toolbar { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.chat-toolbar .button-row { margin: 0; }
+.receive-state { margin: 0; font-size: .85rem; border: 1px solid var(--border); border-radius: .35rem; padding: .35rem .6rem; }
+#chat .chat-log { min-height: 12rem; max-height: 24rem; list-style: none; padding: .65rem; }
+.chat-log li { padding: .65rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.chat-log li:last-child { border-bottom: 0; }
+.chat-sender { color: var(--accent); font-weight: 650; }
+#chat-form { margin-top: 1rem; }
+.planned-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.planned-tool { border-style: dashed; }
+.planned-tool p { margin: 0 0 .4rem; }
+.planned-tool .planned-state { color: var(--muted); font-size: .8rem; margin: 0; font-weight: 650; }
+.result-heading { margin-top: 1rem !important; }
+@media (max-width: 600px) {
+  .planned-tools { grid-template-columns: minmax(0, 1fr); }
+  .chat-toolbar { align-items: flex-start; }
+  #chat .chat-log { min-height: 8rem; }
+}

@@ -5,6 +5,7 @@
 """
 from contextlib import contextmanager, ExitStack
 import os
+import json
 import faulthandler
 import re
 from threading import Thread
@@ -175,7 +176,13 @@ class BrowserTest(unittest.TestCase):
             page.locator("#knowledge-form [name=query]").fill("TCP")
             page.locator("#knowledge-form button").click()
             expect(page.locator("#knowledge-result")).to_contain_text("TCP")
+            expect(page.locator("#knowledge-result .knowledge-card").first).to_be_visible()
+            expect(page.locator("#knowledge-count")).to_have_text(re.compile(r"^共 [1-9][0-9]* 筆結果$"))
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
             self.open_module(page, "password-tools")
+            expect(page.locator("#crypto-planned .planned-tool")).to_have_count(3)
+            expect(page.locator("#crypto-planned button, #crypto-planned input, #crypto-planned form")).to_have_count(0)
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
             page.locator("#password-form [name=length]").fill("24")
             page.locator("#password-form button").click()
             expect(page.locator("#password-result")).to_have_text(re.compile(r"^.{24}$"))
@@ -225,7 +232,9 @@ class BrowserTest(unittest.TestCase):
             expect(b.locator("#chat-messages li")).to_have_text(["demo： " + marker])
             expect(b.locator("#chat-messages img")).to_have_count(0)
             self.assertIsNone(b.evaluate("window.__e2e_marker || null"))
+            expect(b.locator("#chat-receive-state")).to_have_text("正在接收（合成）")
             b.locator("#poll-stop").click()
+            expect(b.locator("#chat-receive-state")).to_have_text("接收已停止")
             count = len(polls)
             # 負向測試：超過原 1.5 秒週期仍無下一筆請求。
             b.wait_for_timeout(1900)
@@ -238,6 +247,7 @@ class BrowserTest(unittest.TestCase):
             b.locator("#poll-start").click()
             expect(b.locator("#chat-messages li").last).to_have_text("peer： reply")
             self.open_module(b, "overview")
+            expect(b.locator("#chat-receive-state")).to_have_text("接收已停止")
             count = len(polls)
             b.wait_for_timeout(1900)
             self.assertEqual(len(polls), count)
@@ -245,6 +255,34 @@ class BrowserTest(unittest.TestCase):
             self.expect_tools(a, False)
             expect(a.locator("#chat-messages")).to_be_empty()
             self.expect_tools(b, True)
+
+    def test_knowledge_cards_literal_empty_and_reset(self):
+        """合法合成結果以文字呈現；空結果清除卡片，reload 清除結果。"""
+        with running(simulation_environment) as base:
+            page = self.page(base, narrow=True)
+            self.sim_login(page, base)
+            self.open_module(page, "knowledge")
+            marker = '<img src=x onerror="window.__e2e_marker=1">'
+            items = [{"title": marker, "content": "第一行\\n第二行 " + marker}]
+            def respond(route):
+                route.fulfill(status=200, content_type="application/json",
+                              body=json.dumps({"simulation": True, "ok": True,
+                                               "data": {"items": items}}))
+            page.route("**/sim/api/knowledge/search", respond)
+            page.locator("#knowledge-query").fill("synthetic")
+            page.locator("#knowledge-form button").click()
+            expect(page.locator("#knowledge-result h4")).to_have_text(marker)
+            expect(page.locator("#knowledge-result p")).to_contain_text(marker)
+            expect(page.locator("#knowledge-result img")).to_have_count(0)
+            self.assertIsNone(page.evaluate("window.__e2e_marker || null"))
+            items.clear()
+            page.locator("#knowledge-form button").click()
+            expect(page.locator("#knowledge-count")).to_have_text("查無符合的資料")
+            expect(page.locator("#knowledge-result")).to_be_empty()
+            page.reload()
+            self.expect_tools(page, True)
+            expect(page.locator("#knowledge-count")).to_have_text("尚未查詢")
+            expect(page.locator("#knowledge-result")).to_be_empty()
 
     def test_stale_tab_resyncs_without_replay(self):
         """同一瀏覽器另一分頁登出後，舊頁拒絕且同步登入狀態。"""
