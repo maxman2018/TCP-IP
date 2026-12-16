@@ -12,6 +12,8 @@ class UiContractTest(unittest.TestCase):
                           "DEVELOPER_MODE": False, "TRUSTED_HOSTS": ["localhost"]})
         web = app.test_client()
         body = web.get("/login").get_data(as_text=True)
+        self.assertIn('id="theme-toggle"', body)
+        self.assertNotIn('id="service-knowledge"', body)
         for field in ("csrf", "account", "password"):
             self.assertIn('name="' + field + '"', body)
         with web.session_transaction() as s:
@@ -23,6 +25,8 @@ class UiContractTest(unittest.TestCase):
             self.assertIn(title, body)
         self.assertIn("demo", body)
         self.assertIn('action="/logout"', body)
+        self.assertIn('aria-label="工作站導覽"', body)
+        self.assertIn("尚未提供投稿", body)
         self.assertEqual(web.get("/ui").status_code, 404)
         self.assertEqual(web.get("/ui_source/README.md").status_code, 404)
 
@@ -36,6 +40,14 @@ class UiContractTest(unittest.TestCase):
                     "poll-start", "poll-stop", "password-form", "tools"):
             self.assertIn('id="' + id_ + '"', body)
         self.assertIn('src="/static/js/sim_ui.mjs"', body)
+        self.assertIn('id="workspace-view" hidden', body)
+        self.assertIn('id="auth-view"', body)
+        self.assertIn('id="show-register"', body)
+        self.assertIn('src="/static/js/theme.js"', body)
+        self.assertIn('href="/static/css/main.css"', body)
+        for path in ("/static/css/main.css", "/static/js/theme.js"):
+            with web.get(path) as asset:
+                self.assertEqual(asset.status_code, 200)
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
         for path in ("/static/js/sim_ui.mjs", "/static/js/ui_api.mjs"):
             with web.get(path) as asset:

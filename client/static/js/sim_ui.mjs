@@ -12,7 +12,21 @@ let active = true;
 let generation = 0;
 const current = epoch => active && generation === epoch;
 
+function setAuthMode(mode) {
+  const login = mode !== "register";
+  el("login-form").hidden = !login;
+  el("register-form").hidden = login;
+  el("show-login").setAttribute("aria-pressed", String(login));
+  el("show-register").setAttribute("aria-pressed", String(!login));
+  for (const id of ["login-form", "register-form"])
+    for (const field of el(id).querySelectorAll('input[type="password"]')) field.value = "";
+}
+
 function refreshControls() {
+  el("auth-view").hidden = !active || (ready && authenticated);
+  el("workspace-view").hidden = !active || !ready || !authenticated;
+  for (const id of ["show-login", "show-register"])
+    el(id).disabled = !active || !ready || authenticated || busy;
   for (const id of ["register-form", "login-form"])
     el(id).querySelector("button").disabled = !active || !ready || authenticated || busy;
   el("logout").disabled = !active || !ready || !authenticated || busy;
@@ -44,6 +58,7 @@ function showError(err, epoch, operation = false) {
 
 async function initialize(reason = "") {
   const epoch = ++generation;
+  setAuthMode("login");
   authenticated = false;
   ready = false;
   busy = false;
@@ -95,7 +110,15 @@ function bind(id, operation, argumentsFor, onSuccess) {
 }
 
 const credentials = data => ({account:data.get("account"), password:data.get("password")});
-bind("register-form", "auth/register", credentials, () => status("合成帳號註冊完成"));
+for (const [id, mode] of [["show-login", "login"], ["show-register", "register"]]) {
+  el(id).addEventListener("click", () => {
+    if (active && ready && !authenticated && !busy) setAuthMode(mode);
+  });
+}
+bind("register-form", "auth/register", credentials, () => {
+  setAuthMode("login");
+  status("合成帳號註冊完成");
+});
 bind("login-form", "auth/login", credentials, () => {
   authenticated = true;
   clearResults();
@@ -145,6 +168,7 @@ window.addEventListener("pagehide", () => {
   authenticated = false;
   busy = false;
   api.invalidate();
+  setAuthMode("login");
   clearResults();
   refreshControls();
 });

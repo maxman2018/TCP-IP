@@ -88,6 +88,7 @@ class BrowserTest(unittest.TestCase):
 
     @staticmethod
     def fill_auth(page, form, account, password):
+        page.locator("#show-register" if form == "register-form" else "#show-login").click()
         page.locator(f"#{form} [name=account]").fill(account)
         page.locator(f"#{form} [name=password]").fill(password)
         page.locator(f"#{form} button").click()
@@ -136,15 +137,28 @@ class BrowserTest(unittest.TestCase):
         with running(simulation_environment) as base:
             page = self.page(base, narrow=True)
             page.goto(base + "/ui")
-            expect(page.locator("#register-form button")).to_be_enabled()
+            expect(page.locator("#show-register")).to_be_enabled()
+            expect(page.locator("#auth-view")).to_be_visible()
+            expect(page.locator("#workspace-view")).to_be_hidden()
+            expect(page.locator("#register-form")).to_be_hidden()
+            expect(page.locator("#theme-toggle")).to_be_visible()
+            expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+            page.locator("#theme-toggle").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", "light")
             self.expect_tools(page, False)
             self.fill_auth(page, "register-form", "browser-peer", "synthetic-pass")
             expect(page.locator("#status")).to_have_text("合成帳號註冊完成")
             expect(page.locator("#register-form [name=password]")).to_have_value("")
+            expect(page.locator("#login-form")).to_be_visible()
+            expect(page.locator("#workspace-view")).to_be_hidden()
             self.fill_auth(page, "login-form", "browser-peer", "wrong-pass")
             expect(page.locator("#status")).to_have_text("操作失敗：SIM_AUTH")
             self.fill_auth(page, "login-form", "browser-peer", "synthetic-pass")
             self.expect_tools(page, True)
+            expect(page.locator("#workspace-view")).to_be_visible()
+            expect(page.locator("#auth-view")).to_be_hidden()
+            expect(page.get_by_role("navigation", name="工作站導覽")).to_be_visible()
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
             page.locator("#knowledge-form [name=query]").fill("TCP")
             page.locator("#knowledge-form button").click()
             expect(page.locator("#knowledge-result")).to_contain_text("TCP")
@@ -156,9 +170,14 @@ class BrowserTest(unittest.TestCase):
                 self.assertRegex(password, category)
             page.reload()
             self.expect_tools(page, True)
+            expect(page.locator("html")).to_have_attribute("data-theme", "light")
+            page.locator("#theme-toggle").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             expect(page.locator("#password-result")).to_be_empty()
             page.locator("#logout").click()
             expect(page.locator("#login-form button")).to_be_enabled()
+            expect(page.locator("#auth-view")).to_be_visible()
+            expect(page.locator("#workspace-view")).to_be_hidden()
             self.expect_tools(page, False)
 
     def test_two_users_chat_literal_text_and_stop(self):
@@ -167,7 +186,7 @@ class BrowserTest(unittest.TestCase):
             a, b = self.page(base), self.page(base)
             self.sim_login(a, base)
             b.goto(base + "/ui")
-            expect(b.locator("#register-form button")).to_be_enabled()
+            expect(b.locator("#show-register")).to_be_enabled()
             self.fill_auth(b, "register-form", "peer", "synthetic-pass")
             expect(b.locator("#status")).to_have_text("合成帳號註冊完成")
             self.fill_auth(b, "login-form", "peer", "synthetic-pass")
@@ -245,6 +264,8 @@ class BrowserTest(unittest.TestCase):
                 page.goto(base + "/ui", timeout=15000)
             with stage("nojs.notice"):
                 expect(page.locator("#nojs-notice")).to_be_visible()
+                expect(page.locator("#workspace-view")).to_be_hidden()
+                expect(page.locator("#theme-toggle")).to_be_hidden()
             with stage("nojs.login.disabled"):
                 expect(page.locator("#login-form button")).to_be_disabled()
             with stage("nojs.register.disabled"):

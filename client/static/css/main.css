@@ -1,40 +1,92 @@
-/* 共用設計變數：修改顏色時優先調整此處。 */
+/* UI-005: shared design tokens, shell and responsive module layout. */
 :root {
   color-scheme: dark;
-  --bg: #111720;
-  --panel: #1a2330;
-  --border: #354354;
-  --text: #edf2f7;
-  --muted: #aab8c8;
-  --accent: #a4c7ff;
+  --bg: #131e29; --panel: #202f3d; --surface: #1b2835;
+  --border: #42596b; --text: #e2edf3; --muted: #b2c4d1;
+  --accent: #50c9dc; --accent-ink: #10232e; --accent-soft: #254653;
+  --danger: #ffb9b9; --radius: .65rem;
 }
-/* 全站盒模型與主要版面。 */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #edf2f6; --panel: #ffffff; --surface: #f8fafc;
+  --border: #b6c6d1; --text: #203341; --muted: #465e70;
+  --accent: #086e83; --accent-ink: #ffffff; --accent-soft: #d5edf2;
+  --danger: #9b2525;
+}
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; display: flex; flex-direction: column; }
-/* 頁首、模式標籤與導覽。 */
-.topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem max(5vw, 1rem); border-bottom: 1px solid var(--border); }
-.topbar strong, .topbar small { display: block; }
-.topbar small, .muted, /* 共用頁尾。 */
-footer { color: var(--muted); }
-.mode { font-size: .85rem; color: var(--accent); border: 1px solid var(--border); padding: .3rem .7rem; border-radius: .4rem; }
-/* 內容容器、卡片與標題。 */
-main { width: min(1040px, 90%); margin: 3rem auto; flex: 1; }
-.panel { background: var(--panel); border: 1px solid var(--border); border-radius: .8rem; padding: 1.6rem; }
-.login { max-width: 420px; margin: 2rem auto; }
 h1, h2, p { margin-top: 0; }
-.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .13em; color: var(--accent); margin-bottom: .4rem; }
-/* 共用表單及按鈕樣式。 */
-label { display: block; margin-top: 1rem; }
-input:not([type=hidden]) { display: block; width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: .8rem; border-radius: .4rem; font: inherit; }
-button { background: var(--accent); color: #122039; font: inherit; font-weight: 700; border: 0; padding: .7rem 1rem; border-radius: .4rem; cursor: pointer; }
-.login button { width: 100%; margin-top: 1.3rem; }
-button:disabled { background: #344151; color: #b4c1d0; cursor: not-allowed; }
-.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
-/* 鍵盤操作焦點及錯誤提示。 */
+h1 { font-size: clamp(1.65rem, 3vw, 2.45rem); line-height: 1.25; margin-bottom: .7rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; line-height: 1.4; margin-bottom: .65rem; }
+a { color: var(--accent); }
+.muted, footer, .brand small { color: var(--muted); }
+.eyebrow { font-size: .76rem; font-weight: 700; letter-spacing: .10em; color: var(--accent); margin-bottom: .5rem; }
+.skip-link { position: absolute; left: 1rem; top: .5rem; transform: translateY(-150%); z-index: 3; background: var(--panel); padding: .5rem; }
+.skip-link:focus { transform: none; }
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; padding: .9rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--border); background: var(--surface); }
+.brand, .header-actions { display: flex; align-items: center; gap: .7rem; min-width: 0; flex-wrap: wrap; }
+.brand strong, .brand small { display: block; }
+.brand strong { font-size: .9rem; letter-spacing: .04em; }
+.brand small { font-size: .76rem; }
+.brand-mark { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .45rem; color: var(--accent); background: var(--accent-soft); font-size: .85rem; font-weight: 800; }
+.mode { font-size: .8rem; color: var(--accent); border: 1px solid var(--border); padding: .3rem .65rem; border-radius: .4rem; }
+.page-shell { width: min(1440px, 100%); padding: clamp(1rem, 3vw, 2rem); margin: 0 auto; flex: 1; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1rem, 2vw, 1.5rem); min-width: 0; }
+.auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(1rem, 5vw, 4rem); max-width: 1000px; margin: clamp(1.5rem, 8vh, 5rem) auto; align-items: center; }
+.auth-intro { min-width: 0; }
+.auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.auth-switch [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+label { display: block; margin-top: .8rem; margin-bottom: .25rem; }
+input:not([type=hidden]):not([type=checkbox]) { display: block; width: 100%; min-width: 0; color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: .65rem .8rem; border-radius: .4rem; font: inherit; }
+input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+button { background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 650; border: 1px solid transparent; padding: .6rem .85rem; border-radius: .4rem; cursor: pointer; min-height: 2.65rem; }
+button:disabled { background: var(--surface); color: var(--muted); border-color: var(--border); cursor: not-allowed; }
+.secondary { background: transparent; color: var(--accent); border-color: var(--border); }
+.theme-toggle { font-size: .8rem; }
+.form-submit { width: 100%; margin-top: 1rem; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.notice, .error { padding: .8rem; border-left: 3px solid var(--accent); background: #222f40; border-radius: .3rem; font-size: .9rem; }
-.error { border-color: #ff9b9b; color: #ffd0d0; }
-/* 控制台與響應式工具網格。 */
-.heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.notice, .error, .status-line { padding: .7rem .85rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: .35rem; font-size: .9rem; overflow-wrap: anywhere; }
+.error { border-left-color: var(--danger); color: var(--danger); }
+.status-line { margin-top: .65rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.sidebar { padding: 1rem; background: var(--surface); }
+.sidebar-nav ul { list-style: none; padding: 0; margin: 0; }
+.sidebar-nav a, .nav-pending { display: block; padding: .55rem .65rem; border-radius: .35rem; text-decoration: none; overflow-wrap: anywhere; }
+.sidebar-nav a { color: var(--text); }
+.sidebar-nav a:hover, .sidebar-nav a:focus-visible { color: var(--accent); background: var(--accent-soft); }
+.nav-pending { color: var(--muted); }
+.nav-pending small { display: block; font-size: .72rem; }
+.community-label { margin-top: 1.25rem; }
+.sidebar-account { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.sidebar-account button { width: 100%; }
+.workspace-content, .module-fieldset { min-width: 0; }
+.section-heading { margin-bottom: 1.2rem; }
+.tools, .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.module-fieldset { border: 0; padding: 0; margin: 0; }
+.module-fieldset legend { padding: 0; margin-bottom: .6rem; color: var(--muted); font-size: .85rem; }
+.module { scroll-margin-top: 1rem; }
+.module:target, .tool:target { border-color: var(--accent); }
+#chat { grid-column: 1 / -1; }
+.inline-form, .button-row { display: flex; gap: .65rem; align-items: center; flex-wrap: wrap; }
+.inline-form input:not([type=hidden]) { flex: 1 1 12rem; width: auto; }
+.button-row { margin-bottom: .7rem; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; }
+.choices label { display: flex; align-items: center; gap: .45rem; }
+.result, .chat-log { display: block; margin: .9rem 0 0; min-height: 3rem; max-height: 18rem; overflow: auto; padding: .7rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-log { min-height: 6rem; padding-left: 1.8rem; }
+.password-output { font-family: ui-monospace, monospace; }
+.future { margin-top: 1rem; }
+.future p:last-child { margin-bottom: 0; }
 footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border); font-size: .8rem; }
+@media (max-width: 880px) {
+  .auth-layout, .workspace, .tools, .module-grid { grid-template-columns: minmax(0, 1fr); }
+  .sidebar-nav ul { display: flex; flex-wrap: wrap; gap: .2rem; }
+  .sidebar-account button { width: auto; }
+  .auth-layout { margin: 1rem auto; max-width: 520px; }
+}
+@media (max-width: 420px) {
+  .page-shell { padding: .75rem; }
+  .brand strong { font-size: .8rem; }
+  .inline-form > button { width: 100%; }
+}

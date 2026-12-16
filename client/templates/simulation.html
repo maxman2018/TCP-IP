@@ -1,62 +1,42 @@
-{# WEB-004：純功能驗證頁，不代表視覺組正式設計，不載入外部資源。 #}
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>四功能合成測試</title>
-  <script type="module" src="{{ url_for('static', filename='js/sim_ui.mjs') }}"></script>
-</head>
-<body>
-  <h1>四功能合成測試（非正式 Server）</h1>
-  <p>僅使用合成帳密 demo / demo。本頁只供功能綁定測試，非視覺原稿。</p>
-  <noscript><p id="nojs-notice">此合成測試頁需要 JavaScript。未啟用時，所有操作保持停用；請啟用 JavaScript 後重新載入。請勿輸入真實帳密。</p></noscript>
-  <p id="status" role="status" aria-live="polite">正在初始化</p>
-  <section>
-    <h2>Type 1 帳號管理</h2>
-    <form id="register-form" method="post" action="{{ url_for('test_ui') }}">
-      <label>測試帳號 <input name="account" required maxlength="128" autocomplete="username"></label>
-      <label>測試密碼 <input name="password" type="password" required minlength="8" maxlength="256" autocomplete="new-password"></label>
-      <button type="submit" disabled>註冊</button>
-    </form>
-    <form id="login-form" method="post" action="{{ url_for('test_ui') }}">
-      <label>測試帳號 <input name="account" required maxlength="128" autocomplete="username"></label>
-      <label>測試密碼 <input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
-      <button type="submit" disabled>登入</button>
-    </form>
-    <button id="logout" type="button" disabled>登出</button>
+{% extends "base.html" %}
+{% from "components/sidebar.html" import workspace_nav %}
+{% block title %}合成展示 | TCP/IP Workstation{% endblock %}
+{% block head %}<script type="module" src="{{ url_for('static', filename='js/sim_ui.mjs') }}"></script>{% endblock %}
+{% block mode %}合成展示 · 非正式 Server{% endblock %}
+{% block footer %}Network Workstation · 本機合成展示 · 非正式後端驗收{% endblock %}
+{% block content %}
+<div class="notice">僅使用合成帳密 demo / demo 或自行建立的測試帳號。請勿輸入真實帳密或金鑰。</div>
+<noscript><p id="nojs-notice">此合成測試頁需要 JavaScript。未啟用時，所有操作保持停用；請啟用 JavaScript 後重新載入。請勿輸入真實帳密。</p></noscript>
+<p class="status-line" id="status" role="status" aria-live="polite">正在初始化</p>
+{% include "simulation/auth.html" %}
+<div class="workspace" id="workspace-view" hidden>
+  <aside class="sidebar panel">
+    {{ workspace_nav([('overview', '工作站總覽'), ('knowledge', '知識查詢'), ('chat', '即時聊天室'), ('password-tools', '密碼工具')]) }}
+    <div class="sidebar-account">
+      <p class="eyebrow">ACCOUNT</p>
+      <p class="muted">合成工作階段</p>
+      <button id="logout" class="secondary" type="button" disabled>登出</button>
+    </div>
+  </aside>
+  <section class="workspace-content" aria-labelledby="workspace-heading">
+    <header class="section-heading" id="overview">
+      <p class="eyebrow">WORKSPACE / OVERVIEW</p>
+      <h1 id="workspace-heading">網路技術工作站</h1>
+      <p class="muted">由側邊欄選擇功能。此環境僅用於合成展示，尚非正式後端。</p>
+    </header>
+    <fieldset id="tools" class="module-fieldset" disabled>
+      <legend>合成工具（登入後啟用）</legend>
+      <div class="module-grid">
+        {% include "simulation/knowledge.html" %}
+        {% include "simulation/chat.html" %}
+        {% include "simulation/password.html" %}
+      </div>
+    </fieldset>
+    <section class="panel future">
+      <p class="eyebrow">COMMUNITY / ROADMAP</p>
+      <h2>文章社區</h2>
+      <p class="muted">預留技術文章、投稿與討論功能。尚未開放，無文章寫入或儲存服務。</p>
+    </section>
   </section>
-  <fieldset id="tools" disabled>
-    <legend>合成工具（登入後啟用）</legend>
-    <section>
-      <h2>Type 2 知識查詢</h2>
-      <form id="knowledge-form" method="post" action="{{ url_for('test_ui') }}">
-        <label>關鍵字 <input name="query" required maxlength="128"></label>
-        <button type="submit">查詢</button>
-      </form>
-      <pre id="knowledge-result"></pre>
-    </section>
-    <section>
-      <h2>Type 3 聊天</h2>
-      <form id="chat-form" method="post" action="{{ url_for('test_ui') }}">
-        <label>訊息 <input name="message" required maxlength="500"></label>
-        <button type="submit">發送</button>
-      </form>
-      <button id="poll-start" type="button">開始接收</button>
-      <button id="poll-stop" type="button">停止接收</button>
-      <ol id="chat-messages" aria-live="polite"></ol>
-    </section>
-    <section>
-      <h2>Type 4 密碼生成</h2>
-      <form id="password-form" method="post" action="{{ url_for('test_ui') }}">
-        <label>長度 <input name="length" type="number" min="8" max="64" value="16" required></label>
-        {% for category, label in [('lowercase','小寫'),('uppercase','大寫'),('numbers','數字'),('symbols','符號')] %}
-        <label><input name="categories" type="checkbox" value="{{ category }}" checked>{{ label }}</label>
-        {% endfor %}
-        <button type="submit">生成</button>
-      </form>
-      <output id="password-result"></output>
-    </section>
-  </fieldset>
-</body>
-</html>
+</div>
+{% endblock %}

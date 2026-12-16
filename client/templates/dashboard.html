@@ -1,24 +1,41 @@
-{# 控制台：目前僅呈現登入狀態與預留模組；工具尚未取得正式協定。 #}
 {% extends "base.html" %}
-{% block title %}控制台 | TCP/IP Multitool{% endblock %}
+{% from "components/sidebar.html" import workspace_nav %}
+{% block title %}控制台 | TCP/IP Workstation{% endblock %}
 {% block content %}
-<section class="heading">
-  <div><p class="eyebrow">WORKSTATION</p><h1>服務控制台</h1><p class="muted">你好，{{ current_account }}。</p></div>
-  <form action="{{ url_for('logout') }}" method="post">
-    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <button class="secondary">登出</button>
-  </form>
-</section>
-<p class="notice">目前正式工具契約及後端授權仍待確認。</p>
-<div class="tools">
-  {# 預留卡片；確認功能規格後改為獨立模板及路由。 #}
-  {% for service in services %}
-  <article class="panel tool">
-    <p class="eyebrow">MODULE 0{{ service.type }}</p>
-    <h2>{{ service.title }}</h2>
-    <p class="muted">{% if service.key == 'auth' %}已提供登入與本機登出；註冊待確認{% else %}待確認後端契約{% endif %}</p>
-    <button disabled>尚未開放</button>
-  </article>
-  {% endfor %}
+<div class="workspace">
+  <aside class="sidebar panel">
+    {{ workspace_nav([('overview', '工作站總覽'), ('service-knowledge', '知識查詢'), ('service-chat', '即時聊天'), ('service-password', '密碼工具'), ('service-auth', '帳號管理')]) }}
+    <div class="sidebar-account">
+      <p class="eyebrow">ACCOUNT</p>
+      <p class="account-name">{{ current_account }}</p>
+      <form action="{{ url_for('logout') }}" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="secondary" type="submit">登出</button>
+      </form>
+    </div>
+  </aside>
+  <section class="workspace-content" aria-labelledby="dashboard-heading">
+    <header class="section-heading" id="overview">
+      <p class="eyebrow">WORKSPACE / OVERVIEW</p>
+      <h1 id="dashboard-heading">服務控制台</h1>
+      <p class="muted">你好，{{ current_account }}。</p>
+    </header>
+    <p class="notice">目前正式工具契約及後端授權仍待確認。此控制台不代表工具已獲准執行。</p>
+    <div class="tools">
+      {% for service in services %}
+      <article class="panel tool" id="service-{{ service.key }}">
+        <p class="eyebrow">MODULE 0{{ service.type }}</p>
+        <h2>{{ service.title }}</h2>
+        <p class="muted">{% if service.key == 'auth' %}已提供登入與本機登出；註冊待確認{% else %}待確認後端契約{% endif %}</p>
+        <button type="button" disabled>尚未開放</button>
+      </article>
+      {% endfor %}
+    </div>
+    <section class="panel future">
+      <p class="eyebrow">COMMUNITY / ROADMAP</p>
+      <h2>文章社區</h2>
+      <p class="muted">預留技術文章與交流空間，尚未提供投稿、留言或文章資料儲存。</p>
+    </section>
+  </section>
 </div>
 {% endblock %}
