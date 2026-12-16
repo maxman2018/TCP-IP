@@ -187,5 +187,45 @@ async def handle_cypto_request(payload:dict)->dict:
         if action =="encrypt":
             plaintext = payload.get("plaintext") or payload.get("text") or ""
             password = payload.get("password") or ""
+            mode = payload.get("mode") or "cbc"
             if not isinstance(plaintext,str)or not isinstance(password,str) or not password:
-                return {"ok":False}
+                return {"ok":False,"msg":"plaintext and key can't be empty"}
+            data = await asyncio.to_thread(_encrypt_sync,plaintext,password, mode)
+            return {"ok":True,"msg":f"AES-{mode.upper()}加密成功","data":data}
+        elif action == "decrypt":
+            encrypted_data =payload.get(data) or payload.get("encypted_data")
+            password = payload.get(password,str) or ""
+            if not isinstance(password,str) or not password:
+                return {"ok":False,"msg":"decrypted cipher can't be empty"}
+            plaintext = await asyncio.to_thread(_decrypt_sync,encrypted_data,password)
+            return {"ok":True,"msg":"decrypted success","plaintext":plaintext}
+        elif action == "hash":
+            text = payload.get("text") or ""
+            algo = payload.get("algo") or "sha256"
+            if not isinstance(text,str) or not text:
+                return {"ok":False,"msg":"hashlib text can't be empty"}
+            digest = generate_hash(text,algo)
+            return {"ok":True,"msg":"hash success","algo":algo.lower(),"digest":digest}
+        elif action == "base64_encode":
+            text = payload.get("text") or ""
+            if not isinstance(text,str):
+                return {"ok":False,"msg":"must be String"}
+            return {"ok":True,"msg":"Base64 encrypted success","result":base64_encode(text)}
+        elif action == "base64_decode":
+            text = payload.get("text") or ""
+            if not isinstance(text,str):
+                return {"ok":False,"msg":"must be string"}
+            return {"ok":True,"msg":"Base64 decrypted success","result":base64_decode(text)}
+        elif action == "check_strength":
+            password = payload.get("password") or ""
+            if not isinstance(password,str):
+                return {"ok":False,"msg":"password must be string"}
+            return {"ok": True, "msg": "password strength check success", **check_password_strength(password)}
+        else: 
+            return{"ok": False, "msg": f"not supported encrypted action:{action}"}
+        
+    except ValueError as e:
+        return {"ok": False, "msg": str(e)}
+    except Exception as e:
+        return {"ok": False, "msg": f"decryted or encryted fail: {e}"}
+            
