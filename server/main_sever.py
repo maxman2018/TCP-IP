@@ -12,7 +12,7 @@ import aiomysql
 from common.my_utils import async_recv_json,async_send_json
 from cogs.database.db_manager import create_db_pool
 from cogs.login_signup.authr import sign_in,sign_up
-from cogs.crypto import handle_crypto_request
+from cogs.crypto.crypto import handle_crypto_request
 
 
 async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
