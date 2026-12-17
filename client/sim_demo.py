@@ -4,6 +4,7 @@
 所有 listener 固定 127.0.0.1；測試 CA、埠與狀態每次重新建立。
 """
 import argparse
+import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
@@ -11,6 +12,7 @@ import socketserver
 import tempfile
 from threading import Thread
 
+from .knowledge_store import build_store
 from .simulation_http_server import SimulationHTTPServer
 from .services.sim_http import create_sim_app
 from .services.sim_wire import SimulationClient, dispatch
@@ -35,13 +37,16 @@ def simulation_environment(web_port=5001, *, developer_token=None, developer_lim
     if type(web_port) is not int or not 0 <= web_port <= 65535:
         raise ValueError("invalid demonstration HTTP port")
     with tempfile.TemporaryDirectory(prefix="tcpip-sim-") as directory:
+        seed = Path(__file__).resolve().parent / "knowledge" / "seed-v1.json"
+        knowledge_path = Path(directory) / "knowledge.sqlite3"
+        build_store(knowledge_path, json.loads(seed.read_text(encoding="utf-8")))
         ca, cert, key = generate(Path(directory) / "certs")
         with socketserver.TCPServer(("127.0.0.1", 0), SimulationHandler) as backend:
             backend.context = server_context(cert, key)
             backend.state = SimulationState()
             app = create_sim_app(SimulationClient(backend.server_address[1], ca),
                                  developer_token=developer_token, developer_limit=developer_limit,
-                                 state_snapshot=backend.state.snapshot)
+                                 state_snapshot=backend.state.snapshot, knowledge_path=knowledge_path)
             http = SimulationHTTPServer(web_port, app)
             worker = None
             try:

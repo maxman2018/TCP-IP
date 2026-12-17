@@ -130,3 +130,120 @@ def search_store(path, query, *, limit=20):
     return [{"id": row[0], "category": row[1], "question": row[2], "answer": row[3],
              "keywords": json.loads(row[4]), "sources": json.loads(row[5]),
              "review_status": row[6]} for row in rows]
+
+
+def _catalog_connection(path):
+    path = Path(path).resolve()
+    if not path.is_file():
+        raise FileNotFoundError("knowledge database missing")
+    db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+    try:
+        db.execute("PRAGMA query_only=ON")
+        db.execute("PRAGMA trusted_schema=OFF")
+        if db.execute("PRAGMA user_version").fetchone() != (SCHEMA_VERSION,):
+            raise ValueError("unsupported knowledge schema")
+    except BaseException:
+        db.close()
+        raise
+    return db
+
+
+def _page(offset, limit, *, maximum=MAX_RECORDS):
+    if (type(offset) is not int or not 0 <= offset <= maximum
+            or type(limit) is not int or not 1 <= limit <= MAX_RESULTS):
+        raise ValueError("invalid knowledge page")
+
+
+def _catalog_rows(db, category=None, query=None):
+    if category is not None and (not isinstance(category, str) or category not in _CATEGORIES):
+        raise ValueError("invalid knowledge category")
+    needle = None if query is None else _normalize(_text(query, MAX_QUERY)).strip()
+    if needle is not None and (not needle or len(needle) > MAX_QUERY * 4):
+        raise ValueError("invalid knowledge query")
+    rows = db.execute(
+        """SELECT id, category, question, keywords FROM knowledge
+           WHERE review_status='reviewed'
+             AND (? IS NULL OR category=?)
+             AND (? IS NULL OR instr(search_text, ?) > 0)
+           ORDER BY question COLLATE NOCASE, id LIMIT ?""",
+        (category, category, needle, needle, MAX_RECORDS + 1)).fetchall()
+    if len(rows) > MAX_RECORDS:
+        raise ValueError("knowledge catalog exceeds record limit")
+    result = []
+    for ident, group, title, raw in rows:
+        keywords = json.loads(raw)
+        if not isinstance(keywords, list) or not 1 <= len(keywords) <= 16:
+            raise ValueError("invalid catalog keywords")
+        result.append({"id": ident, "category": group, "question": title,
+                       "keywords": [_text(k, 64) for k in keywords]})
+    return result
+
+
+def _read_entry(db, ident):
+    row = db.execute(
+        """SELECT id, category, question, answer, keywords, sources, review_status
+           FROM knowledge WHERE id=? AND review_status='reviewed'""",
+        (ident,)).fetchone()
+    if row is None:
+        return None
+    record = {"id": row[0], "category": row[1], "question": row[2], "answer": row[3],
+              "keywords": json.loads(row[4]), "sources": json.loads(row[5]),
+              "review_status": row[6]}
+    _validate(record)  # In particular, never render unvalidated source URLs.
+    return record
+
+
+def get_entry(path, ident):
+    """Read one reviewed topic by stable ID; drafts look identical to absence."""
+    if not isinstance(ident, str) or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", ident) is None:
+        raise ValueError("invalid knowledge id")
+    with closing(_catalog_connection(path)) as db:
+        return _read_entry(db, ident)
+
+
+def browse_catalog(path, *, category=None, query=None, keyword=None, offset=0, limit=20):
+    """Page through reviewed topics, optionally filtering by category or search."""
+    _page(offset, limit)
+    term = None if keyword is None else _normalize(_text(keyword, 64))
+    with closing(_catalog_connection(path)) as db:
+        records = _catalog_rows(db, category, query)
+        if term is not None:
+            records = [r for r in records if term in {_normalize(k) for k in r["keywords"]}]
+        return {"total": len(records), "entries": [
+            _read_entry(db, r["id"]) for r in records[offset:offset + limit]]}
+
+
+def keyword_index(path, *, category=None, offset=0, limit=30):
+    """Page through normalized, distinct keywords with matching topic counts."""
+    _page(offset, limit, maximum=MAX_RECORDS * 16)
+    terms = {}
+    with closing(_catalog_connection(path)) as db:
+        for article in _catalog_rows(db, category):
+            seen = set()
+            for keyword in article["keywords"]:
+                key = _normalize(keyword)
+                if key not in seen:
+                    item = terms.setdefault(key, {"term": keyword, "count": 0})
+                    item["count"] += 1
+                    seen.add(key)
+    ordered = [terms[key] for key in sorted(terms)]
+    return {"total": len(ordered), "terms": ordered[offset:offset + limit]}
+
+
+def related_entries(path, ident, *, limit=6):
+    """Suggest reviewed topics by shared normalized keywords, strongest first."""
+    _page(0, limit)
+    if not isinstance(ident, str) or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", ident) is None:
+        raise ValueError("invalid knowledge id")
+    with closing(_catalog_connection(path)) as db:
+        article = _read_entry(db, ident)
+        if article is None:
+            return None
+        terms = {_normalize(k) for k in article["keywords"]}
+        matches = []
+        for row in _catalog_rows(db):
+            if row["id"] != ident:
+                overlap = len(terms & {_normalize(k) for k in row["keywords"]})
+                if overlap:
+                    matches.append((-overlap, row["id"], row))
+        return [row for _, _, row in sorted(matches)[:limit]]

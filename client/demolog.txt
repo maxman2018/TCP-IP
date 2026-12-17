@@ -791,3 +791,10 @@ main c5f688e2185996ff16938bdda41580f67ad679bd 相對 fef99b22 新增5 commits，
 
 ## INT-001-PRE-D｜Type4 連線式密碼學適配候選（2026-12-17 Asia/Taipei）
 父 acaf09bdeee010755b53bcc1de4dbca336efd00b、main c5f688e2185996ff16938bdda41580f67ad679bd 唯讀；新增 CryptoAdapter 固定六 action、同一已登入 TLS channel、參數／回應嚴格驗證、畸形成功撤銷授權、無重送。GCM/CBC+HMAC 容器、SHA256/512、Base64、四項強度規則；本機 secrets 密碼生成候選非正式 TCP。RED 缺 adapter、GREEN 新8項＋既有32項本機回歸全 PASS、compileall PASS；固定 main 實際 crypto 模組以合成 Type1/真 TLS 隔離觀測10/10 PASS，包括 CBC/GCM 錯口令及竄改拒絕。未執行完整共同 server/MySQL；main raw payload 日誌與正式 TLS listener 仍為阻擋，禁止真實秘密。正式路由/Registry/Gateway/共同協定/PKG 不變；CI 595 Python/平台預期待驗。詳見 INTEGRATION_PRE_D.md。
+
+
+## INT-001-PRE-D｜限定來源跨平台驗收（2026-12-17 Asia/Taipei）
+固定 3c7466f8c017d0a7c08de477ce3e3add6e531523，[QA 50036006393](https://github.com/NLight41/TCP-IP_homework/actions/runs/50036006393)、[Audit 50036006314](https://github.com/NLight41/TCP-IP_homework/actions/runs/50036006314)、[E2E 50036006345](https://github.com/NLight41/TCP-IP_homework/actions/runs/50036006345) 全 SUCCESS（8/8 jobs）；僅核讀 jobs 結論，未逐項讀取原始計數／artifacts。PASS_LIMITED_SOURCE_CI；正式 TLS listener、MySQL、Type4 UI、EXE 未聯合驗收。
+
+## KB-001-B｜SQLite 百科瀏覽候選（2026-12-17 Asia/Taipei）
+使用者要求不只查詢，也可如 wiki/辭典自主探索。父 3c7466f8c017d0a7c08de477ce3e3add6e531523、main c5f688e2185996ff16938bdda41580f67ad679bd 唯讀。共用 reviewed seed-v1 八筆，schema 不變：分類/分頁、關鍵字精確索引（NFKC/casefold）、文字查詢、固定ID詳頁、來源與共同標籤相關條目。Preview 起始在私有 temp 建 DB、退出清理，既有本機 Session/loopback/CSP/no-store，無上傳/寫入；原合成 TCP search 不變、另標示區隔；正式 Registry/Gateway、共同 server/common/protocol 不變。加入新封裝資產但不產新 EXE。RED 新6項缺功能；GREEN 新6項+既有40項=46本機PASS、compileall PASS；Flask 未安裝/完整 repo 不在 scratch，5項 Flask 測試及新增1項 E2E 未本機執行，待 CI（預期606 Python/平台、32 E2E）。資料僅8篇種子，待擴充與長篇文章 schema、正式TCP契約、視覺與frozen驗收；詳見 knowledge/README.md。

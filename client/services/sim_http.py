@@ -20,6 +20,7 @@ from ..security_events import init_security_events, record_security_event
 from ..transport_trace import capture
 from ..health import register_local_health
 
+from .knowledge_wiki import register_knowledge_wiki
 from .sim_wire import OPERATIONS
 from .simulation import SimulationError
 from ..transport import BackendError
@@ -80,7 +81,8 @@ class BrowserSessions:
                     "capacity": SESSION_LIMIT}
 
 
-def create_sim_app(client, *, developer_token=None, developer_limit=100, state_snapshot=None):
+def create_sim_app(client, *, developer_token=None, developer_limit=100, state_snapshot=None,
+                   knowledge_path=None):
     """獨立本機應用，僅提供測試 JSON API，無正式路由或外網模式。"""
     root = Path(__file__).resolve().parents[1]
     app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static",
@@ -152,7 +154,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
     @app.get("/ui")
     def test_ui():
         """純功能測試頁；不取代正式 HTML 原稿。"""
-        return render_template("simulation.html")
+        return render_template("simulation.html", wiki_enabled=knowledge_path is not None)
 
     @app.get("/")
     @app.get("/sim/api/session")
@@ -273,5 +275,9 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         except BackendError:
             # 失敗不假裝登出已由後端撤銷；保留工作階段讓使用者重試。
             return failure("SIM_TRANSPORT", 503)
+
+    if knowledge_path is not None:
+        register_knowledge_wiki(app, knowledge_path,
+                                lambda: store.get(session.get("sid")) is not None)
 
     return app

@@ -17,7 +17,7 @@
 - [INTEGRATION_PRE_B.md](../INTEGRATION_PRE_B.md)（持續 TLS／Session）
 - [INTEGRATION_PRE_C.md](../INTEGRATION_PRE_C.md)（Type1 連線式會員候選）
 - [INTEGRATION_PRE_D.md](../INTEGRATION_PRE_D.md)（Type4 密碼學候選）
-- [SQLite 知識資料資產](../knowledge/README.md)
+- [SQLite 知識資產與百科瀏覽](../knowledge/README.md)
 - [BACKEND_REVIEW_20261217.md](../BACKEND_REVIEW_20261217.md)（最新固定 main 與整合路線）
 - [BACKEND_REVIEW_20261214.md](../BACKEND_REVIEW_20261214.md)（歷史）
 

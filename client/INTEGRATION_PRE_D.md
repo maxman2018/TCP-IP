@@ -24,3 +24,7 @@
 - 實際固定 main crypto.py 單獨讀取至隔離 scratch（未提交/複製共同 runtime），以合成 Type1 fixture + 真 loopback TLS 連到其 handle_crypto_request：10/10 觀測 PASS，GCM、CBC 各 roundtrip、錯口令、竄改拒絕，SHA256/512、Base64 roundtrip、強度。非完整 server、非真 MySQL，未測試真實帳密、正式 UI、EXE。
 - main 仍記錄原始 payload，會曝露秘密；listener 未啟用正式 TLS。**禁止使用真實口令或敏感內容驗證，禁止公開部署。** 必須共同核定服務端 TLS、日誌移除、各 action envelope／錯誤回應、DB及 Session 生命週期後再聯合驗收。正式 Flask、Registry/Gateway、共同 server/common/protocol、PKG Preview 不變。TD-001～004 BLOCKED、TD-013 OPEN。
 - 下一步：保有隔離測試，先設計具生命周期及失敗隔離的 Flask adapter 注入驗收，SQLite Type2 查詢介面及 Type3 TCP 工作待契約。未完成 G1–G4 不開放正式路由。
+
+## 限定 CI 驗收收據（2026-12-17）
+
+固定候選 3c7466f8c017d0a7c08de477ce3e3add6e531523：[QA 50036006393](https://github.com/NLight41/TCP-IP_homework/actions/runs/50036006393)、[Audit 50036006314](https://github.com/NLight41/TCP-IP_homework/actions/runs/50036006314)、[E2E 50036006345](https://github.com/NLight41/TCP-IP_homework/actions/runs/50036006345) 全 SUCCESS，共 8/8 jobs。QA Linux154245673869／Windows154245674511；Audit Linux154245673915／Windows154245673314；E2E Windows Chromium154245673882／Linux Firefox154245674237／Webkit154245674341／Chromium154245674451 全 SUCCESS。此次只核對 job 結論，未逐項核讀測試計數、coverage 或 artifacts；PASS_LIMITED_SOURCE_CI，不代表正式聯合驗收或新版 EXE。

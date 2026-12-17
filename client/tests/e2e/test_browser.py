@@ -207,6 +207,35 @@ class BrowserTest(unittest.TestCase):
             expect(page.locator("#workspace-view")).to_be_hidden()
             self.expect_tools(page, False)
 
+    def test_sqlite_wiki_discovery_without_prespecified_query(self):
+        """Browse and follow topics in the actual SQLite snapshot on a narrow screen."""
+        with running(simulation_environment) as base:
+            page = self.page(base, narrow=True)
+            self.sim_login(page, base)
+            self.open_module(page, "knowledge")
+            page.get_by_role("link", name="開啟知識百科").click()
+            expect(page).to_have_url(base + "/ui/knowledge")
+            expect(page.locator(".wiki-entries article")).to_have_count(8)
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+            page.locator(".wiki-sidebar").get_by_role("link", name="TCP/IP 網路技術").click()
+            expect(page.locator(".wiki-entries article")).to_have_count(4)
+            page.locator(".wiki-tabs").get_by_role("link", name="字詞索引").click()
+            page.locator(".wiki-index a").filter(has_text="UDP").click()
+            expect(page.locator(".wiki-entries article")).to_have_count(1)
+            page.locator(".wiki-entries h2 a").click()
+            expect(page).to_have_url(base + "/ui/knowledge/tcpip-udp-001")
+            expect(page.locator(".wiki-body")).to_contain_text("資料報")
+            expect(page.get_by_role("heading", name="參考來源")).to_be_visible()
+            page.locator(".wiki-section").first.get_by_role("link").first.click()
+            expect(page.locator(".wiki-article h1")).to_be_visible()
+            page.locator(".wiki-sidebar").get_by_role("link", name="全部條目").click()
+            page.locator("#wiki-query").fill("sqlite")
+            page.get_by_role("button", name="搜尋", exact=True).click()
+            expect(page.locator(".wiki-entries article")).to_have_count(2)
+            page.locator("#theme-toggle").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", "light")
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+
     def test_two_users_chat_literal_text_and_stop(self):
         """雙瀏覽器工作階段、文字而非 HTML 渲染，以及停止輪詢的負向觀測。"""
         with running(simulation_environment) as base:
