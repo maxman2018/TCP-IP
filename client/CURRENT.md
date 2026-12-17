@@ -12,7 +12,7 @@
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
 | 舊版實機驗收 | LOCAL-004-A CLOSED_LIMITED_WITH_FINDINGS；`fc2c6f7676f5e5e821ed538a531fb4152a4df99f`，非新版 GUI |
 | 正式聯合實機 | LOCAL-004-B NOT_RUN |
-| 簡報素材 | PRES-HANDOFF-001 文字已備妥；截圖、EXE、正式功能待交付 |
+| 簡報素材 | PRES-HANDOFF-001 文字已備妥；EXE artifact 已產出，人工確認／截圖與正式功能待交付 |
 
 ## 現行任務
 
@@ -22,9 +22,9 @@
 | PKG-001-A-R1 | PASS_LIMITED_SOURCE_CI | 兩平台 515 Python / 17 JS；實際 frozen 待 C |
 | PKG-001-B | PASS_LIMITED_SOURCE_CI | 530 Python / 17 JS 各平台，28 E2E；真實 Tk 視覺、瀏覽器及 frozen 待驗收 |
 | PKG-001-C1 | LOCK_CANDIDATE_VERIFIED | R2 Windows七wheel實測雜湊，重建鎖SHA相符 |
-| PKG-001-C2-R1 | CANDIDATE_PENDING_CI | 採用新鎖、修正JSON smoke，重新稽核及實際Windows封裝；未產生成品 |
+| PKG-001-C2-R1 | **PASS_LIMITED_FROZEN_SMOKE** | Windows EXE ZIP 已產出（固定 source `49f7d3b6a3fa07e896aacbee1c90a2a91be78900`）；GUI/乾淨電腦待D |
 | D3-CRYPTO-R1 | PASS_LIMITED_REBUILD | 49991221933 兩平台十份鎖雜湊核對一致；待封裝稽核 |
-| PKG-001-D | PLANNED | 乾淨環境及實際 GUI 人工驗收 |
+| PKG-001-D | READY_FOR_MANUAL_REVIEW | [下載與人工驗收指南](PREVIEW_ACCEPTANCE.md)；項目 NOT_RUN |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |
 

@@ -7,12 +7,13 @@
 - [CURRENT.md](CURRENT.md)：唯一現行狀態與下一步入口。
 - [docs/INDEX.md](docs/INDEX.md)：架構、整合、安全、測試、部署與歷史文件分類。
 - [PRES_HANDOFF_001.md](PRES_HANDOFF_001.md)：簡報組員素材。
-- [PKG_001.md](PKG_001.md)：Windows EXE 計畫；目前尚無已驗收成品。
+- [PKG_001.md](PKG_001.md)：Windows EXE 封裝流程與限定驗收。
+- [PREVIEW_ACCEPTANCE.md](PREVIEW_ACCEPTANCE.md)：已產出的 Preview ZIP、簡易使用方式及人工驗收。
 - [SERVER_INTEGRATION.md](SERVER_INTEGRATION.md) / [CONTRACT_READINESS.md](CONTRACT_READINESS.md)：後端交付、分批准入。
 
 ## 開發者：本機合成展示（Windows）
 
-> D3-CRYPTO-R1 已在兩平台重建並核對新鎖，以下僅供隔離合成開發。勿使用 D2-R1 歷史封存鎖（cryptography 49.0.0）；C2-R1 封裝及安全稽核仍待驗收。
+> D3-CRYPTO-R1 已在兩平台重建並核對新鎖，以下僅供隔離合成開發。勿使用 D2-R1 歷史封存鎖（cryptography 49.0.0）；C2-R1 已通過封裝與限定安全稽核；仍待乾淨機器及人工操作驗收。
 
 使用可信任的固定版本、Python 3.13 x64 與獨立 venv。正式驗收遵循 [LOCAL_004.md](LOCAL_004.md) 之隔離與固定鎖定檔政策；不要覆寫既有驗收工作樹。以下為開發環境範例，從倉庫根目錄操作，指定新環境；若環境已存在，勿覆寫。
 

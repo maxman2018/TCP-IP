@@ -1,0 +1,53 @@
+# PKG-001-D / UI-005-D｜Windows Preview 人工驗收與組員使用指南
+
+日期：2026-12-17 Asia/Taipei；狀態：READY_FOR_MANUAL_REVIEW，人工項目全部 NOT_RUN。
+此文件只適用 **合成 Preview**，不是正式 Server / MySQL / 課程正式部署。
+
+## 1. 固定交付物
+
+- 產品 source SHA：`49f7d3b6a3fa07e896aacbee1c90a2a91be78900`
+- CI：[Windows Package run 49991915676](https://github.com/NLight41/TCP-IP_homework/actions/runs/49991915676)，job 154097356809，成功。
+- [下載 GitHub Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/49991915676/artifacts/17087007488)（須有倉庫存取權限）；artifact ID 17087007488，到期 2026-12-31 14:27 Asia/Taipei，外層 ZIP 20,226,239 bytes，外層 digest `sha256:b28eae1b364736b5e1e77c41a6d3dded15fc9ac219b9cafbd054b99a4dc78784`。
+- 內層檔案：`TCPIP-Preview-windows-x64.zip`（20,440,438 bytes，解壓後 44,064,383 bytes，1102 檔）。
+- 內層 SHA-256：`687dd8ec006c931ce3ab67e8e4232688d5190f9ce0b3eab4497b40f8c004d316`。
+- CI 已實際執行 Windows frozen 正向 exit 0、獨立竄改複本負向 exit 4，HTTP/TLS 合成 smoke、中文/空白路徑及不同 cwd；建置前 builder/runtime 稽核 0 已知弱點。尚未驗收原生桌面、OS 瀏覽器開啟或乾淨用戶機器；內層 digest 為 CI 原始日誌收據，未獨立重新下載重算；未簽章。
+
+## 2. 組員簡易操作（不需安裝開發工具）
+
+1. 由專案負責人核對上述 artifact 來源與內層 ZIP SHA-256；提供完整內層 ZIP 給組員，而非只有 EXE。
+2. 解壓縮 **完整** TCPIP-Preview-windows-x64.zip 到新的資料夾（不要直接從 ZIP 執行）。
+3. 開啟 TCPIP-Preview 資料夾，雙擊 TCPIP-Preview.exe。保留旁邊的 _internal 資料夾，不要移動 EXE 或刪除檔案。
+4. 點選「啟動服務」，待顯示「本機 HTTP 就緒」，點選「開啟網頁」。若系統未開啟預設瀏覽器，使用「複製網址」並貼至瀏覽器。
+5. 使用合成帳號 demo / demo，或註冊僅供測試的新帳號，不輸入真實帳密。操作知識查詢、聊天室、密碼生成及亮暗主題。
+6. 操作結束後登出、返回啟動器按「停止服務」，等到顯示已停止後再關閉視窗。
+
+不需安裝 Python、Git、pip、MySQL 或指定 port；不需以管理員身分執行，也不修改防毒／SmartScreen 設定。若系統因未簽章 EXE 顯示警告或阻擋，請停止並回報，勿忽略或停用防護。預設僅本機 loopback，不能用另一台電腦訪問該位址。
+
+負責人使用 PowerShell 在內層 ZIP 所在資料夾核對（不是外層 artifact ZIP）：
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath '.\TCPIP-Preview-windows-x64.zip').Hash.ToLowerInvariant()
+```
+
+若與上述內層 SHA-256 不符，不解壓或執行，先確認版本及下載來源。雜湊一致不證明數位簽章或完整來源信任。
+
+## 3. 集中人工驗收表
+
+使用一般 Windows x64 帳號、無需新增軟體，另建獨立資料夾。記錄 OS 版本與是否本來就安裝開發工具（若是在開發機測試，不聲稱乾淨機器已驗收）。
+
+| ID | 驗收操作 | 預期結果 |
+|---|---|---|
+| P01 | 核對 ZIP SHA，完整解壓，雙擊 EXE | 來源一致、開啟原生視窗且毋需管理員；阻擋則記 BLOCKED |
+| P02 | 檢查尚未啟動狀態，啟動服務 | 本機 HTTP 就緒，顯示實際 127.0.0.1 位址／埠 |
+| P03 | 展開診斷、開啟網頁與複製網址 | FROZEN、PASS_LIMITED、固定 SHA；MySQL NOT_CHECKED；預設瀏覽器可載入登入頁 |
+| P04 | 嘗試註冊合成帳號、登入、登出及重新登入 | 登入前不展示工作站；登入後導覽及登出正常 |
+| P05 | 測試 TCP 關鍵字與空結果、合成聊天、密碼生成 | 有內容及空結果、聊天發送／接收、生成選項正常；其他未准入工具不被啟用 |
+| P06 | 切亮暗主題、視窗縮放及窄頁面操作 | 主要功能可讀且無不可操作的溢出 |
+| P07 | 停止服務，重新整理原位址，重啟一次 | 關閉後原服務不再回應；重新啟動正常；不得終止未知程序 |
+| P08 | 啟動後直接關閉啟動器（正常關閉） | 合作清理完成；若未確認清理回報 FAIL/阻塞，不強制終止 |
+| P09 | 依簡易操作讓另一位組員獨立完成 | 不需開發環境、不依賴專案負責人逐命令操作 |
+| P10 | 在沒有開發工具的乾淨 Windows 電腦重跑 P01–P08 | 一般帳號成功才可稱 clean-user-machine 驗收通過 |
+
+P05 的合成聊天瀏覽器至 Flask 使用 HTTP 短輪詢、Flask 至獨立合成服務用 TCP/TLS；不能以此聲稱正式聊天室已依共同協定完成。
+
+記錄每項 PASS / FAIL / BLOCKED / NOT_RUN 與最小必要資訊。只提供無祕密截圖：無真實帳密、Cookie、token、金鑰或其他視窗。不要將 PKG-001-D 視為 LOCAL-004-B、正式 Server 或公開部署准入。

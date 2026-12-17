@@ -1,7 +1,7 @@
 # PRES-HANDOFF-001｜期末簡報素材交付 v0.1
 
 日期：2026-12-17（Asia/Taipei）
-狀態：TEXT_READY / SCREENSHOTS_PENDING / FORMAL_INTEGRATION_PENDING
+狀態：TEXT_READY / PREVIEW_FROZEN_SMOKE_PASS / SCREENSHOTS_PENDING / FORMAL_INTEGRATION_PENDING
 對象：負責簡報的組員。此文件可先用於製作簡報，非正式產品驗收或部署批准。
 展示日期：2026-12-24。專題名稱暫用「TCP/IP 網路技術工作站」，正式名稱與組員姓名由小組確認。
 
@@ -121,3 +121,7 @@ python -m client.demo_launcher --port 5001
 ## PKG-001｜EXE 交付門檻調整（2026-12-17 Asia/Taipei）
 依使用者要求，簡報組員不熟悉電腦操作，EXE 封裝為本期必要交付條件；不以 UI-005-C PASS_LIMITED 或文案完成草率結案。12/18、12/20 為協調目標而非強制凍結。UI-005-D 仍待新版人工確認，可合併 PKG-001-D。PRES-HANDOFF-001 文字可先用，截圖/可操作套件待交付。
 新增 [PKG_001.md](PKG_001.md)：Preview Windows x64 onedir ZIP/EXE 與正式交付分離，先 source/frozen preflight 分離、原生啟停介面、固定 Windows 建置及乾淨環境驗收；不將 MySQL 或正式後端偷偷替換成合成。現行 preflight 的 venv 與 sys.executable -m pip check 不適用 frozen，禁止簡單跳過或自我啟動。既有 CLI、嚴格 JSON/TLS/loopback 與歷史證據保留。PKG-001-A NEXT；PKG-002 正式交付待共同契約，LOCAL-004-B NOT_RUN。父文件提交 ded166236b85cdf2404350795dab94e089597e56 三 workflow SUCCESS（QA49860211535、Audit49860211453、E2E49860211412，未重讀原始 logs）；共同 main fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5 未移動。此提交僅文件，無 EXE 成品或 Runtime 改動。
+
+
+## PKG-001-C2-R1｜現行簡報組員操作入口
+已成功建立固定 Windows x64 Preview EXE；[下載與簡易操作、人工驗收指南](PREVIEW_ACCEPTANCE.md)。不需安裝 Python、Git 或 MySQL；合成模式，人工視覺、乾淨環境及截圖仍 NOT_RUN。第4節舊固定UI證據保留為歷史；新版 product source 49f7d3b6a3fa07e896aacbee1c90a2a91be78900，Windows/Linux各553 Python、17 JS、28 E2E，coverage86.39%、Ruff0、Bandit LOW6，build source及frozen smoke通過。第6節歷史source入口不再建議用D2鎖，改依PREVIEW_ACCEPTANCE.md使用新版可攜式EXE。

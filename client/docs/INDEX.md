@@ -35,6 +35,8 @@
 ## 封裝與交付
 
 - [PKG_001.md](../PKG_001.md)
+- [PREVIEW_ACCEPTANCE.md](../PREVIEW_ACCEPTANCE.md)（下載、組員指南、人工驗收）
+- [preview-c2-r1-receipt.json](preview-c2-r1-receipt.json)（固定 Windows CI 收據）
 - [DEPLOYMENT.md](../DEPLOYMENT.md)
 - [DEPENDENCIES.md](../DEPENDENCIES.md)
 - [PRES_HANDOFF_001.md](../PRES_HANDOFF_001.md)

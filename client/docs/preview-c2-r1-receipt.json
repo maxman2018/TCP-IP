@@ -1,0 +1,43 @@
+{
+  "authenticity": "NOT_VERIFIED",
+  "builder_lock_sha256": "5f9924eb12a2fe38dbdc24db3455c94325245e0b1d32848b5b203daa6a574f45",
+  "bytes": 20440438,
+  "filename": "TCPIP-Preview-windows-x64.zip",
+  "files": 1102,
+  "formal_admission": false,
+  "pyinstaller": "6.22.3",
+  "python": "3.13.17",
+  "runtime_lock_sha256": "32b2a96d89b3c5dc40c0eb2570ba8c55ff7ab0674dd36774b5d53de0e0409afb",
+  "schema_version": 1,
+  "scope": "simulation_only",
+  "sha256": "687dd8ec006c931ce3ab67e8e4232688d5190f9ce0b3eab4497b40f8c004d316",
+  "signed": false,
+  "smoke": {
+    "clean_user_machine": "NOT_RUN",
+    "foreign_cwd": "PASS",
+    "frozen_preflight_and_loopback": "PASS",
+    "native_gui_visual": "NOT_RUN",
+    "tamper_refused": "PASS",
+    "unicode_and_space_path": "PASS"
+  },
+  "source_sha": "49f7d3b6a3fa07e896aacbee1c90a2a91be78900",
+  "status": "PASS_LIMITED_FROZEN_SMOKE",
+  "uncompressed_bytes": 44064383,
+  "workflow": {
+    "run_id": 49991915676,
+    "job_id": 154097356809,
+    "conclusion": "success",
+    "artifact_id": 17087007488,
+    "artifact_name": "TCPIP-Preview-windows-x64",
+    "artifact_bytes": 20226239,
+    "artifact_digest": "sha256:b28eae1b364736b5e1e77c41a6d3dded15fc9ac219b9cafbd054b99a4dc78784",
+    "expires_at": "2026-12-31T06:27:36Z"
+  },
+  "independent_binary_rehash": false,
+  "source_ci": {
+    "qa": 49991915708,
+    "audit": 49991915864,
+    "e2e": 49991915702,
+    "conclusions": "success"
+  }
+}
