@@ -94,3 +94,29 @@ class PackagePolicyTest(unittest.TestCase):
             preview_smoke._cookie("unknown=value")
         self.assertEqual(preview_smoke._cookie("tcpip_sim_session=fixture; HttpOnly"),
                          "tcpip_sim_session=fixture")
+
+    def test_smoke_json_policy_accepts_valid_response(self):
+        with patch.object(preview_smoke, "_request", return_value=(
+                b'{"simulation":true}', "application/json", None)) as request:
+            obj, _ = preview_smoke._json_request(1234, "GET", "/sim/api/session")
+            self.assertEqual(obj, {"simulation": True})
+            request.assert_called_once_with(1234, "GET", "/sim/api/session",
+                                            limit=131072)
+
+    def test_smoke_json_refuses_duplicate_or_oversized_data(self):
+        for data in (b'{"simulation":true,"simulation":true}',
+                     b'{"simulation":true}' + b' ' * 131072):
+            with self.subTest(size=len(data)), patch.object(preview_smoke, "_request",
+                    return_value=(data, "application/json", None)):
+                with self.assertRaises(ValueError):
+                    preview_smoke._json_request(1234, "GET", "/sim/api/session")
+
+    def test_smoke_read_uses_bounded_sentinel(self):
+        with patch.object(preview_smoke.http.client, "HTTPConnection") as connect:
+            response = connect.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'x' * 33
+            with self.assertRaises(ValueError):
+                preview_smoke._request(1234, "GET", "/ui", limit=32)
+            response.read.assert_called_once_with(33)
+            connect.return_value.close.assert_called_once()

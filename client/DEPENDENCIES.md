@@ -49,3 +49,7 @@ CHD：僅F2-B-R1獨立修復，不修改launcher、lock、Runtime wire或共同s
 
 ## D3-CRYPTO-R1 安全依賴候選（2026-12-17）
 C2擴大稽核至Preview test及builder locks，固定提交65b877bf24c57133de89cecfc772bca499818230，run49990501886/job154092724239：cryptography49.0.0遭PYSEC-2026-3552阻擋；舊部署依賴稽核不涵蓋測試用cryptography。版本候選50.0.2，限定50.x，其他固定版本不變；原D2-R1作為歷史證據，不覆寫亦不再作當前Preview建置輸入。雙平台五profile需重新量測wheel、hash安裝、驗證版本/集合/適用preflight，保留artifact與成功事件鎖SHA及鎖文字，尚未通過。不跳過漏洞稽核，待鎖檔重建驗證後另行晉升，正式部署未獲准。另C2 source smoke JSON政策錯誤待修，非共同解析器漏洞。
+
+
+## D3-CRYPTO-R1｜雙平台鎖定驗收與 PKG-001-C2-R1（2026-12-17 Asia/Taipei）
+固定候選 107009bdd0467bbe52a38cd3fae6c77749007bc5，Dependency Rebuild run49991221933：Windows job154095079730、Linux job154095080069均SUCCESS，五profile各PASS_LIMITED；從成功事件重建十份LF鎖檔，10/10 SHA-256、套件數與行格式核對相符，與封存D2-R1比較四份runtime/deploy逐bytes一致，另六份test/qa/e2e僅cryptography49.0.0→50.0.2一行版本與雜湊變動。Windows wheel cp311-abi3-win_amd64、Linux cp311-abi3-manylinux_2_34_x86_64；兩平台wheel安裝與preflight證據來自CI，未獨立重下載wheel或artifact ZIP。保存client/locks/d3-crypto-r1十份lock、receipt、LF屬性與一項delta回歸；舊鎖與候選baseline證據不覆寫。D3固定候選QA49991221944、Audit49991221970仍FAILURE；QA兩平台549項/1 error均為先前已知smoke JSON政策，E2E49991221948 SUCCESS。C2-R1分離靜態資源1MiB與JSON 128KiB界限，保留strict_json原政策，新增三項回歸：有效JSON、重複鍵/超限拒絕、HTTP長度哨兵與清理；本地package policy 12/12、D3 delta 1/1 PASS。C2-R1以D3 test/QA鎖重跑Windows稽核、先驗真實source smoke、再build及frozen smoke；保留原失敗門檻，預期553項Python。無EXE成品直到該workflow成功，正式部署未准入。main/server/common/protocol/registry未修改。

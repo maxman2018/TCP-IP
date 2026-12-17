@@ -1,0 +1,111 @@
+{
+  "advisory": "PYSEC-2026-3552",
+  "platforms": {
+    "linux": {
+      "job_id": 154095080069,
+      "profiles": {
+        "deploy": {
+          "bytes": 757,
+          "cryptography": null,
+          "packages": 8,
+          "sha256": "d4f2e9136967af4ab171785c4d0643546805709d5e8a953439b809955d6356dd"
+        },
+        "e2e": {
+          "bytes": 1329,
+          "cryptography": {
+            "bytes": 4752576,
+            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+            "version": "50.0.2",
+            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+          },
+          "packages": 14,
+          "sha256": "492a73ec6c9eb92a693f04d2720845bb1a8748412953694ace33f59ab28acf89"
+        },
+        "qa": {
+          "bytes": 4255,
+          "cryptography": {
+            "bytes": 4752576,
+            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+            "version": "50.0.2",
+            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+          },
+          "packages": 44,
+          "sha256": "e8ea14bb5fada0599541ca64044b9945cf0c3ae629eb4de11bc366f9bc7ed6d8"
+        },
+        "runtime": {
+          "bytes": 662,
+          "cryptography": null,
+          "packages": 7,
+          "sha256": "ca796c951c27f2f4f994917034756adf4859920d2bb01aabcfb2d37794a7ed12"
+        },
+        "test": {
+          "bytes": 1043,
+          "cryptography": {
+            "bytes": 4752576,
+            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+            "version": "50.0.2",
+            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+          },
+          "packages": 11,
+          "sha256": "9bc1674b3387cd3555db4fff543fdd59101a967c9280a39f9b46c4526c3fdb80"
+        }
+      }
+    },
+    "windows": {
+      "job_id": 154095079730,
+      "profiles": {
+        "deploy": {
+          "bytes": 757,
+          "cryptography": null,
+          "packages": 8,
+          "sha256": "cda15e116ffebffb0a8f1a72daddd829ef53fe86cc69ee6eb32d675503762cb4"
+        },
+        "e2e": {
+          "bytes": 1329,
+          "cryptography": {
+            "bytes": 3824692,
+            "sha256": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c",
+            "version": "50.0.2",
+            "wheel": "cryptography-50.0.2-cp311-abi3-win_amd64.whl"
+          },
+          "packages": 14,
+          "sha256": "2b01e49a1ac7c6be20b3f7b7dea7b3a0d2a04dc765629b9ec7a8277be66357e3"
+        },
+        "qa": {
+          "bytes": 4350,
+          "cryptography": {
+            "bytes": 3824692,
+            "sha256": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c",
+            "version": "50.0.2",
+            "wheel": "cryptography-50.0.2-cp311-abi3-win_amd64.whl"
+          },
+          "packages": 45,
+          "sha256": "c9984815bc4ad2ca1f9ed73cd939307034a2e0d7c274776ce3ffbe21c6f9d5bf"
+        },
+        "runtime": {
+          "bytes": 662,
+          "cryptography": null,
+          "packages": 7,
+          "sha256": "b73dc5d2d7484a386b315afe169194f5681d4b7ce62b7ac1df59641bf6e76c99"
+        },
+        "test": {
+          "bytes": 1043,
+          "cryptography": {
+            "bytes": 3824692,
+            "sha256": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c",
+            "version": "50.0.2",
+            "wheel": "cryptography-50.0.2-cp311-abi3-win_amd64.whl"
+          },
+          "packages": 11,
+          "sha256": "32b2a96d89b3c5dc40c0eb2570ba8c55ff7ab0674dd36774b5d53de0e0409afb"
+        }
+      }
+    }
+  },
+  "schema_version": 1,
+  "source_commit": "107009bdd0467bbe52a38cd3fae6c77749007bc5",
+  "source_evidence": "successful job log DEPENDENCY_PROFILE (lock text and SHA-256); not independent wheel byte verification",
+  "source_run": 49991221933,
+  "status": "PASS_LIMITED_REBUILD",
+  "wheel_bytes_archived": false
+}

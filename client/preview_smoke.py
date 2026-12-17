@@ -6,10 +6,11 @@ import socket
 import sys
 from time import monotonic, sleep
 
-from security_transport.strict_json import parse_json
+from security_transport.strict_json import MAX_SUPPORTED_BYTES, parse_json
 from .preview_controller import PreviewController
 
 READ_LIMIT = 1048576
+JSON_READ_LIMIT = MAX_SUPPORTED_BYTES
 
 
 def _wait(controller, predicate, timeout=30):
@@ -22,7 +23,7 @@ def _wait(controller, predicate, timeout=30):
     raise TimeoutError("preview smoke timeout")
 
 
-def _request(port, method, path, *, payload=None, csrf=None, cookie=None):
+def _request(port, method, path, *, payload=None, csrf=None, cookie=None, limit=READ_LIMIT):
     headers = {"Connection": "close"}
     body = None
     if payload is not None:
@@ -36,8 +37,8 @@ def _request(port, method, path, *, payload=None, csrf=None, cookie=None):
     try:
         conn.request(method, path, body=body, headers=headers)
         reply = conn.getresponse()
-        data = reply.read(READ_LIMIT + 1)
-        if reply.status != 200 or not data or len(data) > READ_LIMIT:
+        data = reply.read(limit + 1)
+        if reply.status != 200 or not data or len(data) > limit:
             raise ValueError("preview response blocked")
         return data, reply.getheader("Content-Type", ""), reply.getheader("Set-Cookie")
     finally:
@@ -53,10 +54,10 @@ def _cookie(header):
 
 
 def _json_request(port, method, path, **kwargs):
-    data, mime, cookie = _request(port, method, path, **kwargs)
+    data, mime, cookie = _request(port, method, path, limit=JSON_READ_LIMIT, **kwargs)
     if mime != "application/json":
         raise ValueError("unexpected content type")
-    obj = parse_json(data, max_bytes=READ_LIMIT, max_depth=12, max_number_chars=64)
+    obj = parse_json(data, max_bytes=JSON_READ_LIMIT, max_depth=12, max_number_chars=64)
     if type(obj) is not dict or obj.get("simulation") is not True:
         raise ValueError("not a simulation response")
     return obj, cookie

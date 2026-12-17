@@ -16,7 +16,8 @@ from .dependency_rebuild import lock_text, run, sha256, wheel_inventory
 from .preview_builder_lock import builder_inventory, validate_inventory, verify_host
 
 BUILDER = ROOT / "client/locks/preview-builder/windows-x64"
-RUNTIME = ROOT / "client/locks/d2-r1/windows/test.lock"
+RUNTIME = ROOT / "client/locks/d3-crypto-r1/windows/test.lock"
+RUNTIME_RECEIPT = RUNTIME.parent.parent / "receipt.json"
 NAME = "TCPIP-Preview"
 ZIP_NAME = "TCPIP-Preview-windows-x64.zip"
 
@@ -127,6 +128,10 @@ def build(output, source_sha):
         raise ValueError("source SHA mismatch")
     run(["git", "diff", "--exit-code", "HEAD"], 20)
     receipt = read_builder_lock()
+    runtime_receipt = json.loads(RUNTIME_RECEIPT.read_text(encoding="utf-8"))
+    if (runtime_receipt["status"] != "PASS_LIMITED_REBUILD"
+            or runtime_receipt["platforms"]["windows"]["profiles"]["test"]["sha256"] != sha256(RUNTIME)):
+        raise ValueError("runtime receipt mismatch")
     manifest = make_manifest(ROOT, actual)
     output.mkdir(parents=False, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="tcpip-preview-build-") as temp:

@@ -22,8 +22,8 @@
 | PKG-001-A-R1 | PASS_LIMITED_SOURCE_CI | 兩平台 515 Python / 17 JS；實際 frozen 待 C |
 | PKG-001-B | PASS_LIMITED_SOURCE_CI | 530 Python / 17 JS 各平台，28 E2E；真實 Tk 視覺、瀏覽器及 frozen 待驗收 |
 | PKG-001-C1 | LOCK_CANDIDATE_VERIFIED | R2 Windows七wheel實測雜湊，重建鎖SHA相符 |
-| PKG-001-C2 | BLOCKED_SECURITY_AND_SMOKE | 49990501886 建置前稽核拒絕 cryptography 49.0.0；source smoke JSON 上限錯誤；未產生成品 |
-| D3-CRYPTO-R1 | CANDIDATE_PENDING_REBUILD | 50.0.2 精確版本、雙平台五profile重建；新鎖定與稽核通過後才重新封裝 |
+| PKG-001-C2-R1 | CANDIDATE_PENDING_CI | 採用新鎖、修正JSON smoke，重新稽核及實際Windows封裝；未產生成品 |
+| D3-CRYPTO-R1 | PASS_LIMITED_REBUILD | 49991221933 兩平台十份鎖雜湊核對一致；待封裝稽核 |
 | PKG-001-D | PLANNED | 乾淨環境及實際 GUI 人工驗收 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |

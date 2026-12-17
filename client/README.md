@@ -12,13 +12,13 @@
 
 ## 開發者：本機合成展示（Windows）
 
-> **暫停 Preview 建置／新環境安裝：** D2-R1 歷史封存 test.lock 含 cryptography 49.0.0（PYSEC-2026-3552），下方歷史命令僅供追溯，不應執行。D3-CRYPTO-R1 正重建新鎖定檔，待驗收後更新命令。
+> D3-CRYPTO-R1 已在兩平台重建並核對新鎖，以下僅供隔離合成開發。勿使用 D2-R1 歷史封存鎖（cryptography 49.0.0）；C2-R1 封裝及安全稽核仍待驗收。
 
 使用可信任的固定版本、Python 3.13 x64 與獨立 venv。正式驗收遵循 [LOCAL_004.md](LOCAL_004.md) 之隔離與固定鎖定檔政策；不要覆寫既有驗收工作樹。以下為開發環境範例，從倉庫根目錄操作，指定新環境；若環境已存在，勿覆寫。
 
 ```powershell
 python -m venv .venv-preview
-& .\.venv-preview\Scripts\python.exe -m pip install --require-hashes -r client/locks/d2-r1/windows/test.lock
+& .\.venv-preview\Scripts\python.exe -m pip install --require-hashes -r client/locks/d3-crypto-r1/windows/test.lock
 & .\.venv-preview\Scripts\python.exe -m pip check
 & .\.venv-preview\Scripts\python.exe -m client.demo_launcher --port 0 --check-only
 ```
