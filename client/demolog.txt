@@ -775,3 +775,8 @@ main c5f688e2185996ff16938bdda41580f67ad679bd 相對 fef99b22 新增5 commits，
 
 ## INT-001-PRE-B / KB-001-A｜持續 TLS 與 SQLite 候選（2026-12-17 Asia/Taipei）
 使用者確認 TLS 我方負責、同儕 MySQL 已整合、知識庫採 SQLite。main c5f688e2185996ff16938bdda41580f67ad679bd 唯讀；父 6cc00d8016f5975923567a7a37499839a8ff55a4。另立 PersistentTLSConnection 及 SessionTLSRegistry、有界序列請求、明確 CA/hostname/TLS1.2+、共享期限、無重送及失敗關閉、每 sid ownership/容量/TTL/sweep/revoke/close；非 push/chat protocol、未綁正式 Flask auth。KB create-only SQLite schema v1、參數化只讀查詢、reviewed gate、來源 JSON seed 8筆 RFC/Python官方來源核對、完整 UTF-8 正規化與有界資料；不提交 SQLite 成品。RED缺模組8+1、缺 registry 1、明文constructor 拒絕1；本機Python3.12.16/cryptography50.0.0 GREEN 23項（TLS9/Registry4/SQLite9/asyncio實際TLS1），syntax PASS；未執行正式server/MySQL，CI全量578 Python/平台預期待驗。正式 Registry/Gateway、共同協定、PKG產品及main不改。TD-001–004 BLOCKED、TD-013 OPEN。詳見 INTEGRATION_PRE_B.md/knowledge/README.md。
+
+
+## INT-001-PRE-B / KB-001-A｜限定來源及跨平台驗收（2026-12-17 Asia/Taipei）
+固定產品 cc2d282a30d92ce19f890ab0453cd7bbc1e88358：QA [50006957217](https://github.com/NLight41/TCP-IP_homework/actions/runs/50006957217)、Audit [50006957303](https://github.com/NLight41/TCP-IP_homework/actions/runs/50006957303)、E2E [50006957202](https://github.com/NLight41/TCP-IP_homework/actions/runs/50006957202) 全 SUCCESS（8/8 jobs）。QA Windows154146704699、Linux154146704287 原始 log 各578 Python/17 JS（0 fail）；Audit Windows154146704538、Linux154146704824 各578 Python，整體coverage Linux85.87064676616916%、Windows85.82089552238806%，Linux knowledge_store83.47826086956522%、persistent_transport80.0%、Ruff0、Bandit既有LOW6、8部署依賴0已知漏洞。四組E2E各7共28，Windows LOAD_SUSTAINED MEASURED；未重新下載全部artifacts。相對前一版 coverage 略降，正式 DB/TLS/Session/Type2 全未聯合驗收；無新版 EXE。
+本輪 PASS_LIMITED_SOURCE_CI，TD-001～004仍BLOCKED、TD-013 OPEN，main/server/common/protocol/registry及舊Preview不變。

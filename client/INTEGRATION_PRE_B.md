@@ -19,3 +19,10 @@
 本地 CPython3.12.16/cryptography50.0.0：RED 8項 SQLite（缺模組）、1項持續TLS（缺模組）、1項 Session registry（缺類別）、1項明文准入缺陷（未拒絕）；GREEN 23項新測試：持續TLS9、Session registry4、SQLite9、真實 asyncio TLS 1。真實臨時 TCP/TLS peers、獨立憑證、繁中/空白 SQLite 路徑、雙使用者 synthetic Session；未執行 main 或 MySQL/真實登入。Python 語法檢查通過；全量 GitHub CI 待驗（既有 555 + 23 = 578 Python/平台預期）。資格：CANDIDATE_PENDING_CI；非 G1–G4。
 
 下一步：固定正式 Type1 契約，與同儕核對 TLS server_context 接點及連線終止語意；增加 session 綁定交易與 Flask 正式 auth 整合，先以隔離後端驗收。聊天室 push/poll 與 Type4 request shape/密碼 generator 另行分批。SQLite schema/8筆來源核對種子為獨立資產，正式 Type2 尚待 Server 查詢契約。TD-001–004 BLOCKED，TD-013 OPEN。
+
+
+## 固定候選限定驗收（2026-12-17）
+
+固定產品 cc2d282a30d92ce19f890ab0453cd7bbc1e88358：QA [50006957217](https://github.com/NLight41/TCP-IP_homework/actions/runs/50006957217)、Audit [50006957303](https://github.com/NLight41/TCP-IP_homework/actions/runs/50006957303)、E2E [50006957202](https://github.com/NLight41/TCP-IP_homework/actions/runs/50006957202) 全 SUCCESS（8/8 jobs）。QA Windows154146704699、Linux154146704287 原始 log 各578 Python/17 JS（0 fail）；Audit Windows154146704538、Linux154146704824 各578 Python，整體coverage Linux85.87064676616916%、Windows85.82089552238806%，Linux knowledge_store83.47826086956522%、persistent_transport80.0%、Ruff0、Bandit既有LOW6、8部署依賴0已知漏洞。四組E2E各7共28，Windows LOAD_SUSTAINED MEASURED；未重新下載全部artifacts。相對前一版 coverage 略降，正式 DB/TLS/Session/Type2 全未聯合驗收；無新版 EXE。
+
+狀態 PASS_LIMITED_SOURCE_CI；後續進入正式 Type1 契約/適配器與 TLS server 接點聯合測試，知識資料可擴增但仍不得冒充正式 Type2。
