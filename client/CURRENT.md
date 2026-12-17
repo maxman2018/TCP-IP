@@ -21,8 +21,8 @@
 | DOC-001-B | 已提交，原件 blob 核對相同 | 自身 Windows QA/Audit failure；後續 A-R1 跨平台成功；實體分類搬移另立任務 |
 | PKG-001-A-R1 | PASS_LIMITED_SOURCE_CI | 兩平台 515 Python / 17 JS；實際 frozen 待 C |
 | PKG-001-B | PASS_LIMITED_SOURCE_CI | 530 Python / 17 JS 各平台，28 E2E；真實 Tk 視覺、瀏覽器及 frozen 待驗收 |
-| PKG-001-C1 | C1-R1_FAILED / R2_PENDING_CI | inventory 拒絕；修正頂層 wheel 身分核對，未安裝或建置 |
-| PKG-001-C2 | PLANNED | 核定獨立鎖、資源、metadata、onedir EXE 與 frozen smoke |
+| PKG-001-C1 | LOCK_CANDIDATE_VERIFIED | R2 Windows七wheel實測雜湊，重建鎖SHA相符 |
+| PKG-001-C2 | CANDIDATE_PENDING_CI | 隔離工具稽核／hash鎖離線建置／frozen smoke與ZIP；未產生成品 |
 | PKG-001-D | PLANNED | 乾淨環境及實際 GUI 人工驗收 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |

@@ -1,0 +1,51 @@
+# PKG-001-C2: fixed, isolated Windows Preview only; never formal deployment.
+name: Frontend Preview Package
+on:
+  push:
+    branches: [dev/frontend]
+    paths:
+      - 'client/preview_entry.py'
+      - 'client/preview_smoke.py'
+      - 'client/qa/preview_package.py'
+      - 'client/tests/test_preview_package.py'
+      - 'client/locks/preview-builder/**'
+      - '.github/workflows/frontend-preview-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Validate frozen packaging policy
+        run: python -m unittest discover -s client/tests -p test_preview_package.py -v
+      - name: Audit pinned wheel dependencies in isolated QA environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PIP_CONFIG_FILE = 'NUL'
+          $Audit = Join-Path $env:RUNNER_TEMP 'tcpip-preview-audit'
+          python -m venv $Audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $AuditPython = Join-Path $Audit 'Scripts\python.exe'
+          & $AuditPython -m pip install --only-binary=:all: --no-cache-dir --index-url https://pypi.org/simple --require-hashes -r client/locks/d2-r1/windows/qa.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $AuditPython -m pip_audit --disable-pip --no-deps --strict -r client/locks/preview-builder/windows-x64/builder.lock -r client/locks/d2-r1/windows/test.lock --timeout 30
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build isolated Windows x64 onedir and run frozen smoke
+        run: python -m client.qa.preview_package --source-sha "${{ github.sha }}" --output "${{ runner.temp }}/tcpip-preview-package"
+      - name: Preserve Preview ZIP and receipt
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TCPIP-Preview-windows-x64
+          path: ${{ runner.temp }}/tcpip-preview-package/
+          retention-days: 14
+          if-no-files-found: error

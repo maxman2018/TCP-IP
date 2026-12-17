@@ -1,0 +1,135 @@
+"""Fixed noninteractive frozen Preview check; never admits formal services."""
+import http.client
+from http.cookies import SimpleCookie
+import json
+import socket
+import sys
+from time import monotonic, sleep
+
+from security_transport.strict_json import parse_json
+from .preview_controller import PreviewController
+
+READ_LIMIT = 1048576
+
+
+def _wait(controller, predicate, timeout=30):
+    until = monotonic() + timeout
+    while monotonic() < until:
+        state = controller.snapshot()
+        if predicate(state):
+            return state
+        sleep(0.05)
+    raise TimeoutError("preview smoke timeout")
+
+
+def _request(port, method, path, *, payload=None, csrf=None, cookie=None):
+    headers = {"Connection": "close"}
+    body = None
+    if payload is not None:
+        body = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    if csrf is not None:
+        headers["X-CSRF-Token"] = csrf
+    if cookie is not None:
+        headers["Cookie"] = cookie
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        conn.request(method, path, body=body, headers=headers)
+        reply = conn.getresponse()
+        data = reply.read(READ_LIMIT + 1)
+        if reply.status != 200 or not data or len(data) > READ_LIMIT:
+            raise ValueError("preview response blocked")
+        return data, reply.getheader("Content-Type", ""), reply.getheader("Set-Cookie")
+    finally:
+        conn.close()
+
+
+def _cookie(header):
+    parsed = SimpleCookie()
+    parsed.load(header or "")
+    if set(parsed) != {"tcpip_sim_session"}:
+        raise ValueError("unexpected preview cookie")
+    return "tcpip_sim_session=" + parsed["tcpip_sim_session"].coded_value
+
+
+def _json_request(port, method, path, **kwargs):
+    data, mime, cookie = _request(port, method, path, **kwargs)
+    if mime != "application/json":
+        raise ValueError("unexpected content type")
+    obj = parse_json(data, max_bytes=READ_LIMIT, max_depth=12, max_number_chars=64)
+    if type(obj) is not dict or obj.get("simulation") is not True:
+        raise ValueError("not a simulation response")
+    return obj, cookie
+
+
+def check_ui_and_wire(port):
+    """Actual HTTP assets and one synthetic TLS-backed login/query/logout."""
+    for path, mime in (
+            ("/ui", "text/html"), ("/static/css/main.css", "text/css"),
+            ("/static/js/theme.js", "javascript"),
+            ("/static/js/sim_ui.mjs", "javascript"),
+            ("/static/js/ui_api.mjs", "javascript"),
+            ("/static/js/workspace_nav.mjs", "javascript")):
+        _, actual, _ = _request(port, "GET", path)
+        if mime not in actual:
+            raise ValueError("unexpected static content type")
+    session, cookie = _json_request(port, "GET", "/sim/api/session")
+    if session.get("authenticated") is not False or not isinstance(session.get("csrf"), str):
+        raise ValueError("invalid initial session")
+    login, new_cookie = _json_request(port, "POST", "/sim/api/auth/login",
+                                     payload={"account": "demo", "password": "demo"},
+                                     csrf=session["csrf"], cookie=_cookie(cookie))
+    if login.get("ok") is not True or login["data"].get("authenticated") is not True:
+        raise ValueError("synthetic login failed")
+    csrf = login["data"]["csrf"]
+    cookie = _cookie(new_cookie)
+    query, _ = _json_request(port, "POST", "/sim/api/knowledge/search",
+                             payload={"query": "TCP"}, csrf=csrf, cookie=cookie)
+    if query.get("ok") is not True or not query["data"]["items"]:
+        raise ValueError("synthetic query failed")
+    logout, _ = _json_request(port, "POST", "/sim/api/auth/logout",
+                              payload={}, csrf=csrf, cookie=cookie)
+    if logout.get("ok") is not True or logout["data"].get("authenticated") is not False:
+        raise ValueError("synthetic logout failed")
+
+
+def frozen_smoke():
+    """Fixed exit code; caller must independently bound the process lifetime."""
+    if getattr(sys, "frozen", False) is not True:
+        return 2
+    controller = PreviewController()
+    port = None
+    result = 3
+    try:
+        if not controller.start():
+            return 3
+        state = _wait(controller, lambda s: s.status == "LIVE" or not s.active)
+        if state.status == "BLOCKED" and state.stage == "PREFLIGHT":
+            return 4
+        if (state.status != "LIVE" or state.runtime != "FROZEN"
+                or state.preflight != "PASS_LIMITED" or state.source_sha is None):
+            return 3
+        port = state.port
+        # Verify bundled Tcl initialization, not native desktop rendering.
+        import tkinter
+        if not tkinter.Tcl().eval("info patchlevel"):
+            raise ValueError("Tcl initialization failed")
+        check_ui_and_wire(port)
+        result = 0
+    except (Exception, SystemExit):
+        result = 3
+    finally:
+        controller.stop()
+        try:
+            state = _wait(controller, lambda s: not s.active)
+            if state.status != "STOPPED" or state.cleanup != "PASS" or state.url:
+                result = 3
+        except TimeoutError:
+            result = 3
+    if port is not None:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=1):
+                result = 3
+        except OSError:
+            pass
+    return result

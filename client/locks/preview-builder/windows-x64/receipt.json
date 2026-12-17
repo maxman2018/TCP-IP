@@ -1,0 +1,60 @@
+{
+  "authenticity": "NOT_VERIFIED",
+  "bootstrap_pip": "26.2.2",
+  "built_exe": false,
+  "index": "https://pypi.org/simple",
+  "installed_builder": false,
+  "lock_sha256": "5f9924eb12a2fe38dbdc24db3455c94325245e0b1d32848b5b203daa6a574f45",
+  "profile": "preview-builder-windows-x64",
+  "python": "3.13.17",
+  "roots": {
+    "packaging": "26.4",
+    "pyinstaller": "6.22.3"
+  },
+  "schema_version": 1,
+  "status": "LOCK_CANDIDATE",
+  "wheels": {
+    "altgraph": {
+      "bytes": 21228,
+      "sha256": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597",
+      "version": "0.17.5",
+      "wheel": "altgraph-0.17.5-py2.py3-none-any.whl"
+    },
+    "packaging": {
+      "bytes": 140049,
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "version": "26.4",
+      "wheel": "packaging-26.4-py3-none-any.whl"
+    },
+    "pefile": {
+      "bytes": 74766,
+      "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+      "version": "2024.8.26",
+      "wheel": "pefile-2024.8.26-py3-none-any.whl"
+    },
+    "pyinstaller": {
+      "bytes": 1454907,
+      "sha256": "500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b",
+      "version": "6.22.3",
+      "wheel": "pyinstaller-6.22.3-py3-none-win_amd64.whl"
+    },
+    "pyinstaller-hooks-contrib": {
+      "bytes": 469359,
+      "sha256": "20709535dc4e30d19b1767097ce622f40e12c3112b88d084a1289d01f1183f1b",
+      "version": "2026.11",
+      "wheel": "pyinstaller_hooks_contrib-2026.11-py3-none-any.whl"
+    },
+    "pywin32-ctypes": {
+      "bytes": 30756,
+      "sha256": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8",
+      "version": "0.2.3",
+      "wheel": "pywin32_ctypes-0.2.3-py3-none-any.whl"
+    },
+    "setuptools": {
+      "bytes": 876263,
+      "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+      "version": "84.2.1",
+      "wheel": "setuptools-84.2.1-py3-none-any.whl"
+    }
+  }
+}
