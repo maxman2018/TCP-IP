@@ -784,3 +784,10 @@ main c5f688e2185996ff16938bdda41580f67ad679bd 相對 fef99b22 新增5 commits，
 
 ## INT-001-PRE-C｜Type1 連線式會員候選（2026-12-17 Asia/Taipei）
 固定父 4f9ad39f7d0ed36aa77fd4d438a1c24da4ff20a4、main c5f688e2185996ff16938bdda41580f67ad679bd 唯讀。新增 PersistentMembership：固定 TLS scope、Type1 login/register 合成觀測契約、exact int/bool/UUID 成功驗證、同條 TLS channel、AuthSessions+SessionTLSRegistry 受鎖發布、限制inflight/capacity、拒絕保留舊身分、輪替CAS、登出閉socket、期限/sweep/close；不保存口令或遠端UUID token，不把通訊socket暴露給browser。RED 缺模組，GREEN 新9項真 loopback TLS fixture + PRE-B/KB原23項共32項本地 PASS，compileall PASS。特別重現並通過遲到登入遇登出拒絕。候選尚待CI(預期587 Python/平台)，未啟用 Flask route、Gateway/Registry、真實Server/MySQL/正式Type2/3/4、PKG不重建。詳見 INTEGRATION_PRE_C.md；TD-001–004 BLOCKED、TD-013 OPEN。
+
+
+## INT-001-PRE-C｜限定來源驗收（2026-12-17 Asia/Taipei）
+固定候選 acaf09bdeee010755b53bcc1de4dbca336efd00b：[QA 50009714737](https://github.com/NLight41/TCP-IP_homework/actions/runs/50009714737)、[Audit 50009714805](https://github.com/NLight41/TCP-IP_homework/actions/runs/50009714805)、[E2E 50009714743](https://github.com/NLight41/TCP-IP_homework/actions/runs/50009714743) 全 SUCCESS，8/8 jobs；Linux QA 原始記錄 587 Python / 17 JS、0 fail；其他 jobs 狀態已核對，未逐項核讀其計數及 artifacts。PASS_LIMITED_SOURCE_CI；正式後端/MySQL/EXE 未驗。
+
+## INT-001-PRE-D｜Type4 連線式密碼學適配候選（2026-12-17 Asia/Taipei）
+父 acaf09bdeee010755b53bcc1de4dbca336efd00b、main c5f688e2185996ff16938bdda41580f67ad679bd 唯讀；新增 CryptoAdapter 固定六 action、同一已登入 TLS channel、參數／回應嚴格驗證、畸形成功撤銷授權、無重送。GCM/CBC+HMAC 容器、SHA256/512、Base64、四項強度規則；本機 secrets 密碼生成候選非正式 TCP。RED 缺 adapter、GREEN 新8項＋既有32項本機回歸全 PASS、compileall PASS；固定 main 實際 crypto 模組以合成 Type1/真 TLS 隔離觀測10/10 PASS，包括 CBC/GCM 錯口令及竄改拒絕。未執行完整共同 server/MySQL；main raw payload 日誌與正式 TLS listener 仍為阻擋，禁止真實秘密。正式路由/Registry/Gateway/共同協定/PKG 不變；CI 595 Python/平台預期待驗。詳見 INTEGRATION_PRE_D.md。

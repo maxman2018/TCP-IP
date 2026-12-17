@@ -14,3 +14,7 @@
 本地 CPython3.12.16/cryptography50.0.0：RED 同連線登入測試因缺模組失敗；GREEN 新增 9 項真 TLS socket fixture 測試，覆蓋登入/同連線、註冊獨立、密碼拒絕/輪替、容量、畸形成功回應、到期、並行登出與遲到登入、輸入/關閉、TLS-only。PRE-B/KB 23 項回歸亦通過，共 32 項本機；compileall PASS。真實 server/MySQL、HTTP route、正式 Type4/Type2 未執行，fixture 僅用合成帳密。GitHub CI 預期每平台 587 Python，候選待驗；不重打包 EXE。
 
 下一步：共同固定 TLS listener/Type1 契約、合成 Flask adapter 注入測試與官方聯合測試，才將現行會員 route 切換至本 coordinator。先保留 PRE-B/KB 與 PKG 固定受測版本，TD-001–004 仍 BLOCKED，TD-013 OPEN。
+
+## 限定 CI 驗收收據（2026-12-17）
+
+固定候選 acaf09bdeee010755b53bcc1de4dbca336efd00b：[QA 50009714737](https://github.com/NLight41/TCP-IP_homework/actions/runs/50009714737)、[Audit 50009714805](https://github.com/NLight41/TCP-IP_homework/actions/runs/50009714805)、[E2E 50009714743](https://github.com/NLight41/TCP-IP_homework/actions/runs/50009714743) 全 SUCCESS，共 8/8 jobs。Linux QA job154155965922 原始記錄 587 Python / 17 JS、0 fail。Windows QA154155966259、Audit Linux154155965967／Windows154155966471、E2E Windows Chromium154155965520／Linux Webkit154155965898／Firefox154155966115／Chromium154155966154 皆 SUCCESS；本次未逐項核讀其原始測試計數、覆蓋率及 artifacts。狀態 PASS_LIMITED_SOURCE_CI；正式聯合採用、MySQL、完整後端、EXE 未驗收。

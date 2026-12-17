@@ -18,7 +18,7 @@ USER_ID = "12345678-1234-7234-9234-123456789abc"
 
 
 @contextmanager
-def membership_peer(context, *, bad_reply=None, gate=None):
+def membership_peer(context, *, bad_reply=None, gate=None, tool_handler=None):
     seen = []
     lock = threading.Lock()
     counts = [0]
@@ -48,6 +48,8 @@ def membership_peer(context, *, bad_reply=None, gate=None):
                                         authenticated = True
                                 if bad_reply is not None:
                                     result = bad_reply
+                            elif authenticated and tool_handler is not None:
+                                result = tool_handler(payload)
                             else:
                                 result = {"type": payload["type"], "ok": authenticated}
                             conn.sendall(json.dumps(result).encode("utf-8") + b"\n")
