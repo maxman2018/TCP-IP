@@ -13,9 +13,15 @@ from common.my_utils import async_recv_json,async_send_json
 from cogs.database.db_manager import create_db_pool
 from cogs.login_signup.authr import sign_in,sign_up
 from cogs.crypto.crypto import handle_crypto_request
+from cogs.chat.chatroom import ChatRoom
 
 
-async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
+async def route_request(
+    payload:dict,
+    pool:aiomysql.Pool,
+    session:dict,
+    writer:asyncio.StreamWriter,
+    chatroom,ChatRoom)->dict:
     """根據JSON三層信封的type 與action分派請求給對應模組"""
     if not isinstance(payload,dict):
         return {"type":0,"ok":False,"msg":"package reject，must be JSON fromat!!!"}
