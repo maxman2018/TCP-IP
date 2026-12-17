@@ -1,5 +1,6 @@
 """PKG-001-C1: acquire a candidate Windows build-tool lock, without execution."""
 import argparse
+from email.parser import BytesParser
 import json
 from pathlib import Path
 import platform
@@ -7,13 +8,59 @@ import re
 import struct
 import sys
 import tempfile
+from zipfile import ZipFile
 
-from .dependency_rebuild import lock_text, run, sha256, wheel_inventory
+from client.dependency_policy import normalize_name
+from .dependency_rebuild import lock_text, run, sha256
 
 PYTHON = (3, 13, 17)
 ROOTS = {"pyinstaller": "6.22.3", "packaging": "26.4"}
 EXPECTED = frozenset((*ROOTS, "altgraph", "pefile", "pyinstaller-hooks-contrib",
                       "pywin32-ctypes", "setuptools"))
+
+
+def builder_inventory(directory):
+    """A wheel's distribution identity is its top-level dist-info METADATA.
+
+    Vendored packages may themselves contain nested metadata. Count those,
+    but do not mistake them for the wheel's own identity or execute any code.
+    """
+    rows = {}
+    for path in sorted(directory.iterdir()):
+        if (not path.is_file() or path.is_symlink()
+                or len(path.name) > 200
+                or not re.fullmatch(r"[A-Za-z0-9_.+-]+\.whl", path.name)
+                or not 0 < path.stat().st_size <= 128 * 1024 * 1024):
+            raise ValueError("invalid builder wheel entry")
+        with ZipFile(path) as archive:
+            all_metadata = [info for info in archive.infolist()
+                            if info.filename.endswith(".dist-info/METADATA")]
+            own = [info for info in all_metadata
+                   if info.filename.count("/") == 1]
+            print("PREVIEW_WHEEL_LAYOUT " + json.dumps({
+                "wheel": path.name, "top_level_metadata": len(own),
+                "nested_metadata": len(all_metadata) - len(own)}), flush=True)
+            if len(own) != 1 or own[0].file_size > 1048576:
+                raise ValueError("invalid top-level wheel metadata")
+            msg = BytesParser().parsebytes(archive.read(own[0]))
+        names, versions = msg.get_all("Name", []), msg.get_all("Version", [])
+        if len(names) != 1 or len(versions) != 1:
+            raise ValueError("ambiguous wheel identity")
+        name, version = normalize_name(names[0]), versions[0]
+        parts = path.name.split("-")
+        if (len(parts) < 5 or normalize_name(parts[0]) != name
+                or parts[1] != version or name in rows
+                or not re.fullmatch(r"[0-9][A-Za-z0-9.+!-]*", version)):
+            raise ValueError("wheel identity mismatch")
+        # The dist-info directory must also match the distribution and version.
+        expected_dir = parts[0] + "-" + parts[1] + ".dist-info/METADATA"
+        if own[0].filename != expected_dir:
+            raise ValueError("wheel metadata directory mismatch")
+        rows[name] = {"version": version, "wheel": path.name,
+                      "sha256": sha256(path), "bytes": path.stat().st_size}
+    if not rows:
+        raise ValueError("empty builder wheelhouse")
+    return rows
 
 
 def observed_inventory(rows):
@@ -71,7 +118,7 @@ def acquire(output):
              "--index-url", "https://pypi.org/simple", "--dest", str(wheels),
              *(f"{k}=={v}" for k, v in sorted(ROOTS.items()))], 240)
         print("PREVIEW_BUILDER_STAGE INVENTORY", flush=True)
-        rows = wheel_inventory(wheels)
+        rows = builder_inventory(wheels)
         print("PREVIEW_BUILDER_OBSERVED " + json.dumps(observed_inventory(rows), sort_keys=True),
               flush=True)
         print("PREVIEW_BUILDER_STAGE VALIDATE", flush=True)

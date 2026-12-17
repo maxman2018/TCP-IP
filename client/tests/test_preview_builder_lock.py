@@ -1,5 +1,8 @@
 """Offline candidate lock policy tests; not actual Windows wheel acquisition."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 from unittest.mock import patch
 
 from client.qa import preview_builder_lock as lock
@@ -56,3 +59,32 @@ class BuilderLockTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lock.verify_host()
             run.assert_not_called()
+
+
+class WheelMetadataTest(unittest.TestCase):
+    def wheel(self, directory, *, extra=None, metadata="Name: setuptools\nVersion: 1.0\n"):
+        path = Path(directory) / "setuptools-1.0-py3-none-any.whl"
+        with ZipFile(path, "w") as archive:
+            archive.writestr("setuptools-1.0.dist-info/METADATA", metadata)
+            if extra:
+                archive.writestr(extra, "Name: other\nVersion: 9\n")
+        return path
+
+    def test_nested_vendor_metadata_is_not_distribution_identity(self):
+        with TemporaryDirectory() as directory:
+            self.wheel(directory, extra="setuptools/_vendor/other-9.dist-info/METADATA")
+            result = lock.builder_inventory(Path(directory))
+            self.assertEqual(set(result), {"setuptools"})
+            self.assertEqual(result["setuptools"]["version"], "1.0")
+
+    def test_multiple_top_level_metadata_refused(self):
+        with TemporaryDirectory() as directory:
+            self.wheel(directory, extra="other-9.dist-info/METADATA")
+            with self.assertRaises(ValueError):
+                lock.builder_inventory(Path(directory))
+
+    def test_filename_and_metadata_identity_must_match(self):
+        with TemporaryDirectory() as directory:
+            self.wheel(directory, metadata="Name: other\nVersion: 1.0\n")
+            with self.assertRaises(ValueError):
+                lock.builder_inventory(Path(directory))

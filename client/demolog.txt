@@ -737,3 +737,7 @@ B 固定產品 44eafe60b57b98821edebe75d8d1bb4670d5e326 與後續文件父版本
 
 ## PKG-001-C1-R1｜初次鎖定失敗之診斷修正（2026-12-17 Asia/Taipei）
 C1固定提交 be5db6e26fb8dbdda02a5ff7f98a0d55f7b5ff19，workflow 49989281664/job154088730917：Windows CPython 3.13.17 setup及6項policy tests SUCCESS，Acquire binary wheels步驟FAIL（ValueError，無stage證據；不能推論根因），artifact未產生。R1新增 HOST/VENV/BOOTSTRAP/DOWNLOAD/INVENTORY/VALIDATE 階段與有界、格式化公開wheel identity觀測；不改預期集合、版本、架構、雜湊或安裝限制。六項本地policy tests全PASS。待R1固定Windows acquisition；此前禁止安裝builder或宣稱EXE成品。
+
+
+## PKG-001-C1-R2｜Wheel 頂層身分解析修復候選（2026-12-17 Asia/Taipei）
+R1固定 b015c9c8e09a469ea991be9988d29829f852cd1b workflow49989500526/job154089442161 FAILURE；HOST/VENV/BOOTSTRAP/DOWNLOAD已進入下一階段，INVENTORY ValueError，尚無wheel identity資料。假設既有D2 wheel_inventory 將 vendored nested dist-info/METADATA 一併計入，非已證實根因。R2 封裝專用只接受唯一頂層dist-info/METADATA（明示 wheel 檔名、套件名、版本、dist-info目錄一致），記錄有界top/nested數量，保留hash/大小／明示七項依賴與根版本，原D2不改。新增三個真實fixture ZIP測試：nested vendor 合法、兩個頂層拒絕、名稱不符拒絕。九項本地測試PASS，遠端acquisition待驗證。
