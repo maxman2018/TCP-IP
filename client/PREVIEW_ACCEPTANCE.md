@@ -1,6 +1,6 @@
 # PKG-001-D / UI-005-D｜Windows Preview 人工驗收與組員使用指南
 
-日期：2026-12-17 Asia/Taipei；狀態：READY_FOR_MANUAL_REVIEW，人工項目全部 NOT_RUN。
+日期：2026-12-17 Asia/Taipei；狀態：BLOCKED_WITH_FINDINGS；使用者 C2-R1 實機聊天失敗（P05 FAIL），其他未確認項目保持 NOT_RUN／部分觀測。舊固定ZIP保留證據，R2重建後更新入口。
 此文件只適用 **合成 Preview**，不是正式 Server / MySQL / 課程正式部署。
 
 ## 1. 固定交付物
@@ -51,3 +51,7 @@
 P05 的合成聊天瀏覽器至 Flask 使用 HTTP 短輪詢、Flask 至獨立合成服務用 TCP/TLS；不能以此聲稱正式聊天室已依共同協定完成。
 
 記錄每項 PASS / FAIL / BLOCKED / NOT_RUN 與最小必要資訊。只提供無祕密截圖：無真實帳密、Cookie、token、金鑰或其他視窗。不要將 PKG-001-D 視為 LOCAL-004-B、正式 Server 或公開部署准入。
+
+
+## 4. C2-R1 人工回報（2026-12-17）
+頁面基本正常；聊天時返回登入頁、UI_NETWORK、初始化失敗；啟動器 FROZEN / PASS_LIMITED / HEALTH FAIL / CLEANUP PASS，已觀測到初次health成功及之後服務回收。不得將此歸為正式模組未完成的正常現象。P05 FAIL；待PKG-001-D-R2固定新版後重新驗收 P01–P10，尤其聊天收送及持續30秒接收。

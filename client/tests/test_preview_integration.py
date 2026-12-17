@@ -78,3 +78,43 @@ class PreviewIntegrationTest(unittest.TestCase):
                         self.assertTrue(probe_health(http.server_port),
                                         "idle browser connection starved independent health request")
                 self.assertTrue(probe_health(http.server_port))
+
+    def test_bounded_idle_workers_and_owned_shutdown(self):
+        with simulation_environment(0) as (http, directory):
+            http.max_connections = 2  # Smaller deterministic test fixture.
+            peers = []
+
+            def await_connections(expected):
+                deadline = monotonic() + 3
+                while monotonic() < deadline:
+                    if http.active_connections == expected:
+                        return
+                    sleep(0.01)
+                self.fail(f"expected {expected} active connections")
+
+            try:
+                with serving(http):
+                    for count in (1, 2):
+                        peers.append(socket.create_connection(("127.0.0.1", http.server_port), timeout=2))
+                        await_connections(count)
+                    # A third connection is explicitly rejected, not queued in
+                    # another unbounded worker. Keep those two peers open.
+                    with socket.create_connection(("127.0.0.1", http.server_port), timeout=2) as extra:
+                        try:
+                            self.assertEqual(extra.recv(1), b"")
+                        except ConnectionResetError:
+                            pass
+                    self.assertEqual(http.active_connections, 2)
+                # The owner closes its own HTTP sockets, waits for all workers,
+                # and only later removes its TLS credentials.
+                self.assertEqual(http.active_connections, 0)
+                self.assertTrue(directory.exists())
+                for peer in peers:
+                    try:
+                        self.assertEqual(peer.recv(1), b"")
+                    except ConnectionResetError:
+                        pass
+            finally:
+                for peer in peers:
+                    peer.close()
+        self.assertFalse(directory.exists())

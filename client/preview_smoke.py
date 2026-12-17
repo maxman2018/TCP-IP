@@ -64,7 +64,7 @@ def _json_request(port, method, path, **kwargs):
 
 
 def check_ui_and_wire(port):
-    """Actual HTTP assets and one synthetic TLS-backed login/query/logout."""
+    """Actual HTTP assets, TLS-backed login/query/chat/poll/logout."""
     for path, mime in (
             ("/ui", "text/html"), ("/static/css/main.css", "text/css"),
             ("/static/js/theme.js", "javascript"),
@@ -88,6 +88,28 @@ def check_ui_and_wire(port):
                              payload={"query": "TCP"}, csrf=csrf, cookie=cookie)
     if query.get("ok") is not True or not query["data"]["items"]:
         raise ValueError("synthetic query failed")
+    sent, _ = _json_request(port, "POST", "/sim/api/chat/send",
+                            payload={"message": "preview-smoke synthetic"}, csrf=csrf, cookie=cookie)
+    message_id = sent.get("data", {}).get("id")
+    if sent.get("ok") is not True or type(message_id) is not int or message_id < 1:
+        raise ValueError("synthetic chat send failed")
+    # First poll must contain our fixed message; subsequent polls must be
+    # successful and empty at the cursor. Exercise browser-like timing longer
+    # than two controller health intervals, not just a single fast request.
+    cursor = message_id - 1
+    for index in range(4):
+        if index:
+            sleep(1.5)
+        page, _ = _json_request(port, "POST", "/sim/api/chat/poll",
+                                payload={"after_id": cursor}, csrf=csrf, cookie=cookie)
+        data = page.get("data", {})
+        expected = ([{"id": message_id, "sender": "demo", "message": "preview-smoke synthetic"}]
+                    if index == 0 else [])
+        if (page.get("ok") is not True or data.get("messages") != expected
+                or data.get("history_gap") is not False or data.get("has_more") is not False
+                or data.get("next_after_id") != message_id):
+            raise ValueError("synthetic chat poll failed")
+        cursor = message_id
     logout, _ = _json_request(port, "POST", "/sim/api/auth/logout",
                               payload={}, csrf=csrf, cookie=cookie)
     if logout.get("ok") is not True or logout["data"].get("authenticated") is not False:
@@ -115,7 +137,13 @@ def frozen_smoke():
         import tkinter
         if not tkinter.Tcl().eval("info patchlevel"):
             raise ValueError("Tcl initialization failed")
-        check_ui_and_wire(port)
+        # Browser-style idle preconnection and chat traffic run together on
+        # the same actual server. The controller must remain LIVE throughout.
+        with socket.create_connection(("127.0.0.1", port), timeout=2):
+            check_ui_and_wire(port)
+            state = controller.snapshot()
+            if state.status != "LIVE" or state.port != port or state.health != "PASS_LIMITED":
+                raise ValueError("preview lost liveness during chat")
         result = 0
     except (Exception, SystemExit):
         result = 3

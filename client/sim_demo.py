@@ -11,7 +11,7 @@ import socketserver
 import tempfile
 from threading import Thread
 
-from werkzeug.serving import make_server
+from .simulation_http_server import SimulationHTTPServer
 from .services.sim_http import create_sim_app
 from .services.sim_wire import SimulationClient, dispatch
 from .services.simulation import SimulationState
@@ -42,7 +42,7 @@ def simulation_environment(web_port=5001, *, developer_token=None, developer_lim
             app = create_sim_app(SimulationClient(backend.server_address[1], ca),
                                  developer_token=developer_token, developer_limit=developer_limit,
                                  state_snapshot=backend.state.snapshot)
-            http = make_server("127.0.0.1", web_port, app, threaded=False)
+            http = SimulationHTTPServer(web_port, app)
             worker = None
             try:
                 worker = Thread(target=backend.serve_forever, kwargs={"poll_interval": 0.1},
