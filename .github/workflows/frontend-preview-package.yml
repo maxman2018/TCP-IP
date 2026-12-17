@@ -9,6 +9,7 @@ on:
       - 'client/sim_demo.py'
       - 'client/simulation_http_server.py'
       - 'client/tests/test_preview_integration.py'
+      - 'client/tests/test_demo_lifecycle.py'
       - 'client/tests/test_preview_smoke_integration.py'
       - 'client/qa/preview_package.py'
       - 'client/tests/test_preview_package.py'
@@ -49,6 +50,8 @@ jobs:
           & $AuditPython -m pip install --only-binary=:all: --no-cache-dir --index-url https://pypi.org/simple --require-hashes -r client/locks/d3-crypto-r1/windows/qa.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $AuditPython -m pip_audit --disable-pip --no-deps --strict -r client/locks/preview-builder/windows-x64/builder.lock -r client/locks/d3-crypto-r1/windows/test.lock --timeout 30
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $AuditPython -m unittest discover -s client/tests -p test_demo_lifecycle.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $AuditPython -m unittest discover -s client/tests -p test_preview_integration.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -28,7 +28,9 @@ def observe_resources(module):
     """只追蹤本次建立的真實物件；不掃描或停止其他程序。"""
     resources = SimpleNamespace(directories=[], backends=[], http=[], workers=[])
     real_server = socketserver.TCPServer
-    real_http = module.make_server
+    # Observe the actual concrete factory of each isolated environment.
+    http_factory = "SimulationHTTPServer" if module is sim_demo else "make_server"
+    real_http = getattr(module, http_factory)
 
     def temporary(*args, **kwargs):
         result = tempfile.TemporaryDirectory(*args, **kwargs)
@@ -52,7 +54,7 @@ def observe_resources(module):
 
     with patch.object(module, "tempfile", SimpleNamespace(TemporaryDirectory=temporary)), \
             patch.object(module, "socketserver", SimpleNamespace(TCPServer=backend)), \
-            patch.object(module, "make_server", side_effect=http), \
+            patch.object(module, http_factory, side_effect=http), \
             patch.object(module, "Thread", side_effect=thread):
         yield resources
 
