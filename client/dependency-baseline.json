@@ -34,7 +34,7 @@
     "click": "8.5.1",
     "colorama": "0.4.6",
     "coverage": "7.18.0",
-    "cryptography": "49.0.0",
+    "cryptography": "50.0.2",
     "cyclonedx-python-lib": "11.14.0",
     "defusedxml": "0.7.1",
     "filelock": "4.5.3",
@@ -181,5 +181,14 @@
       151412265783
     ],
     "scope": "QA pip-api dependency; preinstalled in both successful audit jobs"
+  },
+  "security_revision": {
+    "id": "D3-CRYPTO-R1",
+    "status": "CANDIDATE_PENDING_REBUILD",
+    "previous_version": "49.0.0",
+    "candidate_version": "50.0.2",
+    "advisory": "PYSEC-2026-3552",
+    "source_commit": "65b877bf24c57133de89cecfc772bca499818230",
+    "source_job": 154092724239
   }
 }

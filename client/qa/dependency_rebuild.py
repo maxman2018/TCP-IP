@@ -162,8 +162,12 @@ def main():
             report["profiles"][profile] = progress
             try:
                 report["profiles"][profile] = rebuild(profile, policy, system, args.output, progress)
+                result = report["profiles"][profile]
                 event = {"profile": profile, "status": "PASS_LIMITED",
-                         "packages": len(report["profiles"][profile]["packages"])}
+                         "packages": len(result["packages"]),
+                         "lock_sha256": result["lock_sha256"],
+                         "lock": lock_text(result["packages"]),
+                         "cryptography": result["packages"].get("cryptography")}
             except (OSError, ValueError, KeyError, TypeError, BadZipFile,
                     subprocess.SubprocessError) as exc:
                 progress["error_type"] = type(exc).__name__

@@ -1,5 +1,6 @@
 # D1 version baseline; C3-D 1ee39de4e0a556222c3adf97b4d62cb743d8fee3
-# Exact observed versions; constraints do not install packages.
+# D3 security revision: cryptography 50.0.2 candidate; all other pins retained.
+# Exact baseline versions; constraints do not install packages.
 # Python 3.13 Windows/Linux only; not a hash lock. See DEPENDENCIES.md.
 bandit==1.9.4
 blinker==1.9.0
@@ -11,7 +12,7 @@ charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
 coverage==7.18.0
-cryptography==49.0.0
+cryptography==50.0.2
 cyclonedx-python-lib==11.14.0
 defusedxml==0.7.1
 filelock==4.5.3
