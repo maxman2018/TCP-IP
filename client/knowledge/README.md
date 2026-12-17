@@ -1,4 +1,4 @@
-# KB-001-A/B｜SQLite 知識資料資產
+# KB-001-A/B/C｜SQLite 知識資料資產
 
 責任分離（2026-12-17）：會員資料留在後端 MySQL；我方知識內容使用 SQLite，獨立於會員資料庫。KB-001-A 原為獨立資產；KB-001-B 新增本機合成 Preview 的唯讀百科頁，不接入正式 HTTP 或 TCP Type2。SQLite 為 Python 標準函式庫 sqlite3; 無獨立 DB server 依賴。
 
@@ -35,7 +35,33 @@ python -m unittest discover -s client/tests -p test_knowledge_store.py -v
 
 執行 `python -m client.sim_demo`，使用 demo/demo 合成帳密登入，於「知識查詢」選擇「開啟知識百科」。無須輸入查詢即可按 TCP/IP、Python、全部條目瀏覽；字詞索引依 NFKC/casefold 正規化排序（非中文筆畫排序），點擊精確標籤可見相符條目。每個條目具有固定 ID、完整原始答案、來源、關鍵字與依共通關鍵字排序的相關條目；仍保留關鍵字文字搜尋。條目標題沿用 schema v1 的 question，未宣稱已完成長篇百科資料建置。
 
-- 本機工作站 Preview 由固定 seed-v1.json 在自己的臨時目錄建立 SQLite 快照，關閉清理；JSON 仍為版本化權威來源，非會員 MySQL，不提交 DB。新打包資產清單加入 seed/template，未重建 EXE。
+- 本機工作站 Preview 由固定 seed-v1.json 在自己的臨時目錄建立 SQLite 快照，關閉清理；JSON 仍為版本化權威來源，非會員 MySQL，不提交 DB。新打包資產清單加入 seed/template，後續固定 KB-001-B 已成功重建 EXE（見下方 CI 收據）。
 - 查詢、分類與索引皆僅讀 reviewed；固定 12 條／頁與 30 字詞／頁，受 MAX_RECORDS 限制；索引建立使用已審查的關鍵字 metadata，非任意 SQL/FTS。UI 運用既有 Cookie 本機 Session、loopback/forwarded 拒絕及 CSP/no-store；來源 URL 只驗證並顯示連結，不主動存取。不提供編輯、投稿、上傳或管理員介面。
 - 原 Type2 合成 TCP search 測試保留為獨立展示，沒有冒充 SQLite Wiki 已走正式 TCP；正式 Gateway/Registry 未變更。正式整合需共定 TCP contract；此階段僅完成讀者瀏覽層，擴增知識內容及正式持久更新機制待後續。
 - 本機 6 項新增 catalog 測試 RED 缺功能後 GREEN，既有9項 SQLite 及31項 TLS/Session/Type1/4 回歸全 PASS（46 項），compileall PASS。新增5項 Flask 及1項真瀏覽器測試；本機缺 Flask／完整 repo 相依，安裝未成功，HTTP/E2E 尚未本機執行，待 CI。此次尚無畫面人工驗收或 frozen 驗收。
+
+## KB-001-B｜限定跨平台與封裝驗收
+
+固定 46a73edebe572c8ded1887b7adc08c7eec9482f5：[QA 50043830389](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830389)、[Audit 50043830326](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830326)、[E2E 50043830379](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830379)、[Package 50043830371](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830371) 全 SUCCESS（9/9 jobs）。原始 QA logs：Windows/Linux 各606 Python、17 JS、0 fail；四瀏覽器各8 E2E 合計32，故障注入清理為預期測試。Audit Linux86.3891%、Windows86.3460%；Linux Ruff0、Bandit LOW6、8項部署依賴0當次已知弱點。Windows package 固定成果 [下載](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830371/artifacts/17111315436)、[封裝收據](../docs/preview-kb001b-receipt.json)，PASS_LIMITED_FROZEN_SMOKE；來源版百科 E2E PASS，不代表 frozen 百科逐項人工驗收，乾淨機器與視覺仍 NOT_RUN。
+
+## KB-001-C｜離線 Knowledge Builder（候選）
+
+使用者同意三子系統：Store＝knowledge_store.py（schema v1、資料庫及讀取契約）；Explorer＝services/knowledge_wiki.py + templates/knowledge_wiki.html（分類、索引、條目、來源、相關閱讀）；Builder＝knowledge_builder.py（離線驗證、合併來源、create-only 建庫、唯讀檢視）。不需要 MySQL、Flask、網路或新增套件。已核對來源種子仍8篇，結構檢查不代表自動事實查證、不自動將 draft 升為 reviewed；生成及審閱新增知識內容待下一階段。
+
+### 資料可見位置（倉庫根目錄／Windows PowerShell）
+
+- 版本化原文：[seed-v1.json](seed-v1.json)；目前 4 TCP/IP + 4 Python。
+- 預覽運行時：啟動器私有暫存目錄的 knowledge.sqlite3，正常退出清理；不要直接修改它。
+- 要保存及查看可獨立建立自己的 DB（預設 source 指向 seed；輸出必須新檔）：
+
+```powershell
+python -m client.knowledge_builder check
+python -m client.knowledge_builder build --output client/knowledge/knowledge-v1.sqlite3
+python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v1.sqlite3
+python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v1.sqlite3 --category python --query SQLite
+python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v1.sqlite3 --id tcpip-tcp-001
+```
+
+可用 SQLite 瀏覽器開啟該 DB 的 knowledge 表，記得只讀並不要提交生成物。所有輸出均使用小寫 .sqlite3，建議放在 client/knowledge/（client/.gitignore 已排除）。重建使用新檔名，例如 knowledge-v2.sqlite3，不自動覆寫或變更展示版固定快照。必要時 `--source <json>` 重複指定多個分片（最多64份、每份128 KiB、合計最多10000筆）；source 需嚴格 UTF-8 JSON、各筆 ID 跨分片唯一、來源 URL 合法。check/build 產出筆數、reviewed/draft、分類、各來源 SHA256；build 另含實際 DB SHA256。雜湊供重現比對，非簽章或真實性認證。inspect 僅顯示 reviewed，資料庫唯讀，不存在的 ID 或 draft 回 KB_NOT_FOUND。CLI 狀態 0 成功、2 輸入/I/O 或輸出已存在、3 未找到，參數錯誤由 argparse 處理。使用可信本機來源／輸出目錄；不接受上傳資料庫或任意路徑的網頁操作。
+
+本機 RED 新8項缺功能／輸出副檔名錯誤，GREEN 8項 + 既有46項回歸共54項 PASS、compileall PASS；實際 CLI check/build/inspect 成功（2種分類、單筆參考來源）。未在本機重跑完整 Flask/E2E（環境缺相依）；候選 CI 預期614 Python／平台。此輪不改 Preview 執行路徑、正式 Type2/Registry 或既有封裝產品。

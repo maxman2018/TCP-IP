@@ -53,3 +53,7 @@ C2擴大稽核至Preview test及builder locks，固定提交65b877bf24c57133de89
 
 ## D3-CRYPTO-R1｜雙平台鎖定驗收與 PKG-001-C2-R1（2026-12-17 Asia/Taipei）
 固定候選 107009bdd0467bbe52a38cd3fae6c77749007bc5，Dependency Rebuild run49991221933：Windows job154095079730、Linux job154095080069均SUCCESS，五profile各PASS_LIMITED；從成功事件重建十份LF鎖檔，10/10 SHA-256、套件數與行格式核對相符，與封存D2-R1比較四份runtime/deploy逐bytes一致，另六份test/qa/e2e僅cryptography49.0.0→50.0.2一行版本與雜湊變動。Windows wheel cp311-abi3-win_amd64、Linux cp311-abi3-manylinux_2_34_x86_64；兩平台wheel安裝與preflight證據來自CI，未獨立重下載wheel或artifact ZIP。保存client/locks/d3-crypto-r1十份lock、receipt、LF屬性與一項delta回歸；舊鎖與候選baseline證據不覆寫。D3固定候選QA49991221944、Audit49991221970仍FAILURE；QA兩平台549項/1 error均為先前已知smoke JSON政策，E2E49991221948 SUCCESS。C2-R1分離靜態資源1MiB與JSON 128KiB界限，保留strict_json原政策，新增三項回歸：有效JSON、重複鍵/超限拒絕、HTTP長度哨兵與清理；本地package policy 12/12、D3 delta 1/1 PASS。C2-R1以D3 test/QA鎖重跑Windows稽核、先驗真實source smoke、再build及frozen smoke；保留原失敗門檻，預期553項Python。無EXE成品直到該workflow成功，正式部署未准入。main/server/common/protocol/registry未修改。
+
+## 2026-12-17 R2｜依賴相容性再核對
+
+main 新增 ChatRoom 僅標準函式庫與既有 common.my_utils；requirements 未變，現有拼寫與 Python 版本宣告問題見 [R2 後端審查](BACKEND_REVIEW_20261217_R2.md)。後端 Python3.14 與前端固定 Python3.13 venv 分離，不安裝 root requirements。KB-001-C Builder 使用標準函式庫與既有 bounded JSON，不改前端任何 requirement、lock、CI 或版本基準。KB-001-B 固定來源 QA/Audit/E2E/Package 全 SUCCESS，以 [新收據](docs/preview-kb001b-receipt.json) 追蹤，未宣稱未來弱點不會出現。

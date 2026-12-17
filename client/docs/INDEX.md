@@ -18,7 +18,8 @@
 - [INTEGRATION_PRE_C.md](../INTEGRATION_PRE_C.md)（Type1 連線式會員候選）
 - [INTEGRATION_PRE_D.md](../INTEGRATION_PRE_D.md)（Type4 密碼學候選）
 - [SQLite 知識資產與百科瀏覽](../knowledge/README.md)
-- [BACKEND_REVIEW_20261217.md](../BACKEND_REVIEW_20261217.md)（最新固定 main 與整合路線）
+- [BACKEND_REVIEW_20261217_R2.md](../BACKEND_REVIEW_20261217_R2.md)（最新聊天室交接與整合路線）
+- [BACKEND_REVIEW_20261217.md](../BACKEND_REVIEW_20261217.md)（歷史）
 - [BACKEND_REVIEW_20261214.md](../BACKEND_REVIEW_20261214.md)（歷史）
 
 ## 安全
@@ -42,13 +43,15 @@
 - [PKG_001.md](../PKG_001.md)
 - [PREVIEW_ACCEPTANCE.md](../PREVIEW_ACCEPTANCE.md)（下載、組員指南、人工驗收）
 - [preview-c2-r1-receipt.json](preview-c2-r1-receipt.json)（歷史 Windows CI 收據）
-- [preview-d-r2a-receipt.json](preview-d-r2a-receipt.json)（現行修復版收據）
+- [preview-d-r2a-receipt.json](preview-d-r2a-receipt.json)（歷史修復版收據）
+- [preview-kb001b-receipt.json](preview-kb001b-receipt.json)（現行知識百科版收據）
 - [DEPLOYMENT.md](../DEPLOYMENT.md)
 - [DEPENDENCIES.md](../DEPENDENCIES.md)
 - [PRES_HANDOFF_001.md](../PRES_HANDOFF_001.md)
 
 ## 開發規劃及歷史
 
+- [DOC_REVIEW_20261217.md](../DOC_REVIEW_20261217.md)（全倉庫 Markdown 盤點）
 - [TECH_DEBT.md](../TECH_DEBT.md)
 - [TDR_001.md](../TDR_001.md)
 - [LOCP_ROADMAP.md](../LOCP_ROADMAP.md)

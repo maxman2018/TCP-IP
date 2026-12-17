@@ -1,0 +1,44 @@
+{
+  "authenticity": "NOT_VERIFIED",
+  "builder_lock_sha256": "5f9924eb12a2fe38dbdc24db3455c94325245e0b1d32848b5b203daa6a574f45",
+  "bytes": 21382354,
+  "filename": "TCPIP-Preview-windows-x64.zip",
+  "files": 1106,
+  "formal_admission": false,
+  "pyinstaller": "6.22.3",
+  "python": "3.13.17",
+  "runtime_lock_sha256": "32b2a96d89b3c5dc40c0eb2570ba8c55ff7ab0674dd36774b5d53de0e0409afb",
+  "schema_version": 1,
+  "scope": "simulation_only",
+  "sha256": "649ef0c81590331e9b2126a9e30455179aab70ea77792a87b35a28486e00ffed",
+  "signed": false,
+  "smoke": {
+    "clean_user_machine": "NOT_RUN",
+    "foreign_cwd": "PASS",
+    "frozen_preflight_and_loopback": "PASS",
+    "native_gui_visual": "NOT_RUN",
+    "tamper_refused": "PASS",
+    "unicode_and_space_path": "PASS"
+  },
+  "source_sha": "46a73edebe572c8ded1887b7adc08c7eec9482f5",
+  "status": "PASS_LIMITED_FROZEN_SMOKE",
+  "uncompressed_bytes": 45820036,
+  "workflow": {
+    "run_id": 50043830371,
+    "job_id": 154272573179,
+    "conclusion": "success",
+    "artifact_id": 17111315436,
+    "artifact_name": "TCPIP-Preview-windows-x64",
+    "artifact_bytes": 21167579,
+    "artifact_digest": "sha256:d657a311fde1234b4d58951fa37f3d84b060426987be0996eba27ce639024f31",
+    "expires_at": "2026-12-31T11:39:07Z"
+  },
+  "independent_binary_rehash": false,
+  "source_ci": {
+    "qa": 50043830389,
+    "audit": 50043830326,
+    "e2e": 50043830379,
+    "qa_observation": "606 Python and 17 JS on both platforms; 32 browser E2E; fault timeout expected and cleanup passed",
+    "conclusions": "all success"
+  }
+}

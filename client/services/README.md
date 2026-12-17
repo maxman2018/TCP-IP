@@ -36,3 +36,5 @@ WEB-003-A/B、SIM-001-A 程式基準 5fff8407167bc2cc7c669635a46c8aba7e0fff02：
 ## SIM-001-B｜獨立 HTTP/TLS 整合
 
 新增 sim_wire.py、sim_http.py 與 client/sim_demo.py，提供 [合成網路 API](SIMULATION_API.md)，既有正式 ServiceGateway 仍保持未核定操作停用。合成後端權杖不進入瀏覽器 Cookie，聊天每頁最多 10 筆。測試入口與正式模式完全分開。
+
+KB-001-B：新增 knowledge_wiki.py 為本機合成登入後唯讀百科，透過固定 SQLite 快照供瀏覽，不改正式 Registry 或 TCP search。資料來源、Builder 與驗收見 [知識庫](../knowledge/README.md)。

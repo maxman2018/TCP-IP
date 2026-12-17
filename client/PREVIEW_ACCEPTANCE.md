@@ -1,15 +1,22 @@
 # PKG-001-D / UI-005-D｜Windows Preview 人工驗收與組員使用指南
 
-日期：2026-12-17 Asia/Taipei；狀態：R2A_READY_FOR_RETEST；C2-R1 舊實機 P05 FAIL 保留，R2A 人工項目 NOT_RUN。
+日期：2026-12-17 Asia/Taipei；狀態：KB-001-B_READY_FOR_RETEST；C2-R1 舊實機 P05 FAIL 保留，R2A 與 KB-001-B 人工項目 NOT_RUN。
 此文件只適用 **合成 Preview**，不是正式 Server / MySQL / 課程正式部署。
 
-## 0. 現行 R2A（請下載此版本）
+## 0. 現行 KB-001-B（請下載此版本）
+
+- [下載 Windows x64 Preview Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830371/artifacts/17111315436)（固定 source `46a73edebe572c8ded1887b7adc08c7eec9482f5`，須有倉庫存取權限，artifact 17111315436，到期 2026-12-31 19:39 Asia/Taipei）。
+- 內層 `TCPIP-Preview-windows-x64.zip` SHA-256：`649ef0c81590331e9b2126a9e30455179aab70ea77792a87b35a28486e00ffed`；大小 21382354 bytes；外層 artifact digest `sha256:d657a311fde1234b4d58951fa37f3d84b060426987be0996eba27ce639024f31`；兩者不同。
+- [QA 50043830389](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830389)、[Audit 50043830326](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830326)、[E2E 50043830379](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830379)、[Package 50043830371](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830371) 全 SUCCESS，QA 兩平台各606 Python/17 JS；四瀏覽器32 E2E，包含百科瀏覽；Windows package CI frozen health/loopback、foreign cwd、Unicode/空白路徑、tamper refusal PASS。完整 [機器收據](docs/preview-kb001b-receipt.json)。未獨立下載重算，未簽章，frozen 百科視覺及乾淨機器仍 NOT_RUN。
+- 使用新的完整解壓資料夾，依第2、3節核對本節 hash。登入後「知識查詢」→「開啟知識百科」，補測 P11；保持聊天室接收至少30秒再停止。仍為本機合成展示，不連正式後端。
+
+## 0A. 歷史 R2A（保留複測基準，非現行下載）
 
 - [下載新版 Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/49995954232/artifacts/17089716905)（固定 source `0c1b990c9ab50781d934b3e89e53fde8f3a6cd85`）。
 - 內層 ZIP SHA-256：`43b0118da84c00c8074127ed07cf57a4332de1bd2a1f2472e13624110ad5adec`；大小 20444950 bytes。
 - 已通過CI實際Frozen聊天及idle socket、容量與資源清理回歸；未簽章；新實機待複測。
 - 解壓至**新資料夾**，不混合舊版 `_internal`。開啟聊天接收至少30秒，傳送固定合成訊息，確認不回登入、持續本機HTTP就緒、登出/停止/重啟正常。若仍失敗，請回報面板唯讀診斷固定代碼及瀏覽器錯誤，不送帳密或Token。
-- 第2、3節操作同樣適用R2A，核對本節新 digest 而非歷史digest。
+- 歷史 R2A 操作及 hash 只適用該固定成品，不與現行版混用。
 
 ## 1. 歷史 C2-R1 固定交付物（非現行下載）
 
@@ -55,6 +62,7 @@
 | P08 | 啟動後直接關閉啟動器（正常關閉） | 合作清理完成；若未確認清理回報 FAIL/阻塞，不強制終止 |
 | P09 | 依簡易操作讓另一位組員獨立完成 | 不需開發環境、不依賴專案負責人逐命令操作 |
 | P10 | 在沒有開發工具的乾淨 Windows 電腦重跑 P01–P08 | 一般帳號成功才可稱 clean-user-machine 驗收通過 |
+| P11 | KB-001-B：不輸入關鍵字，依分類／字詞索引進入條目，再循相關條目或搜尋、返回工作站 | 8篇種子可讀、分類／索引、文章和來源正確、窄頁正常、登入限制有效；NOT_RUN |
 
 P05 的合成聊天瀏覽器至 Flask 使用 HTTP 短輪詢、Flask 至獨立合成服務用 TCP/TLS；不能以此聲稱正式聊天室已依共同協定完成。
 

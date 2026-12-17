@@ -10,10 +10,12 @@
 - [PKG_001.md](PKG_001.md)：Windows EXE 封裝流程與限定驗收。
 - [PREVIEW_ACCEPTANCE.md](PREVIEW_ACCEPTANCE.md)：已產出的 Preview ZIP、簡易使用方式及人工驗收。
 - [SERVER_INTEGRATION.md](SERVER_INTEGRATION.md) / [CONTRACT_READINESS.md](CONTRACT_READINESS.md)：後端交付、分批准入。
+- [知識庫與離線 Builder](knowledge/README.md)：原始 JSON、SQLite 建置／檢視、百科操作。
+- [最新後端審查](BACKEND_REVIEW_20261217_R2.md)／[文件盤點](DOC_REVIEW_20261217.md)。
 
 ## 開發者：本機合成展示（Windows）
 
-> D3-CRYPTO-R1 已在兩平台重建並核對新鎖，以下僅供隔離合成開發。勿使用 D2-R1 歷史封存鎖（cryptography 49.0.0）；C2-R1 已通過封裝與限定安全稽核；仍待乾淨機器及人工操作驗收。
+> D3-CRYPTO-R1 已在兩平台重建並核對新鎖，以下僅供隔離合成開發。勿使用 D2-R1 歷史封存鎖（cryptography 49.0.0）；最新 KB-001-B 已通過跨平台來源 CI 與限定 frozen smoke；仍待乾淨機器及人工操作驗收。
 
 使用可信任的固定版本、Python 3.13 x64 與獨立 venv。正式驗收遵循 [LOCAL_004.md](LOCAL_004.md) 之隔離與固定鎖定檔政策；不要覆寫既有驗收工作樹。以下為開發環境範例，從倉庫根目錄操作，指定新環境；若環境已存在，勿覆寫。
 
@@ -40,7 +42,7 @@ python -m venv .venv-preview
 & .\.venv-preview\Scripts\python.exe -m client.demo_launcher --port 5001
 ```
 
-瀏覽 LIVE 回報的本機 /ui，Ctrl+C 正常停止 CLI。埠被占用時選擇另一埠或 0，不停止未知程序。兩種模式均僅使用合成資料（測試帳密 demo/demo），不輸入真實帳密或金鑰，只在 loopback 啟動隔離 HTTP/TLS 服務，不連真實 MySQL，不代表正式聊天室或加密工具已完成。
+瀏覽 LIVE 回報的本機 /ui，Ctrl+C 正常停止 CLI。埠被占用時選擇另一埠或 0，不停止未知程序。兩種模式皆使用合成帳號與聊天室資料、經審查的本機知識種子（測試帳密 demo/demo），不輸入真實帳密或金鑰，只在 loopback 啟動隔離 HTTP/TLS 服務，不連真實 MySQL，不代表正式聊天室或加密工具已完成。
 
 ## 模組
 
@@ -48,6 +50,8 @@ python -m venv .venv-preview
 |---|---|
 | app.py / routes.py / config.py | Flask 工廠、路由、配置及 HTTP 邊界 |
 | backend.py / tcp_client.py / transport.py | 服務適配與既有單次 TCP JSON/TLS |
+| knowledge_store.py / knowledge_builder.py / knowledge/ | SQLite 讀取、離線檢查及建立資料資產 |
+| services/knowledge_wiki.py | 本機登入後的唯讀百科介面 |
 | services/ | [服務目錄](services/README.md) 與 [合成 API](services/SIMULATION_API.md) |
 | templates/ / static/ | Jinja、CSS、JavaScript、工作區 |
 | demo_launcher.py / sim_demo.py | 隔離展示與生命週期 |

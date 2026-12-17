@@ -68,6 +68,27 @@ def _validate(record):
             status, _normalize("\n".join([category, question, answer, *keywords])))
 
 
+def _validated_rows(records):
+    if not isinstance(records, (list, tuple)) or not 1 <= len(records) <= MAX_RECORDS:
+        raise ValueError("invalid knowledge record count")
+    rows = [_validate(record) for record in records]
+    if len({row[0] for row in rows}) != len(rows):
+        raise ValueError("duplicate knowledge id")
+    return rows
+
+
+def validate_records(records):
+    """Check structure and unique IDs, without publishing or approving content."""
+    rows = _validated_rows(records)
+    categories = dict.fromkeys(sorted(_CATEGORIES), 0)
+    reviewed = 0
+    for row in rows:
+        categories[row[1]] += 1
+        reviewed += row[6] == "reviewed"
+    return {"records": len(rows), "reviewed": reviewed,
+            "draft": len(rows) - reviewed, "categories": categories}
+
+
 def build_store(path, records):
     """Validate a bounded snapshot, exclusively create and transactionally load.
 
@@ -76,11 +97,7 @@ def build_store(path, records):
     Caller explicitly provides reviewed/draft status; this validates structure,
     not factual accuracy or reviewer identity.
     """
-    if not isinstance(records, (list, tuple)) or not 1 <= len(records) <= MAX_RECORDS:
-        raise ValueError("invalid knowledge record count")
-    rows = [_validate(record) for record in records]
-    if len({row[0] for row in rows}) != len(rows):
-        raise ValueError("duplicate knowledge id")
+    rows = _validated_rows(records)
     path = Path(path)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     os.close(fd)

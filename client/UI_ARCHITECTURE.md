@@ -58,3 +58,7 @@ UI-005-C PASS_LIMITED：固定受測 977de04e62281df897676f914f7d2a2241808ea7，
 ## PKG-001｜EXE 交付門檻調整（2026-12-17 Asia/Taipei）
 依使用者要求，簡報組員不熟悉電腦操作，EXE 封裝為本期必要交付條件；不以 UI-005-C PASS_LIMITED 或文案完成草率結案。12/18、12/20 為協調目標而非強制凍結。UI-005-D 仍待新版人工確認，可合併 PKG-001-D。PRES-HANDOFF-001 文字可先用，截圖/可操作套件待交付。
 新增 [PKG_001.md](PKG_001.md)：Preview Windows x64 onedir ZIP/EXE 與正式交付分離，先 source/frozen preflight 分離、原生啟停介面、固定 Windows 建置及乾淨環境驗收；不將 MySQL 或正式後端偷偷替換成合成。現行 preflight 的 venv 與 sys.executable -m pip check 不適用 frozen，禁止簡單跳過或自我啟動。既有 CLI、嚴格 JSON/TLS/loopback 與歷史證據保留。PKG-001-A NEXT；PKG-002 正式交付待共同契約，LOCAL-004-B NOT_RUN。父文件提交 ded166236b85cdf2404350795dab94e089597e56 三 workflow SUCCESS（QA49860211535、Audit49860211453、E2E49860211412，未重讀原始 logs）；共同 main fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5 未移動。此提交僅文件，無 EXE 成品或 Runtime 改動。
+
+## KB-001-B｜知識百科瀏覽層（來源 CI 通過）
+
+原 Type2 合成查詢保留；新增獨立唯讀百科，分類／字詞索引／詳頁／關聯／來源，沿用深灰藍／青藍與明暗主題，窄視窗 E2E 通過。資料層 Store、呈現層 Explorer、離線 Builder 分離，見 [知識資產](knowledge/README.md)。正式 Type2 TCP 及人工新 EXE 視覺仍待驗收，未提前開放投稿。

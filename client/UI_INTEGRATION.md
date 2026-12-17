@@ -63,3 +63,5 @@ WEB-004-R1 程式基準 e2be6ecb64e8bf1c82d382b222a935199946f617：GitHub Action
 ## TDR-001-B2｜合成 UI 非同步與回應邊界候選（2026-12-11）
 B1 固定受測 b032b4837c4adaee2e9d668b5fe06ae10194e581；QA48611088175、Audit48611087993、E2E48611088264 全3/3 workflow、8/8 jobs success。原始 logs：兩平台392 Python、各7 JS，四組各5 E2E（nojs.notice 全通過），覆蓋率97.02922855773838%，Ruff0，B105 LOW1（既有公開展示 fixture），HEAD/可達歷史掃描0特徵命中，Windows最後 LOAD_SUSTAINED MEASURED。未獨立重算 artifacts；非正式後端/公開部署驗收。
 UiApi 預設10000ms（測試注入1–60000ms）期限覆蓋 fetch/body，以 AbortController + race 結束 UI 等待；清除 timer/listener、外部取消、工作階段世代失效，遲到回應不更新 CSRF 或 UI。逐操作驗證既有合成 HTTP 七項 data（含知識、訊息 ID/頁面、密碼長度及選定類別），保留繁中/Unicode scalar、聊天去重；不修改正式 wire/Registry。DOM 操作世代與 pagehide/pageshow 同步，逾時/網路/異常 success 等結果未確認時僅 GET session、清除舊結果、不重送 POST。取消不等於伺服器回滾；背景頁 timer 可能延遲；GET 只代表當下狀態，不保證舊服務端操作未完成。現行單程序與跨分頁限制不因此解除。新增10 JS tests及1 E2E（預期17 JS、各6 E2E、392 Python）；待完整 CI。
+
+KB-001-B 新增合成工作站後的真實 SQLite 唯讀百科，分類/索引/詳頁/相關閱讀另走 /ui/knowledge；保留原合成 TCP search，兩者清楚標示。見 [本機合成 API](services/SIMULATION_API.md) 及 [知識庫](knowledge/README.md)，不是正式 Server 連線。

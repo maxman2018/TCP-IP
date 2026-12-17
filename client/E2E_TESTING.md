@@ -64,3 +64,7 @@ R2 僅在無 JS 測試改用 page.evaluate 同步原生 DOM 讀取：唯一 #too
 ## E2E-002-R3 / CI-001｜限定技術結案證據（2026-12-09）
 受測 SHA dc5c45914be6238d60b26b5b538e36707b985f49。QA run 48225234948：Linux job 148035173393 150 Python（4.656 s）+7 JS；Windows job 148035176556 150 Python（5.812 s）+7 JS，JS fail/skip 0，兩工作 success。Audit run 48225234882 / job 148035173364：150 Python（4.667 s），綜合 86.1093%（1058/1205 行、281/350 分支）、Ruff 0、Bandit 3 LOW B105、部署依賴 8、當次已知漏洞 0/skip 0、FINDINGS，artifact 16247890396 / 13951 bytes。Browser run 48225234877：Linux Chromium job 148035173527 5/5（8.286 s）、Windows Chromium job 148035173503 5/5（8.833 s）、Linux Firefox job 148035173383 5/5（12.913 s）、Linux WebKit job 148035173204 5/5（14.440 s）。四組均有 E2E_FAULT_READY、40 秒受控 TIMEOUT、E2E_CLEANUP remaining_live=0（追蹤數分別 8/6/9/8）、temporary_directory_removed、E2E_FAULT_PASS exit=124 descendants=stopped listeners=closed tls_files=6_removed unrelated_process=alive 及 ordinary_failure_preserved。七組 job success；四組正常五流程及故障注入均通過，預期故障退出 124 由獨立 probe 驗證，不是忽略測試失敗。
 判定：E2E-002 / CI-001 在已驗證的合成環境、四組瀏覽器與受控故障範圍內技術 PASS；不是正式產品安全/部署驗收。未驗證 OS 強隔離、提前逃離程序樹、runner 強制取消、未來 Required Checks 與分支保護（查詢 403）或真實後端。舊失敗歷史保留。正式本機人工驗收另立 LOCAL-001。
+
+## KB-001-B｜百科跨瀏覽器限定驗收（2026-12-17）
+
+固定 46a73edebe572c8ded1887b7adc08c7eec9482f5：[E2E 50043830379](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830379) 四組 8 測試/組全成功（32）；Windows Chromium154272573545、Linux Firefox154272573946／Chromium154272574081／WebKit154272574089。新增窄版登入、分類、字詞索引、文章、相關條目、搜尋及主題切換流程；故障清理步驟的 40 秒 timeout 為刻意故障注入，job SUCCESS，Windows 原始日誌 E2E_FAULT_PASS exit124 且資源清理。非新版 frozen 人工驗收。

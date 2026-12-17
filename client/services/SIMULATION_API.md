@@ -13,7 +13,7 @@ python -m pip install -r client/requirements-test.txt
 python -m client.sim_demo
 ```
 
-預設 HTTP 127.0.0.1:5001（可用 --port 避免衝突）。此入口為 JSON API，非完整 HTML 頁面。
+預設 HTTP 127.0.0.1:5001（可用 --port 避免衝突）。可用 /ui 瀏覽工作站；/sim/api/session 為原合成 JSON API 狀態入口。
 Ctrl+C 正常停止後清理本機資源；強制終止不保證清理。只使用合成帳密 demo/demo。
 
 ## HTTP API（測試用，與正式路由區分）
@@ -41,11 +41,11 @@ HTTP 是 loopback 明文，Flask 至後端使用真實 TLS。測試用合成密�
 
 ## 隔離及限制
 
-正式 Flask 不註冊 /sim/api 路由；合成服務不讀寫 MySQL、不發送正式協定，僅單程序記憶體。
+正式 Flask 不註冊 /sim/api 路由；合成服務不讀寫 MySQL、不發送正式協定，會員及聊天採單程序記憶體；百科另由固定 JSON 建立本機私有暫存 SQLite 快照。
 合成 TLS 封包包含 SIM-001-B 識別，Type 必須與操作相符。瀏覽器無法控制其傳輸目的地。
 伺服器端工作階段上限 100、期限 30 分鐘；正常登出撤銷後端及本機映射。
 若通訊失敗，登出回傳錯誤而不宣稱撤銷成功。無正式限流、並行服務、持久化或多程序支援。
-開發者診斷尚未接入此獨立 API；既有正常 Flask 診斷不受影響。
+開發者診斷為預設停用的可選模式（見 DEV-002）；既有正式 Flask 診斷不受影響。
 UI 組員可依此測試格式製作功能綁定草案，正式欄位仍須後端組核定。
 
 SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions run 48128781451，Windows/Linux Python 3.13 各 Ran 94 tests / OK（新增 9 項）。實際 HTTP 至 TLS 合成服務雙使用者流程、權杖隔離、CSRF、封包拒絕、聊天分頁及正常清理驗證通過；不代表正式 Server/MySQL、瀏覽器 UI 或外網驗收。 [CI 紀錄](https://github.com/NLight41/TCP-IP_homework/actions/runs/48128781451)。
@@ -60,3 +60,7 @@ SIM-001-B 程式基準 c82ea23d8bdff1d23117a96b3f05485c8add3205：GitHub Actions
 
 ## C3-C｜HTTP JSON 入站候選（2026-12-14）
 C3-C候選：僅合成HTTP入口client/services/sim_http.py改讀原始UTF-8 bytes並共用parse_json，保留application/json與application/*+json MIME、CSRF前置、object、SIM_INPUT/400與BODY_LIMIT/413、Session/權限及觀測。維持8192 bytes/深度64/數字token256；拒重鍵、非有限數、溢位、非法surrogate/UTF-8、超限及非object。對WSGI input_terminated stream使用request-local limit+1 sentinel（最多8193 bytes）辨識恰好8192有效前綴後的超限資料，未標示terminated且無長度的stream依WSGI安全空輸入處理；信任WSGI framing，非HTTP伺服器級request smuggling/慢速連線防護。未改正式Flask、TCP encoder或共同後端。新增9 Python測試（預期456），含兩種body大小、原始重鍵、CSRF/權限、零adapter、合法Unicode、無Session/無回顯。待CI；HTTP body上限不保證加上wire envelope後仍在TCP 8192 bytes內，現有傳輸限制保留。
+
+## KB-001-B｜唯讀知識百科
+
+登入後 GET /ui/knowledge，支援 category、q、keyword、view=topics/terms、offset；GET /ui/knowledge/<id> 讀固定條目。現行來源8篇，登入與 loopback 限制同合成工作站，CSP/no-store；不提供投稿、寫入或上傳。原 POST /sim/api/knowledge/search 保留合成 TCP 測試資料，不是百科查詢的 wire 實作。詳見 [知識庫](../knowledge/README.md)；正式 Type2 仍待核定。

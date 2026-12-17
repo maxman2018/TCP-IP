@@ -3,6 +3,7 @@
 日期：2026-12-17（Asia/Taipei）
 狀態：TEXT_READY / PREVIEW_FROZEN_SMOKE_PASS / SCREENSHOTS_PENDING / FORMAL_INTEGRATION_PENDING
 對象：負責簡報的組員。此文件可先用於製作簡報，非正式產品驗收或部署批准。
+最新素材更新：KB-001-B 新 Preview 已產出，包含 SQLite 知識百科（分類、索引、條目、來源）。[下載與人工驗收指南](PREVIEW_ACCEPTANCE.md)，真實 Server 尚未聯合接通；本頁舊測試數字均保留固定受測版，最新數字見 [CURRENT](CURRENT.md)。
 展示日期：2026-12-24。專題名稱暫用「TCP/IP 網路技術工作站」，正式名稱與組員姓名由小組確認。
 
 ## 1. 建議簡報內容（不要求照此頁數）
@@ -127,5 +128,5 @@ python -m client.demo_launcher --port 5001
 已成功建立固定 Windows x64 Preview EXE；[下載與簡易操作、人工驗收指南](PREVIEW_ACCEPTANCE.md)。不需安裝 Python、Git 或 MySQL；合成模式，人工視覺、乾淨環境及截圖仍 NOT_RUN。第4節舊固定UI證據保留為歷史；新版 product source 49f7d3b6a3fa07e896aacbee1c90a2a91be78900，Windows/Linux各553 Python、17 JS、28 E2E，coverage86.39%、Ruff0、Bandit LOW6，build source及frozen smoke通過。第6節歷史source入口不再建議用D2鎖，改依PREVIEW_ACCEPTANCE.md使用新版可攜式EXE。
 
 
-## R2A 封裝更新
-C2-R1實機聊天回報P05 FAIL；R2A修復有界HTTP及延長chat smoke，固定成品已上傳，請改採[現行人工驗收指南](PREVIEW_ACCEPTANCE.md)下載及複測，不使用舊ZIP。仍為合成展示，無正式Server／MySQL准入。
+## R2A 封裝更新（歷史）
+C2-R1實機聊天回報P05 FAIL；R2A修復有界HTTP及延長chat smoke，固定成品已上傳；該版本已由 KB-001-B 取代，請改採[現行人工驗收指南](PREVIEW_ACCEPTANCE.md)下載及複測，不使用舊ZIP。仍為合成展示，無正式Server／MySQL准入。

@@ -798,3 +798,13 @@ main c5f688e2185996ff16938bdda41580f67ad679bd 相對 fef99b22 新增5 commits，
 
 ## KB-001-B｜SQLite 百科瀏覽候選（2026-12-17 Asia/Taipei）
 使用者要求不只查詢，也可如 wiki/辭典自主探索。父 3c7466f8c017d0a7c08de477ce3e3add6e531523、main c5f688e2185996ff16938bdda41580f67ad679bd 唯讀。共用 reviewed seed-v1 八筆，schema 不變：分類/分頁、關鍵字精確索引（NFKC/casefold）、文字查詢、固定ID詳頁、來源與共同標籤相關條目。Preview 起始在私有 temp 建 DB、退出清理，既有本機 Session/loopback/CSP/no-store，無上傳/寫入；原合成 TCP search 不變、另標示區隔；正式 Registry/Gateway、共同 server/common/protocol 不變。加入新封裝資產但不產新 EXE。RED 新6項缺功能；GREEN 新6項+既有40項=46本機PASS、compileall PASS；Flask 未安裝/完整 repo 不在 scratch，5項 Flask 測試及新增1項 E2E 未本機執行，待 CI（預期606 Python/平台、32 E2E）。資料僅8篇種子，待擴充與長篇文章 schema、正式TCP契約、視覺與frozen驗收；詳見 knowledge/README.md。
+
+
+## KB-001-B｜限定來源與新版封裝驗收（2026-12-17 Asia/Taipei）
+固定 46a73edebe572c8ded1887b7adc08c7eec9482f5：[QA 50043830389](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830389)、[Audit 50043830326](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830326)、[E2E 50043830379](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830379)、[Package 50043830371](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830371) 全 SUCCESS，共9/9 jobs；QA原始log雙平台606 Python/17 JS，四瀏覽器各8 E2E（32）；Windows fault timeout 40 秒為刻意故障注入，清理PASS。Audit雙平台606 Python，coverage Linux86.38912855910267%/Windows86.34598792062123%；Linux Ruff0、Bandit LOW6、部署8依賴0當次已知弱點。Package job154272573179 PREVIEW_PACKAGE_RECEIPT 固定 source/內層21382354 bytes SHA256 649ef0c81590331e9b2126a9e30455179aab70ea77792a87b35a28486e00ffed；artifact17111315436 外層21167579 bytes digest sha256:d657a311fde1234b4d58951fa37f3d84b060426987be0996eba27ce639024f31，expires 2026-12-31T11:39:07Z。新固定 Preview frozen smoke PASS_LIMITED，未獨立取回重算、未簽章；人工視覺／乾淨機與正式整合 NOT_RUN。詳見 PREVIEW_ACCEPTANCE.md、docs/preview-kb001b-receipt.json。
+
+## BACKEND-REVIEW-20261217-R2 / DOC-002｜同儕更新、依賴與文檔盤點
+main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41580f67ad679bd ahead1，僅chatroom.py新增及main_sever.py變更；10/10隔離預期觀測含缺陷，route 6參數/3呼叫、Type3仍placeholder、聊天訊息缺text、未join send、leave action/coroutine、history limit=0及非字串action；未執行真DB/完整server。後端依賴不變，既有拼寫/版本宣告與 uuid7 Python3.14 限制；前端3.13鎖不改。秘密與TLS仍BLOCKED。固定frontend 45/45 md blob、main2份；189相對連結，現行缺失0，歷史快照43缺失依固定原始位置，不修改歷史/共享root。更新現行文檔，詳見 BACKEND_REVIEW_20261217_R2.md/DOC_REVIEW_20261217.md。
+
+## KB-001-C｜離線 Knowledge Builder 候選（2026-12-17 Asia/Taipei）
+使用者批准 Store/Explorer/Builder 分工；新 knowledge_builder CLI check/build/inspect、strict JSON 每分片128KiB最多64份、跨分片ID唯一、create-only小寫.sqlite3、來源摘要及資料庫SHA256、reviewed/draft不自動改變、唯讀檢視。RED新8項缺功能及副檔名缺口，GREEN新8 + 既有46 =54本機PASS；compileall、實際CLI check/build/inspect PASS（seed8篇、類別各4）。本地缺Flask/完整repo，待全量CI（預期614 Python/平台）。不擴增內容、不改shared/Registry/Preview runtime/lock/CI、不重新打包。詳見 knowledge/README.md。
