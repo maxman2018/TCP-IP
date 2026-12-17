@@ -12,6 +12,7 @@ import aiomysql
 from common.my_utils import async_recv_json,async_send_json
 from cogs.database.db_manager import create_db_pool
 from cogs.login_signup.authr import sign_in,sign_up
+from cogs.crypto import handle_crypto_request
 
 
 async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
@@ -44,9 +45,9 @@ async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
     if req_type == 3 :
         return {"type":3,"ok":False,"msg":" is developing"}
     if req_type == 4 :
-            return {"type":4,"ok":False,"msg":" is developing"}
-    return {"type":req_type or 0,"ok":False,"msg":f"unknown portcoltype:{req_type}"}
-
+        res = await handle_crypto_request(payload)
+        return {"type":4,**res}
+    return {"type": req_type or 0, "ok": False, "msg": f"unknown protocol type: {req_type}"}
 
 async def handle_client(
     reader:asyncio.StreamReader,
