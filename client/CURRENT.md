@@ -1,12 +1,12 @@
 # CURRENT｜前端研發最新入口
 
-更新：2026-12-17（Asia/Taipei）。本頁僅保存現行狀態及下一步；完整證據見各任務文件及 [demolog.txt](demolog.txt)，不可將本頁視為正式部署批准。
+更新：2026-12-18（Asia/Taipei）。本頁僅保存現行狀態及下一步；完整證據見各任務文件及 [demolog.txt](demolog.txt)，不可將本頁視為正式部署批准。
 
 ## 現行基準
 
 | 項目 | 版本／狀態 |
 |---|---|
-| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 候選待 CI |
+| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 固定 fca483c4 已通過來源 CI；UI-006-A / INT-001-PRE-E/F 候選待 CI |
 | 共同後端 main（最新唯讀審查） | `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`；聊天室模組新增，route 接線阻斷；前端共同檔仍為歷史快照，未同步 runtime |
 | GUI 固定受測產品 | `977de04e62281df897676f914f7d2a2241808ea7`；UI-005-C PASS_LIMITED |
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
@@ -33,7 +33,10 @@
 | INT-001-PRE-C | PASS_LIMITED_SOURCE_CI | 固定 acaf09b：[Type1 連線式會員適配](INTEGRATION_PRE_C.md)，3 workflows／8 jobs SUCCESS；Linux QA 587 Python／17 JS；正式路由不變 |
 | INT-001-PRE-D | PASS_LIMITED_SOURCE_CI | 固定 3c7466f：[Type4 密碼學適配](INTEGRATION_PRE_D.md)，3 workflows／8 jobs SUCCESS；正式服務及 EXE 不變 |
 | KB-001-B | PASS_LIMITED_SOURCE_CI_AND_FROZEN_SMOKE | 固定 46a73ed：606 Python／17 JS 各平台、32 E2E、9/9 jobs SUCCESS；[EXE](PREVIEW_ACCEPTANCE.md)，人工未驗 |
-| KB-001-C | CANDIDATE_PENDING_CI | [離線 Builder](knowledge/README.md)：結構/分片檢查、建立持久 SQLite、唯讀檢視；54項本機 PASS，正式 Type2 未准入 |
+| KB-001-C | PASS_LIMITED_SOURCE_CI（3 workflows／8 jobs） | [離線 Builder](knowledge/README.md)：結構/分片檢查、建立持久 SQLite、唯讀檢視；54項本機 PASS，正式 Type2 未准入 |
+| UI-006-A | CANDIDATE_PENDING_CI | 反白、目前位置、手動 session GET 重連、接收狀態、鍵盤回饋；本機19 JS PASS，真瀏覽器待 CI |
+| INT-001-PRE-E/F | CANDIDATE_PENDING_CI | [整合候選與同儕修正](INTEGRATION_PRE_EF.md)：Type3 TCP framing/分類、Type2 Server 唯讀查詢候選；9 Python PASS，未接正式 runtime |
+| KB-001-D | DRAFT_SOURCE_CHECKED | 4筆新增來源核對草稿，合併12筆（8 reviewed + 4 draft），正式/Preview原8筆不變 |
 | DOC-002 | INVENTORY_REVIEWED | [45 份 frontend＋2 份 main 文件盤點](DOC_REVIEW_20261217.md)，針對現行指引修正、歷史保留 |
 
 舊 A-R1/B 來源驗收與完整計數見 [PKG_001.md](PKG_001.md) 及 [demolog.txt](demolog.txt)；不以歷史證據替代最新受測版。

@@ -1,6 +1,6 @@
 /** WEB-004 / TDR-001-B2：語意化合成頁；只呈現文字，隔離舊工作階段回應。 */
 import {UiApi, ChatPoller} from "./ui_api.mjs";
-import {createWorkspaceNavigation} from "./workspace_nav.mjs";
+import {createWorkspaceNavigation, setPressedChoice} from "./workspace_nav.mjs";
 
 const api = new UiApi("simulation");
 const poller = new ChatPoller(api);
@@ -14,14 +14,16 @@ let ready = false;
 let busy = false;
 let active = true;
 let generation = 0;
+let receiving = false;
+let reconnectReason = "";
 const current = epoch => active && generation === epoch;
 
 function setAuthMode(mode) {
   const login = mode !== "register";
   el("login-form").hidden = !login;
   el("register-form").hidden = login;
-  el("show-login").setAttribute("aria-pressed", String(login));
-  el("show-register").setAttribute("aria-pressed", String(!login));
+  setPressedChoice([el("show-login"), el("show-register")],
+    el(login ? "show-login" : "show-register"));
   for (const id of ["login-form", "register-form"])
     for (const field of el(id).querySelectorAll('input[type="password"]')) field.value = "";
 }
@@ -40,6 +42,8 @@ function refreshControls() {
 
 function stopReceiving(label = "接收已停止") {
   poller.stop();
+  receiving = false;
+  setPressedChoice([el("poll-start"), el("poll-stop")], el("poll-stop"));
   el("chat-receive-state").textContent = label;
 }
 
@@ -69,6 +73,8 @@ function showError(err, epoch, operation = false) {
 
 async function initialize(reason = "") {
   const epoch = ++generation;
+  el("retry-init").hidden = true;
+  reconnectReason = reason;
   setAuthMode("login");
   authenticated = false;
   ready = false;
@@ -86,6 +92,7 @@ async function initialize(reason = "") {
   } catch (err) {
     if (!current(epoch)) return;
     ready = false;
+    el("retry-init").hidden = false;
     status((reason ? reason + "；" : "") + "初始化失敗：" + (err?.code || "UI_ERROR"));
   }
   refreshControls();
@@ -96,6 +103,7 @@ async function run(operation, args, onSuccess) {
   const epoch = generation;
   busy = true;
   refreshControls();
+  status("處理中，請稍候");
   try {
     const result = await api.invoke(operation, args);
     if (current(epoch)) onSuccess(result);
@@ -119,6 +127,11 @@ function bind(id, operation, argumentsFor, onSuccess) {
     void run(operation, argumentsFor(data), onSuccess);
   });
 }
+
+el("retry-init").addEventListener("click", () => {
+  if (active && !ready && !busy && !el("retry-init").hidden)
+    void initialize(reconnectReason || "手動重新連線");
+});
 
 const credentials = data => ({account:data.get("account"), password:data.get("password")});
 for (const [id, mode] of [["show-login", "login"], ["show-register", "register"]]) {
@@ -161,12 +174,16 @@ bind("chat-form", "chat/send", data => ({message:data.get("message")}), () => {
   status("訊息已發送");
 });
 el("poll-start").addEventListener("click", () => {
-  if (!active || !authenticated || busy || !ready || navigation.current() !== "chat") return;
+  if (!active || !authenticated || busy || !ready || receiving || navigation.current() !== "chat") return;
   const epoch = generation;
   el("chat-messages").replaceChildren();
+  receiving = true;
+  setPressedChoice([el("poll-start"), el("poll-stop")], el("poll-start"));
   el("chat-receive-state").textContent = "正在接收（合成）";
   poller.start((messages, gap) => {
     if (!current(epoch) || !authenticated) return;
+    const log = el("chat-messages");
+    const follow = log.scrollHeight - log.clientHeight - log.scrollTop <= 24;
     for (const message of messages) {
       const item = document.createElement("li");
       const sender = document.createElement("span");
@@ -177,6 +194,7 @@ el("poll-start").addEventListener("click", () => {
     }
     while (el("chat-messages").children.length > 100)
       el("chat-messages").firstElementChild.remove();
+    if (follow) log.scrollTop = log.scrollHeight;
     if (gap) status("部分較舊訊息已被淘汰");
   }, err => {
     if (!current(epoch) || !authenticated) return;
@@ -194,6 +212,7 @@ bind("password-form", "password/generate", data => {
 });
 window.addEventListener("pagehide", () => {
   active = false;
+  el("retry-init").hidden = true;
   generation++;
   ready = false;
   authenticated = false;

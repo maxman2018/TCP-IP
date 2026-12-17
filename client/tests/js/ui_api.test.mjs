@@ -252,3 +252,35 @@ test("malformed extra response fields and lone surrogate are rejected", async ()
     await assert.rejects(api.invoke("id" in data ? "chat/send" : "knowledge/search", {}), {code:"UI_RESPONSE"});
   }
 });
+
+import * as navigation from "../../static/js/workspace_nav.mjs";
+function control(href) {
+  const attrs = new Map([["href", href]]);
+  return {
+    getAttribute: name => attrs.get(name) ?? null,
+    setAttribute: (name, value) => attrs.set(name, value),
+    removeAttribute: name => attrs.delete(name)
+  };
+}
+test("formal fragment navigation selects exactly one known location", () => {
+  const links = [control("#overview"), control("#service-chat"), control("#service-password")];
+  const root = {querySelectorAll: () => links};
+  assert.equal(typeof navigation.syncAnchorNavigation, "function");
+  const selected = () => links.map(link => link.getAttribute("aria-current"));
+  navigation.syncAnchorNavigation(root, "");
+  assert.deepEqual(selected(), ["location", null, null]);
+  navigation.syncAnchorNavigation(root, "#service-chat");
+  assert.deepEqual(selected(), [null, "location", null]);
+  navigation.syncAnchorNavigation(root, "#main-content");
+  assert.deepEqual(selected(), [null, "location", null]);
+  navigation.syncAnchorNavigation(root, "#unknown");
+  assert.deepEqual(selected(), ["location", null, null]);
+});
+test("exclusive pressed controls switch persistently", () => {
+  const buttons = [control(""), control("")];
+  assert.equal(typeof navigation.setPressedChoice, "function");
+  navigation.setPressedChoice(buttons, buttons[0]);
+  assert.deepEqual(buttons.map(b => b.getAttribute("aria-pressed")), ["true", "false"]);
+  navigation.setPressedChoice(buttons, buttons[1]);
+  assert.deepEqual(buttons.map(b => b.getAttribute("aria-pressed")), ["false", "true"]);
+});

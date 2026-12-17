@@ -9,10 +9,14 @@
     <nav aria-label="百科分類">
       <h2>知識百科</h2>
       <ul>
-        <li><a href="{{ url_for('knowledge_catalog') }}"{% if not active_category and view == 'topics' and not query and not keyword %} aria-current="page"{% endif %}>全部條目</a></li>
+        <li><a href="{{ url_for('knowledge_catalog') }}"{% if not active_category %} aria-current="{{ 'page' if view == 'topics' and not article and not query and not keyword else 'location' }}"{% endif %}>全部條目</a></li>
         {% for key, name in categories.items() %}
-        <li><a href="{{ url_for('knowledge_catalog', category=key) }}"{% if active_category == key and not article and not query and not keyword and view == 'topics' %} aria-current="page"{% endif %}>{{ name }}</a></li>
+        <li><a href="{{ url_for('knowledge_catalog', category=key) }}"{% if active_category == key %} aria-current="{{ 'page' if view == 'topics' and not article and not query and not keyword else 'location' }}"{% endif %}>{{ name }}</a></li>
         {% endfor %}
+      </ul>
+    </nav>
+    <nav aria-label="百科索引">
+      <ul>
         <li><a href="{{ url_for('knowledge_catalog', view='terms', category=active_category) }}"{% if view == 'terms' %} aria-current="page"{% endif %}>字詞索引</a></li>
       </ul>
     </nav>
@@ -21,7 +25,9 @@
     <form class="wiki-search panel" action="{{ url_for('knowledge_catalog') }}" method="get">
       {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
       <label for="wiki-query">搜尋百科</label>
+      <p class="muted wiki-scope">搜尋範圍：{{ categories[active_category] if active_category else '全部條目' }}</p>
       <div class="inline-form"><input type="search" id="wiki-query" name="q" value="{{ query or '' }}" required maxlength="128" placeholder="例如 TCP、Socket、SQLite"><button type="submit">搜尋</button></div>
+      {% if query or keyword %}<a class="wiki-clear" href="{{ url_for('knowledge_catalog', category=active_category) }}">清除篩選</a>{% endif %}
     </form>
     {% if article %}
     <article class="panel wiki-article">

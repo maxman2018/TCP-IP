@@ -7,7 +7,10 @@
 {% block content %}
 <div class="notice">僅使用合成帳密 demo / demo 或自行建立的測試帳號。請勿輸入真實帳密或金鑰。</div>
 <noscript><p id="nojs-notice">此合成測試頁需要 JavaScript。未啟用時，所有操作保持停用；請啟用 JavaScript 後重新載入。請勿輸入真實帳密。</p></noscript>
-<p class="status-line" id="status" role="status" aria-live="polite">正在初始化</p>
+<div class="status-row">
+  <p class="status-line" id="status" role="status" aria-live="polite">正在初始化</p>
+  <button id="retry-init" class="secondary" type="button" hidden>重新連線</button>
+</div>
 {% include "simulation/auth.html" %}
 <div class="workspace" id="workspace-view" hidden>
   <aside class="sidebar panel">

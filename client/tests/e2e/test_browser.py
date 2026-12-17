@@ -137,12 +137,51 @@ class BrowserTest(unittest.TestCase):
             expect(page).to_have_url(base + "/dashboard")
             expect(page.get_by_text("你好，demo。")).to_be_visible()
             expect(page.get_by_role("button", name="尚未開放")).to_have_count(4)
+            page.locator('.sidebar-nav a[href="#service-knowledge"]').click()
+            expect(page.locator('.sidebar-nav a[href="#service-knowledge"]')).to_have_attribute(
+                "aria-current", "location")
+            expect(page.locator('.sidebar-nav a[aria-current]')).to_have_count(1)
             old = page.context.cookies()
             page.get_by_role("button", name="登出", exact=True).click()
             expect(page).to_have_url(base + "/login")
             page.context.add_cookies(old)
             page.goto(base + "/dashboard")
             expect(page).to_have_url(base + "/login")
+
+    def test_selection_feedback_and_initialization_retry(self):
+        """Recovery repeats only the session GET; active state follows selection."""
+        with running(simulation_environment) as base:
+            page = self.page(base)
+            methods = []
+
+            def intercept(route):
+                methods.append(route.request.method)
+                if len(methods) == 1:
+                    route.abort()
+                else:
+                    route.continue_()
+
+            page.route("**/sim/api/session", intercept)
+            page.goto(base + "/ui")
+            expect(page.locator("#status")).to_contain_text("初始化失敗")
+            expect(page.locator("#retry-init")).to_be_visible()
+            page.locator("#retry-init").click()
+            expect(page.locator("#login-form button")).to_be_enabled()
+            expect(page.locator("#retry-init")).to_be_hidden()
+            self.assertEqual(methods, ["GET", "GET"])
+            page.locator("#show-register").click()
+            expect(page.locator("#show-register")).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("#show-login")).to_have_attribute("aria-pressed", "false")
+            expect(page.locator("#show-register")).to_have_css("background-color", "rgb(80, 201, 220)")
+            page.locator("#theme-toggle").click()
+            expect(page.locator("#show-register")).to_have_css("background-color", "rgb(8, 110, 131)")
+            self.fill_auth(page, "login-form", "demo", "demo")
+            expect(page.locator("#status")).to_have_text("合成登入成功")
+            self.open_module(page, "chat")
+            expect(page.locator('.sidebar-nav a[href="#chat"]')).to_have_css(
+                "background-color", "rgb(8, 110, 131)")
+            self.open_module(page, "password-tools")
+            expect(page.locator('.sidebar-nav a[aria-current]')).to_have_count(1)
 
     def test_simulation_register_knowledge_password_and_reload(self):
         """窄視窗下透過真正 DOM 執行註冊、登入、查詢、密碼生成與重新載入。"""
@@ -219,11 +258,18 @@ class BrowserTest(unittest.TestCase):
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
             page.locator(".wiki-sidebar").get_by_role("link", name="TCP/IP 網路技術").click()
             expect(page.locator(".wiki-entries article")).to_have_count(4)
+            category = page.locator(".wiki-sidebar").get_by_role("link", name="TCP/IP 網路技術")
+            expect(category).to_have_attribute("aria-current", "page")
+            expect(page.locator(".wiki-scope")).to_contain_text("TCP/IP 網路技術")
             page.locator(".wiki-tabs").get_by_role("link", name="字詞索引").click()
+            expect(category).to_have_attribute("aria-current", "location")
+            expect(page.locator(".wiki-tabs").get_by_role("link", name="字詞索引")).to_have_attribute(
+                "aria-current", "page")
             page.locator(".wiki-index a").filter(has_text="UDP").click()
             expect(page.locator(".wiki-entries article")).to_have_count(1)
             page.locator(".wiki-entries h2 a").click()
             expect(page).to_have_url(base + "/ui/knowledge/tcpip-udp-001")
+            expect(category).to_have_attribute("aria-current", "location")
             expect(page.locator(".wiki-body")).to_contain_text("資料報")
             expect(page.get_by_role("heading", name="參考來源")).to_be_visible()
             page.locator(".wiki-section").first.get_by_role("link").first.click()
@@ -232,6 +278,8 @@ class BrowserTest(unittest.TestCase):
             page.locator("#wiki-query").fill("sqlite")
             page.get_by_role("button", name="搜尋", exact=True).click()
             expect(page.locator(".wiki-entries article")).to_have_count(2)
+            page.get_by_role("link", name="清除篩選").click()
+            expect(page.locator(".wiki-entries article")).to_have_count(8)
             page.locator("#theme-toggle").click()
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
@@ -262,7 +310,13 @@ class BrowserTest(unittest.TestCase):
             expect(b.locator("#chat-messages img")).to_have_count(0)
             self.assertIsNone(b.evaluate("window.__e2e_marker || null"))
             expect(b.locator("#chat-receive-state")).to_have_text("正在接收（合成）")
+            expect(b.locator("#poll-start")).to_have_attribute("aria-pressed", "true")
+            expect(b.locator("#poll-stop")).to_have_attribute("aria-pressed", "false")
+            b.locator("#poll-start").click()
+            expect(b.locator("#chat-messages li")).to_have_text(["demo： " + marker])
             b.locator("#poll-stop").click()
+            expect(b.locator("#poll-start")).to_have_attribute("aria-pressed", "false")
+            expect(b.locator("#poll-stop")).to_have_attribute("aria-pressed", "true")
             expect(b.locator("#chat-receive-state")).to_have_text("接收已停止")
             count = len(polls)
             # 負向測試：超過原 1.5 秒週期仍無下一筆請求。
@@ -351,6 +405,37 @@ class BrowserTest(unittest.TestCase):
             expect(page.locator("#password-result")).to_be_empty()
             self.expect_tools(page, True)
             self.assertEqual(sent, ["POST"])
+
+    def test_uncertain_post_recovery_only_get(self):
+        """A failed recovery GET can be retried without repeating the original operation."""
+        with running(simulation_environment) as base:
+            page = self.page(base)
+            self.sim_login(page, base)
+            self.open_module(page, "chat")
+            requests = []
+
+            def fail_send(route):
+                requests.append(route.request.method)
+                route.abort()
+
+            def fail_first_session(route):
+                requests.append(route.request.method)
+                if requests.count("GET") == 1:
+                    route.abort()
+                else:
+                    route.continue_()
+
+            page.route("**/sim/api/chat/send", fail_send)
+            page.route("**/sim/api/session", fail_first_session)
+            page.locator("#chat-message").fill("synthetic recovery")
+            page.locator("#chat-form button").click()
+            expect(page.locator("#retry-init")).to_be_visible()
+            expect(page.locator("#status")).to_contain_text("未重送原操作")
+            page.locator("#retry-init").click()
+            expect(page.locator("#status")).to_have_text(
+                "操作結果未確認：UI_NETWORK；未重送原操作；合成工作階段已登入")
+            self.expect_tools(page, True)
+            self.assertEqual(requests, ["POST", "GET", "GET"])
 
     def test_without_javascript_remains_disabled(self):
         """JS 未載入時不把測試帳密以 GET 傳送；原始表單 POST 僅拒絕。"""

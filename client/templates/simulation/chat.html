@@ -4,9 +4,9 @@
   <p class="muted">合成通訊展示。正式 TCP 聊天室須另行驗收。</p>
   <div class="chat-toolbar">
     <p id="chat-receive-state" class="receive-state" role="status">接收已停止</p>
-    <div class="button-row">
-    <button id="poll-start" class="secondary" type="button">開始接收</button>
-    <button id="poll-stop" class="secondary" type="button">停止接收</button>
+    <div class="button-row" role="group" aria-label="訊息接收">
+    <button id="poll-start" class="secondary" type="button" aria-pressed="false">開始接收</button>
+    <button id="poll-stop" class="secondary" type="button" aria-pressed="true">停止接收</button>
     </div>
   </div>
   <p class="muted tool-hint">合成短輪詢；離開聊天室會停止接收。最多呈現最近 100 筆已接收訊息。</p>

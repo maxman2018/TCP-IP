@@ -65,3 +65,17 @@ python -m client.knowledge_builder inspect --database client/knowledge/knowledge
 可用 SQLite 瀏覽器開啟該 DB 的 knowledge 表，記得只讀並不要提交生成物。所有輸出均使用小寫 .sqlite3，建議放在 client/knowledge/（client/.gitignore 已排除）。重建使用新檔名，例如 knowledge-v2.sqlite3，不自動覆寫或變更展示版固定快照。必要時 `--source <json>` 重複指定多個分片（最多64份、每份128 KiB、合計最多10000筆）；source 需嚴格 UTF-8 JSON、各筆 ID 跨分片唯一、來源 URL 合法。check/build 產出筆數、reviewed/draft、分類、各來源 SHA256；build 另含實際 DB SHA256。雜湊供重現比對，非簽章或真實性認證。inspect 僅顯示 reviewed，資料庫唯讀，不存在的 ID 或 draft 回 KB_NOT_FOUND。CLI 狀態 0 成功、2 輸入/I/O 或輸出已存在、3 未找到，參數錯誤由 argparse 處理。使用可信本機來源／輸出目錄；不接受上傳資料庫或任意路徑的網頁操作。
 
 本機 RED 新8項缺功能／輸出副檔名錯誤，GREEN 8項 + 既有46項回歸共54項 PASS、compileall PASS；實際 CLI check/build/inspect 成功（2種分類、單筆參考來源）。未在本機重跑完整 Flask/E2E（環境缺相依）；候選 CI 預期614 Python／平台。此輪不改 Preview 執行路徑、正式 Type2/Registry 或既有封裝產品。
+
+
+## KB-001-C 來源 CI 結案／KB-001-D 內容草稿（2026-12-18）
+
+固定 C 候選 fca483c4f34052f1f94fe0bf29251cfed58444cd；[QA](https://github.com/NLight41/TCP-IP_homework/actions/runs/50050225482)、[Audit](https://github.com/NLight41/TCP-IP_homework/actions/runs/50050225576)、[E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50050225393) 3/3 workflows、8/8 jobs SUCCESS（讀取 job 結論，未重讀 logs）。本機54測試為歷史收據，不宣稱本次重新完整 CI。
+
+新增 [draft-v2.json](draft-v2.json)：TLS 1.3、asyncio drain、SQLite URI 唯讀與 secrets 4筆，已對照 RFC 8446、Python 3.13 及 SQLite 官方文件；仍標記 draft，尚未獨立內容審閱，不改固定展示 seed 或自動展示草稿。離線合併 check/build PASS：12筆（TCP/IP 5、Python 7；8 reviewed、4 draft）。合併建置需指定兩來源，使用新輸出路徑：
+
+```powershell
+python -m client.knowledge_builder check --source client/knowledge/seed-v1.json --source client/knowledge/draft-v2.json
+python -m client.knowledge_builder build --source client/knowledge/seed-v1.json --source client/knowledge/draft-v2.json --output client/knowledge/knowledge-v2.sqlite3
+```
+
+下一步：逐條審閱後另行將通過內容納入正式版本，驗證查詢、百科索引、關聯及 frozen；本輪另有 Type2 Server 候選介面，見 [INTEGRATION_PRE_EF.md](../INTEGRATION_PRE_EF.md)，未安裝到 Server。

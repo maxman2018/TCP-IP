@@ -5,6 +5,36 @@ export function viewFromHash(hash) {
   return VIEWS.find(id => hash === "#" + id) || "overview";
 }
 
+function setCurrentLink(links, href, kind) {
+  for (const link of links) {
+    if (link.getAttribute("href") === href) link.setAttribute("aria-current", kind);
+    else link.removeAttribute("aria-current");
+  }
+}
+
+export function setPressedChoice(buttons, selected) {
+  for (const button of buttons)
+    button.setAttribute("aria-pressed", String(button === selected));
+}
+
+export function syncAnchorNavigation(root, hash) {
+  const links = [...root.querySelectorAll(".sidebar-nav a")];
+  if (!links.length) return;
+  if (hash === "#main-content" && links.some(link => link.getAttribute("aria-current"))) return;
+  const href = links.some(link => link.getAttribute("href") === hash)
+    ? hash : links[0].getAttribute("href");
+  setCurrentLink(links, href, "location");
+}
+
+if (typeof document !== "undefined") {
+  const root = document.querySelector("[data-anchor-navigation]");
+  if (root) {
+    const sync = () => syncAnchorNavigation(root, window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+  }
+}
+
 export function createWorkspaceNavigation(root, onLeave = () => {}) {
   const panels = new Map(VIEWS.map(id => [id, root.querySelector("#" + id)]));
   const links = [...root.querySelectorAll(".sidebar-nav a")];
@@ -16,11 +46,7 @@ export function createWorkspaceNavigation(root, onLeave = () => {}) {
     selected = next;
     if (previous !== next) onLeave(previous);
     for (const [id, panel] of panels) panel.hidden = id !== selected;
-    for (const link of links) {
-      if (link.getAttribute("href") === "#" + selected)
-        link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
+    setCurrentLink(links, "#" + selected, "page");
     if (focus) panels.get(selected).querySelector("h2")?.focus({preventScroll: true});
   }
 

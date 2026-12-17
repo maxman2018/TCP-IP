@@ -1,0 +1,38 @@
+[
+  {
+    "id": "tcpip-tls-001",
+    "category": "tcpip",
+    "question": "TLS 1.3 對 TCP 通訊提供哪些安全保障？",
+    "answer": "TLS 1.3 可在可靠且依序傳輸的串流上建立安全通道，提供對端驗證、傳輸內容的機密性及完整性。握手協商加密參數並建立金鑰，之後由紀錄協定保護傳輸內容。TLS 通道驗證不等同網站會員登入；應用程式仍須管理使用者身分與授權。",
+    "keywords": ["TLS", "TCP", "機密性", "完整性", "握手", "身分驗證"],
+    "sources": ["https://www.rfc-editor.org/rfc/rfc8446.html#section-1"],
+    "review_status": "draft"
+  },
+  {
+    "id": "python-asyncio-drain-001",
+    "category": "python",
+    "question": "asyncio StreamWriter.write() 後為何需要 await drain()？",
+    "answer": "write() 可能將資料暫存於寫入緩衝區，drain() 用於配合串流的流量控制，在緩衝區壓力過高時等待可繼續寫入。drain() 並不是遠端業務操作成功的確認；聊天程式仍需以應用層回應區分發送結果。",
+    "keywords": ["Python", "asyncio", "StreamWriter", "drain", "流量控制"],
+    "sources": ["https://docs.python.org/3.13/library/asyncio-stream.html#asyncio.StreamWriter.drain"],
+    "review_status": "draft"
+  },
+  {
+    "id": "python-sqlite-readonly-001",
+    "category": "python",
+    "question": "如何使用 SQLite URI 開啟唯讀資料庫？",
+    "answer": "SQLite 支援 URI 檔名，可使用 mode=ro 以唯讀方式開啟既有資料庫。Python sqlite3 使用 connect() 時必須啟用 URI 解析（uri=True）。唯讀模式適合知識庫快照查詢，但仍需由應用程式限制檔案來源與存取授權。",
+    "keywords": ["Python", "SQLite", "URI", "唯讀", "資料庫"],
+    "sources": ["https://sqlite.org/uri.html", "https://docs.python.org/3.13/library/sqlite3.html#sqlite3.connect"],
+    "review_status": "draft"
+  },
+  {
+    "id": "python-secrets-random-001",
+    "category": "python",
+    "question": "產生密碼或安全權杖為何要使用 secrets 而非 random？",
+    "answer": "Python secrets 模組使用作業系統的安全亂數來源，適用於密碼、驗證權杖等安全相關情境；一般 random 模組的預設偽亂數產生器主要為模擬用途。選擇安全亂數並不取代適當的長度、字元集合及安全保存措施。",
+    "keywords": ["Python", "secrets", "random", "密碼", "安全亂數"],
+    "sources": ["https://docs.python.org/3.13/library/secrets.html"],
+    "review_status": "draft"
+  }
+]

@@ -808,3 +808,10 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## KB-001-C｜離線 Knowledge Builder 候選（2026-12-17 Asia/Taipei）
 使用者批准 Store/Explorer/Builder 分工；新 knowledge_builder CLI check/build/inspect、strict JSON 每分片128KiB最多64份、跨分片ID唯一、create-only小寫.sqlite3、來源摘要及資料庫SHA256、reviewed/draft不自動改變、唯讀檢視。RED新8項缺功能及副檔名缺口，GREEN新8 + 既有46 =54本機PASS；compileall、實際CLI check/build/inspect PASS（seed8篇、類別各4）。本地缺Flask/完整repo，待全量CI（預期614 Python/平台）。不擴增內容、不改shared/Registry/Preview runtime/lock/CI、不重新打包。詳見 knowledge/README.md。
+
+
+## 2026-12-18｜UI-006-A／INT-001-PRE-E/F／KB-001-D（候選）
+- 父固定 fca483c4f34052f1f94fe0bf29251cfed58444cd；KB-001-C workflow IDs 50050225482、50050225576、50050225393：3/3 workflows、8/8 jobs SUCCESS（job 結論，未重讀原始 logs）。共同 main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 保持唯讀。
+- UI：明暗模式選取實色反白、ARIA current/pressed、百科範圍與清除篩選、聊天室重複開始不清空、有界接收與底部跟隨，初始化失敗只手動 GET session、不重送交易。新增2項真瀏覽器測試、既有測試加強；Node RED 2項新功能缺失後 GREEN 全19項；Python 語法檢查 PASS；本機缺 Flask/瀏覽器未執行 E2E，待 CI。
+- INT：新增 Type3 有界 TCP NDJSON 分帧、分類與歷史/訊息驗證；Type2 Server-side 提議介面固定 SQLite 快照、授權 gate、reviewed-only 與回應大小限制。9項候選測試 PASS；與既有知識、會員、Type4 合計49 Python PASS；未連正式 Server，不修改 Registry，後端修正清單及共同驗收見 INTEGRATION_PRE_EF.md。
+- Knowledge：官方來源對照後撰寫4筆草稿；合併 check/build 12筆（8 reviewed、4 draft），不替換穩定 seed，內容獨立複核後再發布。新增 Preview package workflow 的 static/template/seed 觸發；正式 EXE、實機人工驗收與共同路由/TLS/MySQL 仍未完成。

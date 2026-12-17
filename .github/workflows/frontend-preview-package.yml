@@ -4,6 +4,9 @@ on:
   push:
     branches: [dev/frontend]
     paths:
+      - 'client/static/**'
+      - 'client/templates/**'
+      - 'client/knowledge/seed-v1.json'
       - 'client/preview_entry.py'
       - 'client/preview_smoke.py'
       - 'client/sim_demo.py'

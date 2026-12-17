@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% from "components/sidebar.html" import workspace_nav %}
 {% block title %}控制台 | TCP/IP Workstation{% endblock %}
+{% block head %}<script type="module" src="{{ url_for('static', filename='js/workspace_nav.mjs') }}"></script>{% endblock %}
 {% block content %}
-<div class="workspace">
+<div class="workspace" data-anchor-navigation>
   <aside class="sidebar panel">
     {{ workspace_nav([('overview', '工作站總覽'), ('service-knowledge', '知識查詢'), ('service-chat', '即時聊天'), ('service-password', '密碼工具'), ('service-auth', '帳號管理')]) }}
     <div class="sidebar-account">
