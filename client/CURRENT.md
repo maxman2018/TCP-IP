@@ -30,6 +30,7 @@
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | Type1/4 已有後端實作，但 TCP Session/TLS/DB/封包未核定；Type2/3 placeholder |
 | BACKEND-REVIEW-20261217 | READ_ONLY_REVIEW_WITH_LIMITED_ISOLATED_OBSERVATIONS | [路線](BACKEND_REVIEW_20261217.md)：25 項隔離觀測（含缺陷） |
 | INT-001-PRE-B / KB-001-A | PASS_LIMITED_SOURCE_CI | 固定 cc2d282：雙平台578 Python/17 JS、28 E2E；[持續 TLS／Session](INTEGRATION_PRE_B.md) ＋ [SQLite 知識資產](knowledge/README.md)；正式整合未核定 |
+| INT-001-PRE-C | CANDIDATE_PENDING_CI | [Type1 連線式會員適配](INTEGRATION_PRE_C.md)：新增9項本機及23項既有回歸 PASS；正式路由與共同 server 不變 |
 
 A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126351)、[Audit 49864126379](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126379)、[E2E 49864126478](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126478) 全 SUCCESS；515 Python、17 JS（各平台）、28 E2E、coverage 92.09%、Ruff 0、Bandit LOW 5、部署依賴弱點 0；原先失敗及未證實根因見 [PKG_001.md](PKG_001.md)。B 固定候選 [QA 49870177729](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177729)、[Audit 49870177695](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177695)、[E2E 49870177824](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177824) SUCCESS；530 Python / 17 JS 各平台、28 E2E、coverage 88.32%（controller 92.44%，GUI 7.24%）、Ruff 0、Bandit LOW 5、部署依賴漏洞 0。原生 Tk 桌面未實測；不代表 frozen 或正式准入。
 
