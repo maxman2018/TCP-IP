@@ -16,6 +16,15 @@ EXPECTED = frozenset((*ROOTS, "altgraph", "pefile", "pyinstaller-hooks-contrib",
                       "pywin32-ctypes", "setuptools"))
 
 
+def observed_inventory(rows):
+    """Sanitize bounded public wheel identities before recording diagnostics."""
+    if len(rows) > 32 or any(len(name) > 80 or len(row["version"]) > 80
+                             or len(row["wheel"]) > 200 for name, row in rows.items()):
+        raise ValueError("wheel inventory diagnostic limit")
+    return {name: {"version": row["version"], "wheel": row["wheel"]}
+            for name, row in sorted(rows.items())}
+
+
 def validate_inventory(rows):
     """Require an explicit reviewed dependency set and the exact Windows wheel."""
     if set(rows) != EXPECTED:
@@ -40,6 +49,7 @@ def verify_host():
 
 def acquire(output):
     """Download binary wheels only, inventory without extraction or installation."""
+    print("PREVIEW_BUILDER_STAGE HOST", flush=True)
     verify_host()
     # An absent dedicated output directory is required; do not overwrite evidence.
     output.mkdir(parents=False, exist_ok=False)
@@ -47,17 +57,24 @@ def acquire(output):
         root = Path(work)
         venv, wheels = root / "venv", root / "wheels"
         wheels.mkdir()
+        print("PREVIEW_BUILDER_STAGE VENV", flush=True)
         run([sys.executable, "-m", "venv", str(venv)], 90)
         pip = [str(venv / "Scripts/python.exe"), "-m", "pip"]
+        print("PREVIEW_BUILDER_STAGE BOOTSTRAP", flush=True)
         installed = json.loads(run([*pip, "list", "--format=json"], 30, capture=True))
         if len(installed) != 1 or installed[0]["name"].lower() != "pip":
             raise ValueError("unexpected bootstrap packages")
         # Reuse D2's sanitized environment. No sdist or arbitrary index, no
         # install, import, subprocess invocation of downloaded distributions.
+        print("PREVIEW_BUILDER_STAGE DOWNLOAD", flush=True)
         run([*pip, "download", "--no-cache-dir", "--only-binary=:all:",
              "--index-url", "https://pypi.org/simple", "--dest", str(wheels),
              *(f"{k}=={v}" for k, v in sorted(ROOTS.items()))], 240)
+        print("PREVIEW_BUILDER_STAGE INVENTORY", flush=True)
         rows = wheel_inventory(wheels)
+        print("PREVIEW_BUILDER_OBSERVED " + json.dumps(observed_inventory(rows), sort_keys=True),
+              flush=True)
+        print("PREVIEW_BUILDER_STAGE VALIDATE", flush=True)
         lock = validate_inventory(rows)
         path = output / "builder.lock"
         path.write_text(lock, encoding="utf-8", newline="\n")
