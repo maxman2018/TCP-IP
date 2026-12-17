@@ -1,13 +1,13 @@
 """Real source-host loopback lifecycle; preflight identity is mocked only."""
 from contextlib import contextmanager
 import socket
-from threading import enumerate as threads
+from threading import Event, enumerate as threads
 from time import monotonic, sleep
 import unittest
 from unittest.mock import patch
 
 from client import preview_controller as pc
-from client.demo_launcher import probe_health
+from client.demo_launcher import probe_health, serving
 from client.sim_demo import simulation_environment
 
 
@@ -57,3 +57,24 @@ class PreviewIntegrationTest(unittest.TestCase):
         self.assertEqual(len(owned), 2)
         self.assertEqual({thread for thread in threads() if thread.name in
                           ("simulation-tls-backend", "demo-launcher-http", "preview-owner")}, before)
+
+    def test_health_remains_responsive_with_idle_browser_connection(self):
+        # Real accepted TCP connection without HTTP bytes: browsers can preconnect.
+        # No business request, session, or backend failure is required.
+        with simulation_environment(0) as (http, _directory):
+            accepted = Event()
+            original = http.get_request
+
+            def observe_accept():
+                connection, address = original()
+                accepted.set()
+                return connection, address
+
+            with serving(http):
+                self.assertTrue(probe_health(http.server_port))
+                with patch.object(http, "get_request", side_effect=observe_accept):
+                    with socket.create_connection(("127.0.0.1", http.server_port), timeout=2):
+                        self.assertTrue(accepted.wait(2), "idle local connection not accepted")
+                        self.assertTrue(probe_health(http.server_port),
+                                        "idle browser connection starved independent health request")
+                self.assertTrue(probe_health(http.server_port))
