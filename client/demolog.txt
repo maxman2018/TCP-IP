@@ -729,3 +729,7 @@ R1只改測試fixture先resolve(strict=True)，有限成功斷言附安全checks
 
 ## PKG-001-B｜固定候選 source CI 驗收（2026-12-17 Asia/Taipei）
 固定候選 44eafe60b57b98821edebe75d8d1bb4670d5e326，新舊兩平台原始QA及Audit皆530 Python，17 JS各平台，四組Browser E2E共28；QA 49870177729、Audit 49870177695、E2E 49870177824全SUCCESS。Audit job 153677983314/153677984136：coverage 88.3167%、Ruff 0、Bandit LOW 5（新Preview模組無Bandit發現）、部署依賴漏洞0；controller 92.44%、GUI 7.24%，整體較A-R1 92.09%下降3.77百分點，因原生Tk桌面程式尚未實際操作覆蓋，不以headless模擬代替。真實source loopback重複啟停測試兩個平台PASS，實際Windows GUI繪製／原生瀏覽器／Frozen EXE及乾淨環境仍未驗收。PASS_LIMITED_SOURCE_CI；下一步PKG-001-C固定建置工具鏈、metadata及資源、Windows x64 onedir與實際Frozen smoke，之後D集中人工驗收。共同main及正式准入不變。
+
+
+## PKG-001-C1｜Windows 封裝工具鎖定候選（2026-12-17 Asia/Taipei）
+B 固定產品 44eafe60b57b98821edebe75d8d1bb4670d5e326 與後續文件父版本 87865f24e57a2d9b43410d83e093e0b40b9352b5 的 QA/Audit/E2E 均 SUCCESS（文件版本僅核對工作流結論）。C1 固定 CPython 3.13.17 Windows x64、PyInstaller 6.22.3 與 packaging 26.4；新增獨立 builder-lock workflow，從 PyPI 下載 binary wheels（不安裝、不執行已下載套件、不建置 EXE）；以既有 D2 wheel metadata/hash 工具核對明示七個依賴、Windows amd64 bootloader wheel 與根版本，輸出 builder.lock、receipt.json。C1 為初次量測鎖候選，不代表來源簽章或依賴安全認證；取得實際雜湊後才固定鎖、離線重建及 C2 frozen smoke。原 test.lock、Runtime、正式 registry、共同 protocol 與 main 不改；本地 CPython 3.13 六項 policy tests PASS，Windows acquisition 等待 CI。SQLite/知識庫討論尚未進入實作。
