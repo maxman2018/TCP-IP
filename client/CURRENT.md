@@ -7,7 +7,7 @@
 | 項目 | 版本／狀態 |
 |---|---|
 | 開發分支 | dev/frontend；PKG-001-B 固定受測 `44eafe60b57b98821edebe75d8d1bb4670d5e326` |
-| 共同後端 main（唯讀） | `fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5` |
+| 共同後端 main（最新唯讀審查） | `c5f688e2185996ff16938bdda41580f67ad679bd`；前端共同檔仍為歷史快照，未同步 runtime |
 | GUI 固定受測產品 | `977de04e62281df897676f914f7d2a2241808ea7`；UI-005-C PASS_LIMITED |
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
 | 舊版實機驗收 | LOCAL-004-A CLOSED_LIMITED_WITH_FINDINGS；`fc2c6f7676f5e5e821ed538a531fb4152a4df99f`，非新版 GUI |
@@ -27,7 +27,8 @@
 | PKG-001-D | R2A_READY_FOR_RETEST | C2-R1 人工 P05 FAIL 保留；R2A [新版驗收指南](PREVIEW_ACCEPTANCE.md) |
 | PKG-001-D-R2A | PASS_LIMITED_FROZEN_SMOKE | 固定新版 0c1b990c；已重打包，使用者聊天複測待執行 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
-| INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |
+| INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | Type1/4 已有後端實作，但 TCP Session/TLS/DB/封包未核定；Type2/3 placeholder |
+| BACKEND-REVIEW-20261217 | READ_ONLY_REVIEW_WITH_LIMITED_ISOLATED_OBSERVATIONS | [路線提案](BACKEND_REVIEW_20261217.md)：25 項隔離觀測（含缺陷），INT-PRE-B、KB-001-A 待批准 |
 
 A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126351)、[Audit 49864126379](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126379)、[E2E 49864126478](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126478) 全 SUCCESS；515 Python、17 JS（各平台）、28 E2E、coverage 92.09%、Ruff 0、Bandit LOW 5、部署依賴弱點 0；原先失敗及未證實根因見 [PKG_001.md](PKG_001.md)。B 固定候選 [QA 49870177729](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177729)、[Audit 49870177695](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177695)、[E2E 49870177824](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177824) SUCCESS；530 Python / 17 JS 各平台、28 E2E、coverage 88.32%（controller 92.44%，GUI 7.24%）、Ruff 0、Bandit LOW 5、部署依賴漏洞 0。原生 Tk 桌面未實測；不代表 frozen 或正式准入。
 
@@ -35,7 +36,7 @@ A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/a
 
 - 期末展示目標 2026-12-24；12/18、12/20 僅協調目標。EXE 為必要交付，不草率結案。簡報同學使用隔離合成 Preview；正式版須另行整合與驗收。
 - 原生啟動器需兼顧一般組員與老師：簡單啟停、真實服務狀態／埠／健康、可展開唯讀技術診斷；不得虛構 Online。無 LOCP 強制相依。
-- 目前正式 registry：auth/login available（既有相容基準，非新後端准入）、auth/logout local_only；auth/register、knowledge/search、chat/send、chat/poll、password/generate pending_contract。共同後端的連線型 Session 與既有單次 TCP 傳輸不相容，尚待共同核定；Type2/3/4 placeholder，Type4 草稿未准入。
+- 目前正式 registry：auth/login available（既有相容基準，非新後端准入）、auth/logout local_only；auth/register、knowledge/search、chat/send、chat/poll、password/generate pending_contract。共同後端的連線型 Session 與既有單次 TCP 傳輸不相容，尚待共同核定；Type2/3 placeholder，Type4 已接入六種加密工具 action（仍缺 password generation），未准入。
 - 技術債最後記錄：BLOCKED 4、OPEN 1、IN_PROGRESS 0、DEFERRED 5、MITIGATED 7、RESOLVED 0；TD-001～004 BLOCKED、TD-013 OPEN。SEC-GATE 未完成，禁止公開部署；CTF/JUDGE 延後。
 - 僅修改自有前端範圍，main、server、common 及共同 protocol 唯讀；固定 SHA、保留原始驗收與失敗紀錄，不以合成測試代替正式功能。
 
