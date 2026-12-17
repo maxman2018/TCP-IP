@@ -24,8 +24,8 @@
 | PKG-001-C1 | LOCK_CANDIDATE_VERIFIED | R2 Windows七wheel實測雜湊，重建鎖SHA相符 |
 | PKG-001-C2-R1 | **PASS_LIMITED_FROZEN_SMOKE** | Windows EXE ZIP 已產出（固定 source `49f7d3b6a3fa07e896aacbee1c90a2a91be78900`）；GUI/乾淨電腦待D |
 | D3-CRYPTO-R1 | PASS_LIMITED_REBUILD | 49991221933 兩平台十份鎖雜湊核對一致；待封裝稽核 |
-| PKG-001-D | BLOCKED_WITH_FINDINGS | C2-R1 人工 P05 FAIL（UI_NETWORK／HEALTH FAIL）；其他項目待完整驗收 |
-| PKG-001-D-R2 | CANDIDATE_PENDING_CI | RED 雙平台重現 idle socket 阻塞 health；有容量上限HTTP與chat smoke修復候選，重打包待驗 |
+| PKG-001-D | R2A_READY_FOR_RETEST | C2-R1 人工 P05 FAIL 保留；R2A [新版驗收指南](PREVIEW_ACCEPTANCE.md) |
+| PKG-001-D-R2A | PASS_LIMITED_FROZEN_SMOKE | 固定新版 0c1b990c；已重打包，使用者聊天複測待執行 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | 分批正式契約、TCP 連線所有權、MySQL、正式封裝 |
 

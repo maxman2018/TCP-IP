@@ -125,3 +125,7 @@ python -m client.demo_launcher --port 5001
 
 ## PKG-001-C2-R1｜現行簡報組員操作入口
 已成功建立固定 Windows x64 Preview EXE；[下載與簡易操作、人工驗收指南](PREVIEW_ACCEPTANCE.md)。不需安裝 Python、Git 或 MySQL；合成模式，人工視覺、乾淨環境及截圖仍 NOT_RUN。第4節舊固定UI證據保留為歷史；新版 product source 49f7d3b6a3fa07e896aacbee1c90a2a91be78900，Windows/Linux各553 Python、17 JS、28 E2E，coverage86.39%、Ruff0、Bandit LOW6，build source及frozen smoke通過。第6節歷史source入口不再建議用D2鎖，改依PREVIEW_ACCEPTANCE.md使用新版可攜式EXE。
+
+
+## R2A 封裝更新
+C2-R1實機聊天回報P05 FAIL；R2A修復有界HTTP及延長chat smoke，固定成品已上傳，請改採[現行人工驗收指南](PREVIEW_ACCEPTANCE.md)下載及複測，不使用舊ZIP。仍為合成展示，無正式Server／MySQL准入。

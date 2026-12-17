@@ -1,9 +1,17 @@
 # PKG-001-D / UI-005-D｜Windows Preview 人工驗收與組員使用指南
 
-日期：2026-12-17 Asia/Taipei；狀態：BLOCKED_WITH_FINDINGS；使用者 C2-R1 實機聊天失敗（P05 FAIL），其他未確認項目保持 NOT_RUN／部分觀測。舊固定ZIP保留證據，R2重建後更新入口。
+日期：2026-12-17 Asia/Taipei；狀態：R2A_READY_FOR_RETEST；C2-R1 舊實機 P05 FAIL 保留，R2A 人工項目 NOT_RUN。
 此文件只適用 **合成 Preview**，不是正式 Server / MySQL / 課程正式部署。
 
-## 1. 固定交付物
+## 0. 現行 R2A（請下載此版本）
+
+- [下載新版 Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/49995954232/artifacts/17089716905)（固定 source `0c1b990c9ab50781d934b3e89e53fde8f3a6cd85`）。
+- 內層 ZIP SHA-256：`43b0118da84c00c8074127ed07cf57a4332de1bd2a1f2472e13624110ad5adec`；大小 20444950 bytes。
+- 已通過CI實際Frozen聊天及idle socket、容量與資源清理回歸；未簽章；新實機待複測。
+- 解壓至**新資料夾**，不混合舊版 `_internal`。開啟聊天接收至少30秒，傳送固定合成訊息，確認不回登入、持續本機HTTP就緒、登出/停止/重啟正常。若仍失敗，請回報面板唯讀診斷固定代碼及瀏覽器錯誤，不送帳密或Token。
+- 第2、3節操作同樣適用R2A，核對本節新 digest 而非歷史digest。
+
+## 1. 歷史 C2-R1 固定交付物（非現行下載）
 
 - 產品 source SHA：`49f7d3b6a3fa07e896aacbee1c90a2a91be78900`
 - CI：[Windows Package run 49991915676](https://github.com/NLight41/TCP-IP_homework/actions/runs/49991915676)，job 154097356809，成功。
