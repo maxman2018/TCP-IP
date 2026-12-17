@@ -28,7 +28,8 @@
 | PKG-001-D-R2A | PASS_LIMITED_FROZEN_SMOKE | 固定新版 0c1b990c；已重打包，使用者聊天複測待執行 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | Type1/4 已有後端實作，但 TCP Session/TLS/DB/封包未核定；Type2/3 placeholder |
-| BACKEND-REVIEW-20261217 | READ_ONLY_REVIEW_WITH_LIMITED_ISOLATED_OBSERVATIONS | [路線提案](BACKEND_REVIEW_20261217.md)：25 項隔離觀測（含缺陷），INT-PRE-B、KB-001-A 待批准 |
+| BACKEND-REVIEW-20261217 | READ_ONLY_REVIEW_WITH_LIMITED_ISOLATED_OBSERVATIONS | [路線](BACKEND_REVIEW_20261217.md)：25 項隔離觀測（含缺陷） |
+| INT-001-PRE-B / KB-001-A | CANDIDATE_PENDING_CI | [持續 TLS／Session](INTEGRATION_PRE_B.md) ＋ [SQLite 知識資產](knowledge/README.md)；23 項本機隔離測試；正式整合未核定 |
 
 A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126351)、[Audit 49864126379](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126379)、[E2E 49864126478](https://github.com/NLight41/TCP-IP_homework/actions/runs/49864126478) 全 SUCCESS；515 Python、17 JS（各平台）、28 E2E、coverage 92.09%、Ruff 0、Bandit LOW 5、部署依賴弱點 0；原先失敗及未證實根因見 [PKG_001.md](PKG_001.md)。B 固定候選 [QA 49870177729](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177729)、[Audit 49870177695](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177695)、[E2E 49870177824](https://github.com/NLight41/TCP-IP_homework/actions/runs/49870177824) SUCCESS；530 Python / 17 JS 各平台、28 E2E、coverage 88.32%（controller 92.44%，GUI 7.24%）、Ruff 0、Bandit LOW 5、部署依賴漏洞 0。原生 Tk 桌面未實測；不代表 frozen 或正式准入。
 
@@ -36,6 +37,7 @@ A-R1 固定候選 [QA 49864126351](https://github.com/NLight41/TCP-IP_homework/a
 
 - 期末展示目標 2026-12-24；12/18、12/20 僅協調目標。EXE 為必要交付，不草率結案。簡報同學使用隔離合成 Preview；正式版須另行整合與驗收。
 - 原生啟動器需兼顧一般組員與老師：簡單啟停、真實服務狀態／埠／健康、可展開唯讀技術診斷；不得虛構 Online。無 LOCP 強制相依。
+- 2026-12-17 分工澄清：TLS 由我方開發；同儕 MySQL 已接入 server/auth（schema、權限、秘密與實機聯合驗收仍待），知識資料由我方以獨立 SQLite 建置。新資產未接入正式 Gateway。
 - 目前正式 registry：auth/login available（既有相容基準，非新後端准入）、auth/logout local_only；auth/register、knowledge/search、chat/send、chat/poll、password/generate pending_contract。共同後端的連線型 Session 與既有單次 TCP 傳輸不相容，尚待共同核定；Type2/3 placeholder，Type4 已接入六種加密工具 action（仍缺 password generation），未准入。
 - 技術債最後記錄：BLOCKED 4、OPEN 1、IN_PROGRESS 0、DEFERRED 5、MITIGATED 7、RESOLVED 0；TD-001～004 BLOCKED、TD-013 OPEN。SEC-GATE 未完成，禁止公開部署；CTF/JUDGE 延後。
 - 僅修改自有前端範圍，main、server、common 及共同 protocol 唯讀；固定 SHA、保留原始驗收與失敗紀錄，不以合成測試代替正式功能。

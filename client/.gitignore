@@ -11,3 +11,9 @@ __pycache__/
 
 # QA-002：本機產出的品質基準與覆蓋率不提交。
 .qa-reports/
+
+# KB-001-A：SQLite 可重建資料庫，不提交生成物。
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
