@@ -18,7 +18,7 @@ from cogs.crypto import handle_crypto_request
 async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
     """根據JSON三層信封的type 與action分派請求給對應模組"""
     if not isinstance(payload,dict):
-        return {"type":0,"ok":False,"msg":"封包格式錯誤，必須為JSON物件!!!"}
+        return {"type":0,"ok":False,"msg":"package reject，must be JSON fromat!!!"}
     
     req_type = payload.get("type")
     
@@ -39,7 +39,7 @@ async def route_request(payload:dict,pool:aiomysql.Pool,session:dict)->dict:
             
         return{"type":1,**res}
     if session.get("uuid") is None:
-        return {"type": req_type or 0, "ok": False, "msg": "尚未登入，拒絕存取"}
+        return {"type": req_type or 0, "ok": False, "msg": "Not logged in, access denied"}
     if req_type == 2:
         return {"type":2,"ok":False,"msg":"TCP/IP knowledge base is developing"}
     if req_type == 3 :
@@ -56,7 +56,7 @@ async def handle_client(
 )-> None:
     addr = writer.get_extra_info("peername")
     session ={"uuid":None,"account":None}
-    print(f"[連線建立]{addr}")
+    print(f"[connected]{addr}")
     try:
         while True:
             payload = await async_recv_json(reader)
