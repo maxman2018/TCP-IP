@@ -53,7 +53,7 @@ class UiContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.get_data(as_text=True)
         for id_ in ("login-form", "register-form", "logout", "knowledge-form", "chat-form",
-                    "poll-start", "poll-stop", "password-form", "tools"):
+                    "poll-start", "poll-stop", "password-form", "crypto-form", "tools"):
             self.assertIn('id="' + id_ + '"', body)
         self.assertIn('src="/static/js/sim_ui.mjs"', body)
         self.assertIn('id="workspace-view" hidden', body)
@@ -75,7 +75,7 @@ class UiContractTest(unittest.TestCase):
                 self.assertEqual(asset.mimetype, "text/javascript")
         self.assertIn('<noscript><p id="nojs-notice">', body)
         self.assertIn("所有操作保持停用", body)
-        self.assertEqual(body.count('method="post" action="/ui"'), 5)
+        self.assertEqual(body.count('method="post" action="/ui"'), 6)
         self.assertEqual(web.post("/ui", data={"account": "synthetic"}).status_code, 405)
         self.assertEqual(web.get("/ui_source/README.md").status_code, 404)
         adapter.invoke.assert_not_called()

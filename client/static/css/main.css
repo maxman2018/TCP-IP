@@ -198,3 +198,16 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border);
 .wiki-sidebar nav + nav { border-top: 1px solid var(--border); margin-top: .8rem; padding-top: .65rem; }
 .wiki-scope { margin: 0 0 .5rem; font-size: .875rem; }
 .wiki-clear { display: inline-block; margin-top: .5rem; }
+
+
+/* Type4 workspace: native controls, stable width in both themes. */
+#crypto-form select, #crypto-form textarea, #crypto-result {
+  display: block; width: 100%; max-width: 100%; min-width: 0;
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: .4rem; padding: .65rem;
+}
+#crypto-form textarea, #crypto-result { resize: vertical; overflow-wrap: anywhere; }
+#crypto-form select:focus-visible, #crypto-form textarea:focus-visible,
+#crypto-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#crypto-form > div { margin-bottom: .75rem; }
+#crypto-result { margin-bottom: .65rem; }

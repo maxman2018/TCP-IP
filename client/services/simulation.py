@@ -4,7 +4,7 @@
 只使用合成帳號；所有資料於程序結束消失。沒有 MySQL 或外部網路存取。
 """
 from collections import deque
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 import secrets
 import string
 from time import monotonic
@@ -13,6 +13,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from .registry import get_operation
 from ..knowledge_preview import SnapshotUnavailable, search_preview
+from ..crypto_contract import CRYPTO_ACTIONS
+from ..crypto_preview import CryptoDenied, invoke_crypto
 from security_transport.demo_auth import DEMO_ACCOUNT, DEMO_PASSWORD
 
 
@@ -47,6 +49,7 @@ class SimulationState:
         # Preview supplies its same SQLite snapshot to search and the wiki.
         self._knowledge_path = knowledge_path
         self._lock = Lock()
+        self._crypto_slots = BoundedSemaphore(2)
         self._users = {DEMO_ACCOUNT: generate_password_hash(DEMO_PASSWORD)}
         self._sessions = {}
         self._messages = deque(maxlen=100)
@@ -95,6 +98,25 @@ class SimulationState:
 
     def invoke(self, service, operation, arguments, *, token=None):
         """本機內部測試介面；服務與操作名稱不是正式 Server 封包。"""
+        if service == "password" and isinstance(operation, str) and operation in CRYPTO_ACTIONS:
+            # Authorization remains server-side. Do not hold the shared state
+            # lock while PBKDF2 runs; cap concurrent expensive operations.
+            with self._lock:
+                self._principal(token)
+            if not self._crypto_slots.acquire(blocking=False):
+                raise SimulationError("SIM_CAPACITY")
+            try:
+                try:
+                    result = invoke_crypto(operation, arguments)
+                except ValueError:
+                    raise SimulationError("SIM_INPUT") from None
+                except CryptoDenied:
+                    raise SimulationError("SIM_CRYPTO_DENIED") from None
+                with self._lock:
+                    self._principal(token)
+                return result
+            finally:
+                self._crypto_slots.release()
         if get_operation(service, operation) is None:
             raise SimulationError("SIM_UNKNOWN")
         if service == "auth" and operation in ("register", "login"):

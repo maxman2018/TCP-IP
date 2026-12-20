@@ -26,6 +26,8 @@ def _accepted(reply):
             or reply["type"] != 1 or type(reply.get("ok")) is not bool):
         raise BackendError("會員服務回應格式不相容。", code="PROTO_LOGIN")
     if not reply["ok"]:
+        if reply.get("code") == "DB_UNAVAILABLE":
+            raise BackendError("會員資料庫暫時無法使用。", code="DB_UNAVAILABLE")
         return False
     value = reply.get("uuid")
     try:

@@ -341,3 +341,21 @@ test("SQLite search validates stable IDs and explicit overflow", async () => {
   data = {items:[item], has_more:"true"};
   await assert.rejects(api.invoke("knowledge/search", {query:"TLS"}), {code:"UI_RESPONSE"});
 });
+
+test("crypto response shapes reject weak mode, malformed envelope and rule score", async () => {
+  let payload = ok({});
+  const api = new UiApi("simulation", async path =>
+    path.endsWith("/session") ? reply(session()) : reply(payload));
+  await api.session();
+  const args = {plaintext:"x", password:"synthetic", mode:"gcm"};
+  const envelope = {mode:"gcm", salt:"ab".repeat(16), nonce:"cd".repeat(12),
+    ciphertext:"ef", tag:"12".repeat(16)};
+  payload = ok({data:envelope});
+  assert.deepEqual(await api.invoke("password/encrypt", args), {data:envelope});
+  payload = ok({data:{...envelope, tag:"bad"}});
+  await assert.rejects(api.invoke("password/encrypt", args), {code:"UI_RESPONSE"});
+  payload = ok({data:{...envelope, mode:"ecb"}});
+  await assert.rejects(api.invoke("password/encrypt", args), {code:"UI_RESPONSE"});
+  payload = ok({details:{uppercase:true, lowercase:true, length_8:true, digit:false}, score:4, strong:true});
+  await assert.rejects(api.invoke("password/check_strength",{password:"Synthetic"}), {code:"UI_RESPONSE"});
+});

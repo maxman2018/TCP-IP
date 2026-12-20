@@ -253,6 +253,36 @@ class EndToEndTest(unittest.TestCase):
                 self.assertFalse(thread.is_alive())
         self.assertFalse(directory.exists())
 
+    def test_crypto_operations_preserve_session_on_business_denial(self):
+        with simulation_environment(0) as (http, _):
+            thread = threading.Thread(target=http.serve_forever, kwargs={"poll_interval": 0.05})
+            thread.start()
+            try:
+                a = HttpClient(f"http://127.0.0.1:{http.server_port}")
+                self.assertEqual(a.call("password/hash", {"text": "x", "algo": "sha256"})[0], 401)
+                self.assertEqual(a.login("demo", "demo"), 200)
+                text, secret = "合成 TCP/IP", "Synthetic-1"
+                for mode in ("gcm", "cbc"):
+                    status, result = a.call("password/encrypt", {"plaintext": text,
+                                                                 "password": secret, "mode": mode})
+                    self.assertEqual(status, 200)
+                    data = json.dumps(result["data"]["data"])
+                    self.assertEqual(a.call("password/decrypt", {"data": data, "password": secret})[1]["data"],
+                                     {"plaintext": text})
+                    status, result = a.call("password/decrypt", {"data": data, "password": "wrong"})
+                    self.assertEqual(status, 400)
+                    self.assertEqual(result["error"], "SIM_CRYPTO_DENIED")
+                    self.assertTrue(a.call("session")[1]["authenticated"])
+                self.assertEqual(len(a.call("password/hash", {"text": text, "algo": "sha256"})[1]["data"]["digest"]), 64)
+                encoded = a.call("password/base64_encode", {"text": text})[1]["data"]["result"]
+                self.assertEqual(a.call("password/base64_decode", {"text": encoded})[1]["data"]["result"], text)
+                self.assertEqual(a.call("password/check_strength", {"password": secret})[1]["data"]["score"], 4)
+                self.assertEqual(a.call("auth/logout", {})[0], 200)
+            finally:
+                http.shutdown()
+                thread.join(5)
+                self.assertFalse(thread.is_alive())
+
     def test_all_services_two_clients_and_cleanup(self):
         with simulation_environment(0) as (http, directory):
             thread = threading.Thread(target=http.serve_forever, kwargs={"poll_interval": 0.05})

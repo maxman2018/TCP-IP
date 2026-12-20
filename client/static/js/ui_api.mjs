@@ -1,7 +1,8 @@
 /** WEB-004 / TDR-001-B2：同源功能適配器、期限、工作階段世代及回應驗證。 */
 const OPERATIONS = new Set([
   "auth/register", "auth/login", "auth/logout", "knowledge/search",
-  "chat/send", "chat/poll", "password/generate"
+  "chat/send", "chat/poll", "password/generate", "password/encrypt", "password/decrypt",
+  "password/hash", "password/base64_encode", "password/base64_decode", "password/check_strength"
 ]);
 
 export class UiError extends Error {
@@ -86,6 +87,43 @@ function validateOperation(operation, data, args) {
       break;
     case "chat/poll":
       return validatePage(data, args?.after_id);
+    case "password/encrypt": {
+      const c = data?.data;
+      const mode = args?.mode;
+      const hex = (v, length) => typeof v === "string" && v.length === length && /^[0-9a-f]+$/.test(v);
+      const size = typeof args?.plaintext === "string" ? new TextEncoder().encode(args.plaintext).length : 0;
+      requireResponse(fields(data, ["data"]) && ["gcm", "cbc"].includes(mode) &&
+        size >= 1 && size <= 2048 && c?.mode === mode && hex(c.salt, 32) &&
+        (mode === "gcm" ? fields(c, ["mode", "salt", "ciphertext", "nonce", "tag"]) &&
+          hex(c.nonce, 24) && hex(c.tag, 32) && hex(c.ciphertext, 2 * size) :
+          fields(c, ["mode", "salt", "ciphertext", "iv", "mac_tag"]) &&
+          hex(c.iv, 32) && hex(c.mac_tag, 64) && hex(c.ciphertext, 32 * (Math.floor(size / 16) + 1))));
+      break;
+    }
+    case "password/decrypt":
+      requireResponse(fields(data, ["plaintext"]) && text(data.plaintext, 2048) &&
+        new TextEncoder().encode(data.plaintext).length <= 2048);
+      break;
+    case "password/hash":
+      requireResponse(fields(data, ["algo", "digest"]) && ["sha256", "sha512"].includes(data.algo) &&
+        args?.algo === data.algo && typeof data.digest === "string" &&
+        data.digest.length === (data.algo === "sha256" ? 64 : 128) && /^[0-9a-f]+$/.test(data.digest));
+      break;
+    case "password/base64_encode":
+      requireResponse(fields(data, ["result"]) && text(data.result, 2732) &&
+        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.result));
+      break;
+    case "password/base64_decode":
+      requireResponse(fields(data, ["result"]) && text(data.result, 2048) &&
+        new TextEncoder().encode(data.result).length <= 2048);
+      break;
+    case "password/check_strength": {
+      const keys = ["uppercase", "lowercase", "length_8", "digit"];
+      requireResponse(fields(data, ["details", "score", "strong"]) && fields(data.details, keys) &&
+        keys.every(k => typeof data.details[k] === "boolean") &&
+        data.score === keys.filter(k => data.details[k]).length && data.strong === (data.score === 4));
+      break;
+    }
     case "password/generate": {
       const classes = {lowercase: /[a-z]/, uppercase: /[A-Z]/, numbers: /[0-9]/, symbols: /[!@#$%^&*_\-+=?]/};
       const categories = args?.categories;
@@ -175,7 +213,7 @@ export class UiApi {
       if (!response.ok) {
         const allowed = new Set(["AUTH_REQUIRED", "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
           "SIM_CSRF", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_ALREADY_AUTHENTICATED",
-          "SIM_TRANSPORT", "SIM_KB_UNAVAILABLE"]);
+          "SIM_TRANSPORT", "SIM_KB_UNAVAILABLE", "SIM_CRYPTO_DENIED"]);
         throw new UiError(allowed.has(result.error) ? result.error : "UI_HTTP", response.status);
       }
       return result;

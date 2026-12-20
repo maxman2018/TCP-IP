@@ -1,43 +1,29 @@
 """INT-PRE-D: isolated Type 4 adapter; not a registered formal service.
 
 Only trusted code may provide a verified PersistentMembership and local SID.
-Secrets travel to the peer for its operations; never deploy against the
-current peer that logs raw payloads. No automatic retry or local crypto fallback.
+Secrets travel to the peer for its operations; requires the repaired TLS
+Server boundary without raw payload logging. No automatic retry or local crypto fallback.
 """
 import base64
-import binascii
 import hashlib
-import re
 import secrets
 import string
 
 from .persistent_membership import PersistentMembership
 from .transport import BackendError
 
-MAX_TEXT_BYTES = 2048
-MAX_SECRET_BYTES = 256
+from .crypto_contract import (MAX_TEXT_BYTES as MAX_TEXT_BYTES, MAX_SECRET_BYTES, _text, _container,
+                              _base64_plain, strength_rules)
 _CHARSETS = {
     "lowercase": string.ascii_lowercase,
     "uppercase": string.ascii_uppercase,
     "numbers": string.digits,
-    "symbols": "!@#$%^&*()-_=+",
+    "symbols": "!@#$%^&*_-+=?",
 }
 
 
 def _input_error():
     return BackendError("密碼學工具參數不相容。", code="SERVICE_INPUT")
-
-
-def _text(value, limit=MAX_TEXT_BYTES):
-    if not isinstance(value, str) or not value:
-        raise ValueError()
-    try:
-        raw = value.encode("utf-8")
-    except UnicodeError:
-        raise ValueError() from None
-    if len(raw) > limit:
-        raise ValueError()
-    return raw
 
 
 def _input_text(value, limit=MAX_TEXT_BYTES):
@@ -47,54 +33,19 @@ def _input_text(value, limit=MAX_TEXT_BYTES):
         raise _input_error() from None
 
 
-def _hex(value, size):
-    if (not isinstance(value, str) or len(value) != 2 * size
-            or re.fullmatch(r"[0-9a-f]+", value) is None):
-        raise ValueError()
-
-
-def _container(data, expected_mode=None):
-    if not isinstance(data, dict):
-        raise ValueError()
-    mode = data.get("mode")
-    if mode not in ("gcm", "cbc") or (expected_mode is not None and mode != expected_mode):
-        raise ValueError()
-    extras = {"nonce": 12, "tag": 16} if mode == "gcm" else {"iv": 16, "mac_tag": 32}
-    if set(data) != {"mode", "salt", "ciphertext", *extras}:
-        raise ValueError()
-    _hex(data["salt"], 16)
-    for key, size in extras.items():
-        _hex(data[key], size)
-    cipher = data["ciphertext"]
-    maximum = MAX_TEXT_BYTES if mode == "gcm" else MAX_TEXT_BYTES + 16
-    if not isinstance(cipher, str) or not 2 <= len(cipher) <= 2 * maximum or len(cipher) % 2:
-        raise ValueError()
-    size = len(cipher) // 2
-    _hex(cipher, size)
-    if mode == "cbc" and size % 16:
-        raise ValueError()
-    return mode, size
-
-
-def _base64_plain(value):
-    raw = _text(value, 4 * ((MAX_TEXT_BYTES + 2) // 3))
-    try:
-        decoded = base64.b64decode(raw, validate=True)
-        if base64.b64encode(decoded) != raw or not 1 <= len(decoded) <= MAX_TEXT_BYTES:
-            raise ValueError()
-        return decoded.decode("utf-8")
-    except (binascii.Error, UnicodeError):
-        raise ValueError() from None
-
-
-def generate_password(length, categories):
-    """Local candidate only, no peer invocation or password persistence."""
+def password_groups(length, categories):
+    """Validate the password generation policy and return selected groups."""
     if (type(length) is not int or not 8 <= length <= 64
             or not isinstance(categories, list) or not 1 <= len(categories) <= 4
             or any(not isinstance(c, str) or c not in _CHARSETS for c in categories)
             or len(set(categories)) != len(categories)):
         raise _input_error()
-    groups = [_CHARSETS[key] for key in categories]
+    return [_CHARSETS[key] for key in categories]
+
+
+def generate_password(length, categories):
+    """Generate a password without persistence."""
+    groups = password_groups(length, categories)
     combined = "".join(groups)
     chars = [secrets.choice(group) for group in groups]
     chars.extend(secrets.choice(combined) for _ in range(length - len(groups)))
@@ -200,10 +151,7 @@ class CryptoAdapter:
     def check_strength(self, sid, password):
         _input_text(password, MAX_SECRET_BYTES)
         # These are the peer's four observed rules, not an entropy estimate.
-        expected = {"uppercase": bool(re.search(r"[A-Z]", password)),
-                    "lowercase": bool(re.search(r"[a-z]", password)),
-                    "length_8": len(password) >= 8,
-                    "digit": bool(re.search(r"[0-9]", password))}
+        expected = strength_rules(password)["details"]
 
         def decode(reply):
             details = reply["details"]

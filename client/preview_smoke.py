@@ -102,6 +102,14 @@ def check_ui_and_wire(port):
             or password.upper() != password or not any(c.isalpha() for c in password)
             or not any(c.isdigit() for c in password)):
         raise ValueError("synthetic password generation failed")
+    encrypted, _ = _json_request(port, "POST", "/sim/api/password/encrypt",
+                                 payload={"plaintext": "preview-smoke", "password": "Synthetic-Fixture1",
+                                          "mode": "gcm"}, csrf=csrf, cookie=cookie)
+    decrypted, _ = _json_request(port, "POST", "/sim/api/password/decrypt",
+                                 payload={"data": json.dumps(encrypted["data"]["data"]),
+                                          "password": "Synthetic-Fixture1"}, csrf=csrf, cookie=cookie)
+    if decrypted.get("data") != {"plaintext": "preview-smoke"}:
+        raise ValueError("synthetic crypto round trip failed")
     sent, _ = _json_request(port, "POST", "/sim/api/chat/send",
                             payload={"message": "preview-smoke synthetic"}, csrf=csrf, cookie=cookie)
     message_id = sent.get("data", {}).get("id")

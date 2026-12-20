@@ -4,8 +4,8 @@
   <div class="tools">
     {% for anchor, number, title, description in [
       ('knowledge', '02', '知識查詢', '搜尋 TCP/IP 與 Python 技術知識。'),
-      ('chat', '03', '即時聊天室', '傳送與接收合成測試訊息。'),
-      ('password-tools', '04', '密碼學工具箱', '生成測試密碼；加密與其他工具尚未開放。')] %}
+      ('chat', '03', '即時聊天室', ("尚待 Server 整合，暫不開放。" if peer_integration else "傳送與接收合成測試訊息。")),
+      ('password-tools', '04', '密碼學工具箱', '生成測試密碼、AES 加解密、雜湊及 Base64 等操作。')] %}
     <article class="panel">
       <p class="eyebrow">MODULE {{ number }}</p>
       <h3>{{ title }}</h3>
@@ -20,3 +20,4 @@
     </article>
   </div>
 </section>
+

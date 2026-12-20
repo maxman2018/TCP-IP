@@ -99,7 +99,7 @@ class BrowserTest(unittest.TestCase):
         """檢查 fieldset DOM 狀態及實際互動元件，而非容器 ARIA 群組。"""
         expect(page.locator("#tools")).to_have_js_property("disabled", not enabled)
         for selector in ("#knowledge-form button", "#chat-form button", "#poll-start",
-                         "#poll-stop", "#password-form button"):
+                         "#poll-stop", "#password-form button", "#crypto-form button"):
             assertion = expect(page.locator(selector))
             if enabled:
                 assertion.to_be_enabled()
@@ -247,8 +247,17 @@ class BrowserTest(unittest.TestCase):
             page.locator(".wiki-back").click()
             self.expect_tools(page, True)
             self.open_module(page, "password-tools")
-            expect(page.locator("#crypto-planned .planned-tool")).to_have_count(3)
-            expect(page.locator("#crypto-planned button, #crypto-planned input, #crypto-planned form")).to_have_count(0)
+            expect(page.locator("#crypto-form")).to_be_visible()
+            page.locator("#crypto-text").fill("synthetic TCP/IP")
+            page.locator("#crypto-secret").fill("Synthetic fixture")
+            page.locator("#crypto-form button").click()
+            expect(page.locator("#crypto-result")).to_have_value(re.compile(r'"mode": "gcm"'))
+            encrypted = page.locator("#crypto-result").input_value()
+            page.locator("#crypto-action").select_option("decrypt")
+            page.locator("#crypto-text").fill(encrypted)
+            page.locator("#crypto-secret").fill("Synthetic fixture")
+            page.locator("#crypto-form button").click()
+            expect(page.locator("#crypto-result")).to_have_value("synthetic TCP/IP")
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
             page.locator("#password-form [name=length]").fill("24")
             page.locator("#password-form button").click()
@@ -504,12 +513,12 @@ class BrowserTest(unittest.TestCase):
                     "count": 1, "fieldset": True, "disabled": True, "attribute": True,
                 })
             for selector in ("#knowledge-form button", "#chat-form button", "#poll-start",
-                             "#poll-stop", "#password-form button"):
+                             "#poll-stop", "#password-form button", "#crypto-form button"):
                 with stage("nojs.tool." + selector):
                     expect(page.locator(selector)).to_be_disabled()
             with stage("nojs.forms"):
                 for selector in ("#login-form", "#register-form", "#knowledge-form",
-                                 "#chat-form", "#password-form"):
+                                 "#chat-form", "#password-form", "#crypto-form"):
                     expect(page.locator(selector)).to_have_attribute("method", "post")
                     expect(page.locator(selector)).to_have_attribute("action", "/ui")
             with stage("nojs.post"):

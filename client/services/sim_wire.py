@@ -6,11 +6,13 @@
 from .registry import SERVICES
 from .simulation import SimulationError
 from ..transport import request_json, BackendError
+from ..crypto_contract import CRYPTO_ACTIONS
 
 MARKER = "SIM-001-B"
 OPERATIONS = {(s.key, op.name): s.type_id for s in SERVICES for op in s.operations}
+OPERATIONS.update({("password", action): 4 for action in CRYPTO_ACTIONS})
 ERROR_CODES = frozenset({"SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
-                         "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_KB_UNAVAILABLE"})
+                         "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_KB_UNAVAILABLE", "SIM_CRYPTO_DENIED"})
 PAGE_SIZE = 10
 
 

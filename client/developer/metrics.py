@@ -24,7 +24,9 @@ KNOWN_CODES = FORMAL_CODES | frozenset({
 
 # 固定操作名稱，不允許使用者輸入成為事件標籤。
 OPERATIONS = frozenset({"login", "auth/register", "auth/login", "auth/logout",
-                        "knowledge/search", "chat/send", "chat/poll", "password/generate"})
+                        "knowledge/search", "chat/send", "chat/poll", "password/generate", "password/encrypt", "password/decrypt",
+                        "password/hash", "password/base64_encode", "password/base64_decode",
+                        "password/check_strength"})
 
 
 def latency_summary(values):
@@ -138,3 +140,4 @@ def observe_login(app, authenticate, account, password):
         buffer.record(mode, "accepted" if result else "denied",
                       (monotonic() - started) * 1000, trace=trace)
         return result
+

@@ -31,7 +31,8 @@ JSON_BODY_LIMIT = 8192
 JSON_BODY_DEPTH = 64
 JSON_NUMBER_CHARS = 256
 ERROR_STATUS = {"SIM_INPUT": 400, "SIM_AUTH": 401, "SIM_UNKNOWN": 404,
-                "SIM_ACCOUNT_EXISTS": 409, "SIM_CAPACITY": 503, "SIM_KB_UNAVAILABLE": 503}
+                "SIM_ACCOUNT_EXISTS": 409, "SIM_CAPACITY": 503, "SIM_KB_UNAVAILABLE": 503,
+                "SIM_CRYPTO_DENIED": 400}
 
 
 class BrowserSessions:
@@ -82,13 +83,13 @@ class BrowserSessions:
 
 
 def create_sim_app(client, *, developer_token=None, developer_limit=100, state_snapshot=None,
-                   knowledge_path=None):
-    """獨立本機應用，僅提供測試 JSON API，無正式路由或外網模式。"""
+                   knowledge_path=None, peer_integration=False):
+    """本機驗收 UI；預設合成服務，明確指定才連接已交接後端。"""
     root = Path(__file__).resolve().parents[1]
     app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static",
                 template_folder=str(root / "templates"))
     app.config.update(DEBUG=False, SECRET_KEY=secrets.token_hex(32),
-                      SESSION_COOKIE_NAME="tcpip_sim_session",
+                      SESSION_COOKIE_NAME="tcpip_peer_session" if peer_integration else "tcpip_sim_session",
                       SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
                       SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=JSON_BODY_LIMIT,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
@@ -110,6 +111,14 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
             return {"browser_sessions": store.snapshot(),
                     "synthetic_backend": state_snapshot() if state_snapshot else None}
         app.extensions["developer_state_snapshot"] = developer_snapshot
+
+    def active_token():
+        sid = session.get("sid")
+        token = store.get(sid)
+        if peer_integration and token is not None and not client.alive(token):
+            store.remove(sid)
+            return None
+        return token
 
     def failure(code, status):
         # Only internal fixed codes map into the independent security monitor.
@@ -154,7 +163,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
     @app.get("/ui")
     def test_ui():
         """純功能測試頁；不取代正式 HTML 原稿。"""
-        return render_template("simulation.html", wiki_enabled=knowledge_path is not None)
+        return render_template("simulation.html", wiki_enabled=knowledge_path is not None, peer_integration=peer_integration)
 
     @app.get("/")
     @app.get("/sim/api/session")
@@ -163,12 +172,12 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         if "csrf" not in session:
             session["csrf"] = secrets.token_urlsafe(32)
         return jsonify({"simulation": True, "schema_version": 1,
-                        "csrf": session["csrf"], "authenticated": store.get(session.get("sid")) is not None})
+                        "csrf": session["csrf"], "authenticated": active_token() is not None})
 
     @app.post("/sim/api/<service>/<operation>")
     def invoke(service, operation):
         """只觀測已知操作；不保存 URL 參數或成功回應內容。"""
-        if (service, operation) not in OPERATIONS:
+        if (service, operation) not in OPERATIONS or (peer_integration and service == "chat"):
             return failure("SIM_UNKNOWN", 404)
         buffer = app.extensions.get("developer_observations")
         if buffer is None:
@@ -228,7 +237,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
         if not isinstance(arguments, dict):
             return failure("SIM_INPUT", 400)
         sid = session.get("sid")
-        token = store.get(sid)
+        token = active_token()
         public = (service, operation) in (("auth", "register"), ("auth", "login"))
         if public and token:
             return failure("SIM_ALREADY_AUTHENTICATED", 409)
@@ -278,6 +287,6 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
 
     if knowledge_path is not None:
         register_knowledge_wiki(app, knowledge_path,
-                                lambda: store.get(session.get("sid")) is not None)
+                                lambda: active_token() is not None)
 
     return app

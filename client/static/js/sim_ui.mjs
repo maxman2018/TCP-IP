@@ -5,8 +5,10 @@ import {createWorkspaceNavigation, setPressedChoice} from "./workspace_nav.mjs";
 const api = new UiApi("simulation");
 const poller = new ChatPoller(api);
 const el = id => document.getElementById(id);
+const peerIntegration = el("environment-notice")?.dataset.peer === "true";
 const navigation = createWorkspaceNavigation(el("workspace-view"), previous => {
   if (previous === "chat") stopReceiving();
+  if (previous === "password-tools") clearCrypto();
 });
 const status = text => { el("status").textContent = text; };
 let authenticated = false;
@@ -16,6 +18,7 @@ let active = true;
 let generation = 0;
 let receiving = false;
 let reconnectReason = "";
+let cryptoVersion = 0;
 const current = epoch => active && generation === epoch;
 
 function setAuthMode(mode) {
@@ -49,6 +52,7 @@ function stopReceiving(label = "接收已停止") {
 
 function clearResults() {
   stopReceiving();
+  clearCrypto();
   el("knowledge-count").textContent = "尚未查詢";
   for (const id of ["knowledge-result", "chat-messages", "password-result"])
     el(id).replaceChildren();
@@ -70,7 +74,7 @@ function showError(err, epoch, operation = false) {
   }
   if (el("knowledge-count").textContent === "正在查詢")
     el("knowledge-count").textContent = "查詢未完成";
-  status(code === "SIM_KB_UNAVAILABLE" ? "知識資料暫時無法讀取；其他功能仍可使用" : "操作失敗：" + code);
+  status(code === "SIM_CRYPTO_DENIED" ? "解密或驗證失敗；請確認口令及資料。" : code === "SIM_KB_UNAVAILABLE" ? "知識資料暫時無法讀取；其他功能仍可使用" : "操作失敗：" + code);
 }
 
 async function initialize(reason = "") {
@@ -89,7 +93,8 @@ async function initialize(reason = "") {
     if (!current(epoch)) return;
     authenticated = state.authenticated;
     ready = true;
-    const label = authenticated ? "合成工作階段已登入" : "合成環境就緒";
+    const label = peerIntegration ? (authenticated ? "TLS 工作階段已登入" : "整合介面就緒") :
+      (authenticated ? "合成工作階段已登入" : "合成環境就緒");
     status(reason ? reason + "；" + label : label);
   } catch (err) {
     if (!current(epoch)) return;
@@ -143,13 +148,13 @@ for (const [id, mode] of [["show-login", "login"], ["show-register", "register"]
 }
 bind("register-form", "auth/register", credentials, () => {
   setAuthMode("login");
-  status("合成帳號註冊完成");
+  status(peerIntegration ? "測試帳號註冊完成" : "合成帳號註冊完成");
 });
 bind("login-form", "auth/login", credentials, () => {
   authenticated = true;
   navigation.home();
   clearResults();
-  status("合成登入成功");
+  status(peerIntegration ? "TLS 登入成功" : "合成登入成功");
 });
 el("logout").addEventListener("click", () => {
   if (!active || !ready || busy || !authenticated) return;
@@ -217,12 +222,83 @@ el("poll-start").addEventListener("click", () => {
   });
 });
 el("poll-stop").addEventListener("click", () => stopReceiving());
+let generatorVersion = 0;
 bind("password-form", "password/generate", data => {
+  generatorVersion = cryptoVersion;
   el("password-result").textContent = "";
   return {length:Number(data.get("length")), categories:data.getAll("categories")};
 }, result => {
+  if (generatorVersion !== cryptoVersion || navigation.current() !== "password-tools") return;
   el("password-result").textContent = result.password;
   status("合成密碼已生成");
+});
+function refreshCryptoFields() {
+  const action = el("crypto-action").value;
+  const show = (group, field, visible, required = false) => {
+    el(group).hidden = !visible;
+    el(field).disabled = !visible;
+    el(field).required = visible && required;
+  };
+  show("crypto-mode-group", "crypto-mode", action === "encrypt");
+  show("crypto-algo-group", "crypto-algo", action === "hash");
+  show("crypto-text-group", "crypto-text", action !== "check_strength", true);
+  show("crypto-secret-group", "crypto-secret", ["encrypt", "decrypt", "check_strength"].includes(action), true);
+  el("crypto-text").maxLength = action === "decrypt" ? 6000 : action === "base64_decode" ? 2732 : 2048;
+  el("crypto-text-label").textContent = action === "decrypt" ? "加密結果 JSON" : action === "base64_decode" ? "Base64 資料" : "文字";
+  el("crypto-hint").textContent = {
+    encrypt: "AES-GCM 預設，亦支援 CBC + HMAC。",
+    decrypt: "貼上先前產生的完整 JSON，使用原本口令。",
+    hash: "SHA-256 或 SHA-512 摘要；不提供反向解碼。",
+    base64_encode: "Base64 是編碼，不是加密。",
+    base64_decode: "解碼 UTF-8 文字；Base64 不提供機密性。",
+    check_strength: "檢查長度、大小寫與數字四項規則，不代表實際破解難度。"
+  }[action];
+}
+
+function clearCrypto() {
+  cryptoVersion++;
+  el("crypto-form").reset();
+  el("crypto-text").value = "";
+  el("crypto-secret").value = "";
+  el("crypto-result").value = "";
+  el("password-result").textContent = "";
+  refreshCryptoFields();
+}
+
+el("crypto-action").addEventListener("change", () => {
+  cryptoVersion++;
+  el("crypto-secret").value = "";
+  el("crypto-text").value = "";
+  el("crypto-result").value = "";
+  refreshCryptoFields();
+});
+el("crypto-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!active || !ready || busy || !authenticated) return;
+  const action = el("crypto-action").value;
+  const plaintext = el("crypto-text").value;
+  const password = el("crypto-secret").value;
+  el("crypto-secret").value = "";
+  el("crypto-result").value = "";
+  const args = {
+    encrypt: {plaintext, password, mode:el("crypto-mode").value},
+    decrypt: {data:plaintext, password},
+    hash: {text:plaintext, algo:el("crypto-algo").value},
+    base64_encode: {text:plaintext},
+    base64_decode: {text:plaintext},
+    check_strength: {password}
+  }[action];
+  const version = ++cryptoVersion;
+  void run("password/" + action, args, result => {
+    if (version !== cryptoVersion || navigation.current() !== "password-tools") return;
+    el("crypto-result").value = action === "encrypt" ? JSON.stringify(result.data, null, 2) :
+      action === "decrypt" ? result.plaintext : action === "hash" ? result.digest :
+      action === "check_strength" ? `符合 ${result.score}/4 項規則
+` +
+        Object.entries({uppercase:"大寫", lowercase:"小寫", length_8:"至少 8 字元", digit:"數字"})
+          .map(([key, label]) => label + "：" + (result.details[key] ? "符合" : "未符合")).join("\n") : result.result;
+    status("密碼學操作完成");
+  });
 });
 window.addEventListener("pagehide", () => {
   active = false;
