@@ -837,3 +837,7 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 - 4048e1e5dd1d35b16337ee186156131daaf0c8e7：QA 50656572799、Audit 50656572826、E2E 50656572927、Package 50656572839 全 SUCCESS，9/9 jobs。原始 logs 核對 Linux/Windows 各639 Python（包含非聊天室缺DB故障注入）、21 JS、0 fail；四瀏覽器各10 E2E 共40，全部通過。Audit coverage Linux 86.5275% / Windows 86.4896%，Ruff 0、Bandit LOW 6、依賴當次已知弱點0；稽核 FINDINGS 不代表安全驗收無缺陷。
 - Package 原始 receipt PASS_LIMITED_FROZEN_SMOKE：artifact 17377908151、內層 SHA256 d2674f095093b36d72fce73f325cf544c5b5ee12dd2693187ec81918f02dcb26、bytes 21390049；CI 已實際驗證新增會員/SQLite/wiki/密碼生成，foreign cwd、Unicode/space、tamper refusal PASS；未獨立下載重算、未簽章，native GUI visual/clean-user-machine NOT_RUN。固定 source 非本次文件收據提交；正式准入 false。
 - 文件結案更新 CURRENT、PREVIEW_ACCEPTANCE、knowledge/README 及原始 receipt JSON；只改 Markdown/JSON/日誌，不改 runtime、main/server/common/protocol。下一節點：非聊天室 Type1/2/4 正式聯合整合，待共同 route/log/TLS/MySQL 契約及固定實測；聊天室另行處理。
+
+
+## 2026-12-21｜DOC-001-A / DOC-002-A 公開文件基礎建置
+- 固定基準 b997fc3fa055bc78fa08f30373e3f647dd2defe3；main README 實際僅標題。整合分支舊首頁以固定歷史連結保留，重構為公開入口；新增文件中心、快速開始、後端 README、CHANGELOG、SECURITY 草案及 Release 規格。無 runtime、CI、協定、資料庫或其他分支變更；未建立 Release、授權、正式截圖或公開權限。驗收數字沿用固定來源，未重新執行產品測試。

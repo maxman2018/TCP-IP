@@ -17,3 +17,7 @@
 4. 聊天室由同儕接續；本輪不納入通過門檻。
 
 main 禁止寫入、共同 protocol.json 不變；server/common 只允許獨立整合分支的具體缺陷修正或精確來源交接。未部署至公開網路。舊 DB 憑證需換發。
+
+## 公開文件準備
+
+DOC-001-A：新版 [根 README](../README.md)、[文件中心](../docs/README.md)、[發布計畫](../docs/RELEASE_PLAN.md) 已建立候選；尚未發布或變更 runtime。舊首頁以固定歷史 SHA 保留。

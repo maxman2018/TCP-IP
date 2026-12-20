@@ -1,0 +1,20 @@
+# 文件中心
+
+[返回專案首頁](../README.md)
+
+本索引服務教授、使用者與開發者。現有工程文件維持原路徑，不搬移或刪除歷史紀錄。
+
+| 類別 | 文件 |
+| --- | --- |
+| 使用與環境 | [快速開始](QUICKSTART.md) |
+| 架構 | [首頁架構圖](../README.md#系統架構)、[後端模組](../server/README.md)、[前端指南](../client/README.md) |
+| 整合 | [現行整合證據及逐檔修正](../client/NONCHAT_INTEGRATION.md) |
+| 知識庫 | [SQLite 與 Builder](../client/knowledge/README.md) |
+| TLS | [安全傳輸](../security_transport/README.md) |
+| 品質 | [工程測試與歷史索引](../client/docs/INDEX.md)、[現行狀態](../client/CURRENT.md) |
+| 發布 | [發布規格與待辦](RELEASE_PLAN.md)、[版本紀錄](../CHANGELOG.md) |
+| 安全 | [安全政策草案](../SECURITY.md) |
+
+## 維護原則
+
+首頁只保留使用者所需的最新資訊；歷史驗收以固定 SHA 和原始紀錄為準。舊首頁完整內容仍可於 [固定歷史版本](https://github.com/NLight41/TCP-IP_homework/blob/b997fc3fa055bc78fa08f30373e3f647dd2defe3/README.md) 查閱。舊文件可能描述不同分支或候選模式，不應覆蓋現行整合指南。
