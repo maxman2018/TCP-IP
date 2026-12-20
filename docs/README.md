@@ -6,7 +6,7 @@
 
 | 類別 | 文件 |
 | --- | --- |
-| 使用與環境 | [快速開始](QUICKSTART.md) |
+| 使用與環境 | [快速開始](QUICKSTART.md)、[展示指南](DEMO_GUIDE.md) |
 | 架構 | [首頁架構圖](../README.md#系統架構)、[後端模組](../server/README.md)、[前端指南](../client/README.md) |
 | 整合 | [現行整合證據及逐檔修正](../client/NONCHAT_INTEGRATION.md) |
 | 知識庫 | [SQLite 與 Builder](../client/knowledge/README.md) |

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
+<title id="title">TCP/IP Workbench</title><desc id="desc">Course project, network services over TCP and TLS</desc>
+<rect width="1200" height="260" rx="16" fill="#172633"/>
+<path d="M0 248H1200" stroke="#48c8dc" stroke-width="4"/>
+<g fill="none" stroke="#48c8dc" stroke-width="2" opacity=".75"><path d="M830 130H950L1040 65M950 130L1040 195"/><rect x="770" y="103" width="60" height="54" rx="8"/><rect x="925" y="105" width="50" height="50" rx="8"/><rect x="1040" y="40" width="85" height="50" rx="8"/><rect x="1040" y="170" width="85" height="50" rx="8"/></g>
+<g fill="#a7dce4" font-family="sans-serif" font-size="15" text-anchor="middle"><text x="800" y="135">WEB</text><text x="950" y="135">TCP</text><text x="1082" y="70">MySQL</text><text x="1082" y="200">SQLite</text></g>
+<g font-family="sans-serif"><text x="56" y="62" fill="#48c8dc" font-size="19" letter-spacing="3">NETWORK PROGRAMMING</text><text x="52" y="132" fill="#f1f6fa" font-size="54" font-weight="bold">TCP/IP Workbench</text><text x="56" y="177" fill="#b6c8d4" font-size="22">Python · TCP/TLS · Flask · Data services</text><text x="56" y="220" fill="#91aab9" font-size="16">COURSE PROJECT / LOCAL INTEGRATION</text></g>
+</svg>

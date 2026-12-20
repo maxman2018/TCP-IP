@@ -841,3 +841,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜DOC-001-A / DOC-002-A 公開文件基礎建置
 - 固定基準 b997fc3fa055bc78fa08f30373e3f647dd2defe3；main README 實際僅標題。整合分支舊首頁以固定歷史連結保留，重構為公開入口；新增文件中心、快速開始、後端 README、CHANGELOG、SECURITY 草案及 Release 規格。無 runtime、CI、協定、資料庫或其他分支變更；未建立 Release、授權、正式截圖或公開權限。驗收數字沿用固定來源，未重新執行產品測試。
+
+## 2026-12-21｜DOC-001-B / DOC-002-B / DOC-003-A
+- 雙語首頁、本機 SVG Banner 與五個技術徽章、展示指南、文件一致性修訂；暫定名稱不代表正式發布。未改 Runtime、CI、協定或 main；未執行產品測試、實機或 GitHub 視覺渲染驗收。下一步 DEP-001 / PKG-002。

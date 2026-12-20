@@ -1,5 +1,11 @@
 # TCP/IP 技術工作站
 
+![TCP/IP Workbench](docs/assets/banner.svg)
+
+![Python: 3.13](docs/assets/badge-python.svg) ![Transport: TCP/TLS](docs/assets/badge-transport.svg) ![Database: MySQL](docs/assets/badge-database.svg) ![Knowledge: SQLite](docs/assets/badge-knowledge.svg) ![Target: Windows](docs/assets/badge-target.svg)
+
+繁體中文 | [English](README.en.md)
+
 **網路程式設計實務｜期末專題**
 
 以 Python TCP Socket、TLS 與 JSON 封包建立多功能網路服務，透過 Flask 網頁介面提供會員管理、知識查詢、即時通訊與密碼學工具。
@@ -16,7 +22,9 @@
 | Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據，正式 Release 待建立 |
 | 原始碼 | 自行建置與研究 | 本分支可供限定本機驗收 |
 
-正式下載按鈕將於 Release 資產完成驗收後加入；目前請使用下方原始碼啟動指南，不將 Preview 視為真實後端。
+**[查看 Release 頁面](https://github.com/NLight41/TCP-IP_homework/releases)**（正式資產待發布） · **[原始碼建置指南](docs/QUICKSTART.md)** · **[展示操作指南](docs/DEMO_GUIDE.md)**
+
+正式下載按鈕將於 Release 資產完成驗收後加入；目前請使用原始碼啟動指南，不將 Preview 視為真實後端。
 
 ## 功能介紹
 
