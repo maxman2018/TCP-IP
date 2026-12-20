@@ -2,8 +2,8 @@
   <div class="auth-intro">
     <p class="eyebrow">NETWORK / ACCESS</p>
     <h1 id="auth-heading">連接你的技術工作站</h1>
-    <p class="muted">登入後即可進入知識查詢、即時通訊及密碼工具。註冊不會自動授予登入權限。</p>
-    <div class="notice">本機合成展示 · 請使用測試資料。</div>
+    <p class="muted">{{ "登入後即可進入知識百科及密碼學工具；聊天室暫不開放。" if peer_integration else "登入後即可進入知識查詢、即時通訊及密碼工具。" }}註冊不會自動授予登入權限。</p>
+    <div class="notice">{{ "同學後端整合驗收 · 請先建立測試帳號。" if peer_integration else "本機合成展示 · 請使用測試資料。" }}</div>
   </div>
   <section class="panel login" aria-label="帳號認證">
     <p class="eyebrow">AUTHENTICATION</p>

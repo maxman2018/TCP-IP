@@ -1,4 +1,4 @@
-"""SIM-001-B：獨立 Flask JSON API，僅供本機合成展示。
+"""SIM-001-B：獨立 Flask JSON API，供本機合成展示及明確指定的後端整合驗收。
 
 不註冊至 client.app；不讀取正式 TCP 設定。後端權杖只存於本程序，
 瀏覽器 Cookie 僅保存隨機工作階段 ID 與 CSRF 值。
@@ -94,7 +94,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
                       SESSION_COOKIE_SECURE=False, MAX_CONTENT_LENGTH=JSON_BODY_LIMIT,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
     init_security_events(app)
-    register_local_health(app, "simulation")
+    register_local_health(app, "local" if peer_integration else "simulation")
     store = BrowserSessions()
     if developer_token is not None:
         if (not isinstance(developer_token, str) or not 32 <= len(developer_token) <= 256

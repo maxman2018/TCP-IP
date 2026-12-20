@@ -45,7 +45,7 @@ jobs:
       - name: Initialize disposable schema and restrict runtime user
         run: |
           docker exec -i ${{ job.services.mysql.id }} mysql -uroot -psynthetic_ci_root_only tcpip_integration_test < server/schema.sql
-          docker exec ${{ job.services.mysql.id }} mysql -uroot -psynthetic_ci_root_only -e "REVOKE ALL PRIVILEGES ON tcpip_integration_test.* FROM 'tcpip_ci'@'%'; GRANT SELECT, INSERT ON tcpip_integration_test.users TO 'tcpip_ci'@'%';"
+          docker exec ${{ job.services.mysql.id }} mysql -uroot -psynthetic_ci_root_only -e "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'tcpip_ci'@'%'; GRANT SELECT, INSERT ON tcpip_integration_test.users TO 'tcpip_ci'@'%';"
       - name: Real MySQL, TLS, SQLite and peer crypto
         run: |
           python -m unittest discover -s client/tests -p test_peer_integration.py -v

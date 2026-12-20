@@ -58,3 +58,7 @@ python -m client.nonchat_web --ca test-certs/ca.pem --knowledge-db knowledge.sql
 - 本機：既有 CryptoAdapter + 新 Preview 密碼工具 12 PASS；JS 22 PASS。
 - GitHub CI：由本分支提交觸發，須查核完成結果才可將 MySQL、HTTP 回歸標為通過。
 - 尚未正式 EXE 封裝、Windows 老師電腦測試、Type 3 聯合驗收或對外部署。
+
+### CI 首次執行
+
+`50659571982`：容器及相依性安裝成功；schema 成功建立，撤銷 DB 層級授權時因 MySQL 容器初始化授權形式不同（ERROR 1141）停止。真實會員測試尚未執行。修正為撤銷該一次性測試帳號全部權限，再授予 users 表 SELECT/INSERT；不接觸實際資料庫。
