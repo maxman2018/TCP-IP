@@ -5,14 +5,14 @@
 ## 現行狀態
 
 - 同學交接來源 `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`，本機整合工作站已接 Type1/2/4；Type3 保留並明確暫停；不以合成聊天室替代。
-- [逐檔修正、啟動方式與驗收](NONCHAT_INTEGRATION.md)；首次整合提交 `e813cd75014c20fc1e8777cc77bd6413529f3839`。本機 TLS/SQLite/crypto PASS，MySQL 首次 CI 在測試授權設定失敗，修正後需重驗；尚未正式准入。
+- [逐檔修正、啟動方式與驗收](NONCHAT_INTEGRATION.md)；首次整合提交 `e813cd75014c20fc1e8777cc77bd6413529f3839`。固定受測 `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`，**PASS_LIMITED_NONCHAT_INTEGRATION**：真實 MySQL＋TLS＋SQLite＋Type4＋Flask 路徑、648 Python、22 JS、40 Preview 瀏覽器測試，5/5 CI jobs SUCCESS；尚未正式部署准入。
 - 知識庫 [SQLite 資產/Builder](knowledge/README.md)，持續保留百科與辭典瀏覽。
 - 穩定 Preview 固定 `4048e1e5dd1d35b16337ee186156131daaf0c8e7`（9/9 jobs）；新版非聊天室正式 EXE 尚未封裝。
 
 ## 展示前順序
 
-1. 先確認 MySQL＋真實 TLS＋HTTP＋SQLite＋Type4 整合及舊 Preview 回歸。
-2. 真實瀏覽器驗收；老師電腦上測試 MySQL schema/權限、憑證、啟動/停止與 Session。
+1. 已通過 MySQL＋真實 TLS＋HTTP＋SQLite＋Type4 整合及舊 Preview 回歸。
+2. Preview 瀏覽器 E2E 通過；下一步真實後端版老師電腦瀏覽器驗收，測試 MySQL schema/權限、憑證、啟動/停止與 Session。
 3. 正式 EXE 或交付包，保留 Preview 作獨立合成備援，不將其冒稱正式服務。
 4. 聊天室由同儕接續；本輪不納入通過門檻。
 

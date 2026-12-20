@@ -62,3 +62,13 @@ python -m client.nonchat_web --ca test-certs/ca.pem --knowledge-db knowledge.sql
 ### CI 首次執行
 
 `50659571982`：容器及相依性安裝成功；schema 成功建立，撤銷 DB 層級授權時因 MySQL 容器初始化授權形式不同（ERROR 1141）停止。真實會員測試尚未執行。修正為撤銷該一次性測試帳號全部權限，再授予 users 表 SELECT/INSERT；不接觸實際資料庫。
+
+### R1 驗收結案（2026-12-21，限定本機整合）
+
+固定受測 SHA `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`。**PASS_LIMITED_NONCHAT_INTEGRATION**。
+
+- [Non-chat peer integration #2](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819637)：真實 MySQL service（非管理員帳號、users SELECT/INSERT）、TLS、SQLite、peer crypto 與 Flask test client 的整合測試 **4/4 PASS**；完整 Linux Python 回歸 **648/648 PASS**（包含前述4項），JavaScript **22/22 PASS**。Python 3.13.17。
+- [Frontend Browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819776)：Linux Chromium / Firefox / WebKit 與 Windows Chromium 各10項，**40/40 PASS**；四環境故障注入資源回收皆 PASS。此瀏覽器測試驗證原 Preview 流程和新增加解密 UI，不宣稱真實 MySQL 的瀏覽器 E2E 已完成；真實 MySQL＋Flask 路徑在前述獨立測試驗證。
+- 本機追加：同學 GCM、CBC 加密容器與 Preview 在雙向交互解密 PASS；SQLite store/catalog/builder/preview 29 項 PASS、持續 Session 9 項 PASS、候選測試9項 PASS。
+- 全部 5 個 CI jobs SUCCESS；前次授權設定失敗保留。原始 `main` 與 `dev/frontend` 分支未移動、三個同學交接 blob 完全一致。
+- 未執行：真實後端版老師電腦瀏覽器手動驗收、正式 EXE 封裝/乾淨機器、Type3 共同路由、正式公共部署；原主線 registry 不變。後續先準備正式交付候選與實機指南，再於使用者/同學設備實測。此驗收並非資安或公開部署保證。
