@@ -12,6 +12,7 @@ from client.sim_demo import simulation_environment
 from client.services.sim_http import BrowserSessions, create_sim_app
 from client.services.sim_wire import SimulationClient, dispatch, MARKER
 from client.transport import BackendError
+from client.knowledge_store import get_entry
 
 
 class WireTest(unittest.TestCase):
@@ -221,6 +222,37 @@ class HttpClient:
 class EndToEndTest(unittest.TestCase):
     """實際 TCP/TLS 與 HTTP socket，完整四類功能、獨立登入與登出。"""
 
+    def test_nonchat_snapshot_failure_preserves_authenticated_session(self):
+        with simulation_environment(0) as (http, directory):
+            thread = threading.Thread(target=http.serve_forever, kwargs={"poll_interval": 0.05})
+            thread.start()
+            try:
+                a = HttpClient(f"http://127.0.0.1:{http.server_port}")
+                self.assertEqual(a.login("demo", "demo"), 200)
+                before = (directory / "knowledge.sqlite3").read_bytes()
+                status, result = a.call("knowledge/search", {"query": "ＳＱＬｉｔｅ"})
+                self.assertEqual(status, 200)
+                self.assertEqual(len(result["data"]["items"]), 4)
+                self.assertEqual((directory / "knowledge.sqlite3").read_bytes(), before)
+                self.assertEqual(a.call("knowledge/search", {"query": "%"})[1]["data"],
+                                 {"items": [], "has_more": False})
+                (directory / "knowledge.sqlite3").unlink()
+                status, result = a.call("knowledge/search", {"query": "TCP"})
+                self.assertEqual(status, 503)
+                self.assertEqual(result, {"simulation": True, "ok": False,
+                                          "error": "SIM_KB_UNAVAILABLE"})
+                self.assertIs(a.call("session")[1]["authenticated"], True)
+                status, result = a.call("password/generate", {
+                    "length": 16, "categories": ["uppercase", "numbers"]})
+                self.assertEqual(status, 200)
+                self.assertEqual(len(result["data"]["password"]), 16)
+                self.assertEqual(a.call("auth/logout", {})[0], 200)
+            finally:
+                http.shutdown()
+                thread.join(5)
+                self.assertFalse(thread.is_alive())
+        self.assertFalse(directory.exists())
+
     def test_all_services_two_clients_and_cleanup(self):
         with simulation_environment(0) as (http, directory):
             thread = threading.Thread(target=http.serve_forever, kwargs={"poll_interval": 0.05})
@@ -236,6 +268,12 @@ class EndToEndTest(unittest.TestCase):
                 status, knowledge = a.call("knowledge/search", {"query": "TCP"})
                 self.assertEqual(status, 200)
                 self.assertTrue(knowledge["data"]["items"])
+                self.assertIn("tcpip-tls-001", {item["id"] for item in knowledge["data"]["items"]})
+                self.assertIs(knowledge["data"]["has_more"], False)
+                for item in knowledge["data"]["items"]:
+                    article = get_entry(directory / "knowledge.sqlite3", item["id"])
+                    self.assertEqual(item["title"], article["question"])
+                    self.assertEqual(item["content"], article["answer"])
                 self.assertEqual(a.call("chat/send", {"message": "測試訊息"})[0], 200)
                 status, chat = b.call("chat/poll", {"after_id": 0})
                 self.assertEqual(status, 200)

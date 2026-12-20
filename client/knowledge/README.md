@@ -1,4 +1,6 @@
-# KB-001-A/B/C｜SQLite 知識資料資產
+# KB-001｜SQLite 知識資料資產
+
+**現行版本：seed-v2.json（KB-001-E 候選，24 筆 reviewed）。** 下列 A～D 段落為歷史紀錄，最新使用方式見最末 E 段落。
 
 責任分離（2026-12-17）：會員資料留在後端 MySQL；我方知識內容使用 SQLite，獨立於會員資料庫。KB-001-A 原為獨立資產；KB-001-B 新增本機合成 Preview 的唯讀百科頁，不接入正式 HTTP 或 TCP Type2。SQLite 為 Python 標準函式庫 sqlite3; 無獨立 DB server 依賴。
 
@@ -79,3 +81,23 @@ python -m client.knowledge_builder build --source client/knowledge/seed-v1.json 
 ```
 
 下一步：逐條審閱後另行將通過內容納入正式版本，驗證查詢、百科索引、關聯及 frozen；本輪另有 Type2 Server 候選介面，見 [INTEGRATION_PRE_EF.md](../INTEGRATION_PRE_EF.md)，未安裝到 Server。
+
+
+## KB-001-E｜統一資料與 TCP/TLS 查詢（2026-12-21）
+
+新版 [seed-v2.json](seed-v2.json) 為完整獨立快照，含原8筆未改、重新核對4筆草稿及12筆新增，共24筆（TCP/IP 9、Python 15）。各條目以繁體中文原創摘要及可查閱來源保存；本輪核對 RFC 9293／8446／8200／1034、Python 3.13 官方文件與 SQLite URI 文件。reviewed 為本輪內容維護者核對，不是教師或獨立專家背書。原 seed-v1.json 與 draft-v2.json 保留，**不可與 seed-v2.json 合併**（ID 重複）。
+
+- Preview 啟動時固定建立 seed-v2 的臨時 SQLite，百科與實際本機合成 TCP/TLS Type2 搜尋共用它；搜尋只讀 reviewed、穩定 ID、NFKC/casefold、literal substring。每次最多20筆，額外受 TLS 回應位元組限制，超限明示 has_more；不截斷文章，完整結果可於百科分頁。搜尋卡片連至相同 ID 的百科文章。
+- DB 缺失或損毀時回 SIM_KB_UNAVAILABLE/503，不回四筆假資料、不撤銷會員 Session；原無 DB 的單元測試 fixture 保留原形狀。正式 Registry/Gateway、同儕 Type2 路由並未更改。
+- frozen manifest 改核對 seed-v2；打包工作流涵蓋知識資料、查詢服務及預檢變更。正式 EXE 未批准，新的 Preview frozen 與瀏覽器 CI 待實測。
+
+在倉庫根目錄建立可持久查看的最新資料庫（採用 v2 預設；已有檔案時改用新名稱）：
+
+```powershell
+python -m client.knowledge_builder check
+python -m client.knowledge_builder build --output client/knowledge/knowledge-v2.sqlite3
+python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v2.sqlite3 --query SQLite
+python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v2.sqlite3 --id tcpip-tls-001
+```
+
+可用 SQLite 工具唯讀開啟 knowledge 表；不提交生成的 DB。若要重建舊版請明確指定 --source client/knowledge/seed-v1.json。

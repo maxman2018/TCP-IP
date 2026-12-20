@@ -10,7 +10,7 @@ from ..transport import request_json, BackendError
 MARKER = "SIM-001-B"
 OPERATIONS = {(s.key, op.name): s.type_id for s in SERVICES for op in s.operations}
 ERROR_CODES = frozenset({"SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
-                         "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY"})
+                         "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_KB_UNAVAILABLE"})
 PAGE_SIZE = 10
 
 

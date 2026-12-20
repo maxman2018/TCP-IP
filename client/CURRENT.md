@@ -6,7 +6,7 @@
 
 | 項目 | 版本／狀態 |
 |---|---|
-| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 固定 fca483c4 已通過來源 CI；UI-006-A 固定 50e4c43：QA/Audit/Package PASS、E2E 2/4 jobs FAIL；UI-006-B 固定 e443f8e：QA/Audit/Package PASS、E2E 3/4；UI-006-B-R1 MIME 修正候選待 CI |
+| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 固定 fca483c4 已通過來源 CI；UI-006-A 固定 50e4c43：QA/Audit/Package PASS、E2E 2/4 jobs FAIL；UI-006-B 固定 e443f8e：QA/Audit/Package PASS、E2E 3/4；UI-006-B-R1 固定 770bca33：QA/Audit/E2E 3/3 SUCCESS；KB-001-E 候選待新版 CI/封裝 |
 | 共同後端 main（最新唯讀審查） | `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`；聊天室模組新增，route 接線阻斷；前端共同檔仍為歷史快照，未同步 runtime |
 | GUI 固定受測產品 | `977de04e62281df897676f914f7d2a2241808ea7`；UI-005-C PASS_LIMITED |
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
@@ -36,13 +36,18 @@
 | KB-001-C | PASS_LIMITED_SOURCE_CI（3 workflows／8 jobs） | [離線 Builder](knowledge/README.md)：結構/分片檢查、建立持久 SQLite、唯讀檢視；54項本機 PASS，正式 Type2 未准入 |
 | UI-006-A | LIMITED_PACKAGE_PASS_E2E_FAILURE | 反白、目前位置、手動 session GET 重連、接收狀態、鍵盤回饋；本機19 JS PASS；Windows Chromium 導覽與 WebKit 登出失敗，保留受測證據 |
 | UI-006-B | LIMITED_PACKAGE_PASS_E2E_FAILURE | 正式導覽同步 pushState、阻止 native fragment race；保留歷史前後與登出測試；本機20 JS PASS；WebKit 已 PASS，Windows 正式 ES module 初始反白仍 FAIL |
-| UI-006-B-R1 | CANDIDATE_PENDING_CI | 正式 Flask 固定 .mjs 的 text/javascript（保留 nosniff），新增 HTTP 及 MIME fallback 回歸；本機 hook RED/GREEN；完整 Flask+E2E 待 CI |
-| INT-001-PRE-G | CANDIDATE_PENDING_CI | [獨立真實 TLS 聊天候選](INTEGRATION_PRE_G.md)，8項 loopback TLS 測試 PASS、57 Python 回歸 PASS；待正式契約／SID 整合 |
+| UI-006-B-R1 | PASS_LIMITED_SOURCE_CI | 正式 Flask 固定 .mjs 的 text/javascript（保留 nosniff），新增 HTTP 及 MIME fallback 回歸；本機 hook RED/GREEN；固定 770bca33 三工作流 SUCCESS；Windows Chromium E2E 已通過 |
+| INT-001-PRE-G | PASS_LIMITED_SOURCE_CI_NOT_ADMITTED | [獨立真實 TLS 聊天候選](INTEGRATION_PRE_G.md)，8項 loopback TLS 測試 PASS、57 Python 回歸 PASS；待正式契約／SID 整合 |
 | INT-001-PRE-E/F | QA_AUDIT_PASS_NOT_ADMITTED | [整合候選與同儕修正](INTEGRATION_PRE_EF.md)：Type3 TCP framing/分類、Type2 Server 唯讀查詢候選；9 Python PASS，未接正式 runtime |
-| KB-001-D | DRAFT_SOURCE_CHECKED | 4筆新增來源核對草稿，合併12筆（8 reviewed + 4 draft），正式/Preview原8筆不變 |
+| KB-001-D | HISTORICAL_DRAFT | 原4筆草稿保留；已於 E 重新核對後納入新快照 |
+| KB-001-E | CANDIDATE_PENDING_CI | [24 筆資料與統一 TCP/TLS 搜尋／百科](knowledge/README.md)；本機63 Python／21 JS PASS，正式 Type2 未准入，待 CI 與新封裝 |
 | DOC-002 | INVENTORY_REVIEWED | [45 份 frontend＋2 份 main 文件盤點](DOC_REVIEW_20261217.md)，針對現行指引修正、歷史保留 |
 
 舊 A-R1/B 來源驗收與完整計數見 [PKG_001.md](PKG_001.md) 及 [demolog.txt](demolog.txt)；不以歷史證據替代最新受測版。
+
+## 展示前剩餘優先序（2026-12-21）
+
+聊天室獨立維持待同儕交接，不阻塞 Type1/2/4 自有工作；現有合成聊天室回歸不移除。本輪優先完成 KB-001-E 及增加 frozen smoke 的合成會員註冊／登入／登出、SQLite 查詢／百科、密碼產生。下一節點為正式 Type1 會員/MySQL 與 verified TLS Session、Type2 共同路由、Type4 六加密操作及密碼生成的實際 Gateway／Server 聯合驗收；同儕 route 簽名不符及原始 payload log 仍為明確阻斷，不可透過合成服務冒稱正式完成。正式 EXE 需要通過這些非聊天室門檻與老師電腦驗收。
 
 ## 交付與安全邊界
 

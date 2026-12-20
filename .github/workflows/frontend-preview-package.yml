@@ -6,7 +6,11 @@ on:
     paths:
       - 'client/static/**'
       - 'client/templates/**'
-      - 'client/knowledge/seed-v1.json'
+      - 'client/knowledge/*.json'
+      - 'client/knowledge_preview.py'
+      - 'client/knowledge_store.py'
+      - 'client/services/**'
+      - 'client/frozen_preflight.py'
       - 'client/preview_entry.py'
       - 'client/preview_smoke.py'
       - 'client/sim_demo.py'

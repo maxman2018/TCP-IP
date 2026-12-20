@@ -12,6 +12,7 @@ from time import monotonic
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from .registry import get_operation
+from ..knowledge_preview import SnapshotUnavailable, search_preview
 from security_transport.demo_auth import DEMO_ACCOUNT, DEMO_PASSWORD
 
 
@@ -41,7 +42,10 @@ CHARSETS = {
 class SimulationState:
     """有上限的合成資料與短效工作階段；內部操作不傳往正式後端。"""
 
-    def __init__(self):
+    def __init__(self, *, knowledge_path=None):
+        # None is the legacy in-memory unit-test fixture only. The actual
+        # Preview supplies its same SQLite snapshot to search and the wiki.
+        self._knowledge_path = knowledge_path
         self._lock = Lock()
         self._users = {DEMO_ACCOUNT: generate_password_hash(DEMO_PASSWORD)}
         self._sessions = {}
@@ -103,7 +107,15 @@ class SimulationState:
                 return {"ok": True}
             if (service, operation) == ("knowledge", "search"):
                 self._fields(arguments, ("query",))
-                query = self._text(arguments["query"], 128).strip().casefold()
+                query = self._text(arguments["query"], 128)
+                if self._knowledge_path is not None:
+                    try:
+                        return search_preview(self._knowledge_path, query)
+                    except ValueError:
+                        raise SimulationError("SIM_INPUT") from None
+                    except SnapshotUnavailable:
+                        raise SimulationError("SIM_KB_UNAVAILABLE") from None
+                query = query.strip().casefold()
                 return {"items": [{"title": title, "content": content}
                                   for title, content in KNOWLEDGE
                                   if query in (title + " " + content).casefold()]}

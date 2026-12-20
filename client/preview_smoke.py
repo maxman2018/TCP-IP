@@ -2,6 +2,7 @@
 import http.client
 from http.cookies import SimpleCookie
 import json
+import secrets
 import socket
 import sys
 from time import monotonic, sleep
@@ -64,7 +65,7 @@ def _json_request(port, method, path, **kwargs):
 
 
 def check_ui_and_wire(port):
-    """Actual HTTP assets, TLS-backed login/query/chat/poll/logout."""
+    """Actual HTTP assets, TLS-backed membership, SQLite search/wiki and tools."""
     for path, mime in (
             ("/ui", "text/html"), ("/static/css/main.css", "text/css"),
             ("/static/js/theme.js", "javascript"),
@@ -86,8 +87,21 @@ def check_ui_and_wire(port):
     cookie = _cookie(new_cookie)
     query, _ = _json_request(port, "POST", "/sim/api/knowledge/search",
                              payload={"query": "TCP"}, csrf=csrf, cookie=cookie)
-    if query.get("ok") is not True or not query["data"]["items"]:
-        raise ValueError("synthetic query failed")
+    if (query.get("ok") is not True or query["data"].get("has_more") is not False
+            or not any(item.get("id") == "tcpip-tls-001" for item in query["data"]["items"])):
+        raise ValueError("SQLite snapshot query failed")
+    article, article_mime, _ = _request(port, "GET", "/ui/knowledge/tcpip-tls-001", cookie=cookie)
+    if "text/html" not in article_mime or b"rfc8446.html" not in article:
+        raise ValueError("SQLite wiki article failed")
+    generated, _ = _json_request(port, "POST", "/sim/api/password/generate",
+                                 payload={"length": 16, "categories": ["uppercase", "numbers"]},
+                                 csrf=csrf, cookie=cookie)
+    password = generated.get("data", {}).get("password")
+    if (generated.get("ok") is not True or not isinstance(password, str)
+            or len(password) != 16 or not password.isascii() or not password.isalnum()
+            or password.upper() != password or not any(c.isalpha() for c in password)
+            or not any(c.isdigit() for c in password)):
+        raise ValueError("synthetic password generation failed")
     sent, _ = _json_request(port, "POST", "/sim/api/chat/send",
                             payload={"message": "preview-smoke synthetic"}, csrf=csrf, cookie=cookie)
     message_id = sent.get("data", {}).get("id")
@@ -114,6 +128,20 @@ def check_ui_and_wire(port):
                               payload={}, csrf=csrf, cookie=cookie)
     if logout.get("ok") is not True or logout["data"].get("authenticated") is not False:
         raise ValueError("synthetic logout failed")
+    state, new_cookie = _json_request(port, "GET", "/sim/api/session")
+    account = {"account": "preview-smoke", "password": secrets.token_urlsafe(16)}
+    registration, _ = _json_request(port, "POST", "/sim/api/auth/register",
+                                     payload=account, csrf=state["csrf"], cookie=_cookie(new_cookie))
+    if registration.get("ok") is not True or registration.get("data") != {"ok": True}:
+        raise ValueError("synthetic registration failed")
+    login, new_cookie = _json_request(port, "POST", "/sim/api/auth/login",
+                                     payload=account, csrf=state["csrf"], cookie=_cookie(new_cookie))
+    if login.get("ok") is not True or login["data"].get("authenticated") is not True:
+        raise ValueError("synthetic registered account login failed")
+    logout, _ = _json_request(port, "POST", "/sim/api/auth/logout", payload={},
+                              csrf=login["data"]["csrf"], cookie=_cookie(new_cookie))
+    if logout.get("data") != {"authenticated": False}:
+        raise ValueError("synthetic registered account logout failed")
 
 
 def frozen_smoke():

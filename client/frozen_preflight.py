@@ -27,7 +27,7 @@ ASSETS = (
     "client/templates/simulation/overview.html",
     "client/templates/simulation/knowledge.html",
     "client/templates/knowledge_wiki.html",
-    "client/knowledge/seed-v1.json",
+    "client/knowledge/seed-v2.json",
     "client/templates/simulation/chat.html",
     "client/templates/simulation/password.html",
     "client/static/css/main.css",

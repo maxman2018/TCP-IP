@@ -37,13 +37,13 @@ def simulation_environment(web_port=5001, *, developer_token=None, developer_lim
     if type(web_port) is not int or not 0 <= web_port <= 65535:
         raise ValueError("invalid demonstration HTTP port")
     with tempfile.TemporaryDirectory(prefix="tcpip-sim-") as directory:
-        seed = Path(__file__).resolve().parent / "knowledge" / "seed-v1.json"
+        seed = Path(__file__).resolve().parent / "knowledge" / "seed-v2.json"
         knowledge_path = Path(directory) / "knowledge.sqlite3"
         build_store(knowledge_path, json.loads(seed.read_text(encoding="utf-8")))
         ca, cert, key = generate(Path(directory) / "certs")
         with socketserver.TCPServer(("127.0.0.1", 0), SimulationHandler) as backend:
             backend.context = server_context(cert, key)
-            backend.state = SimulationState()
+            backend.state = SimulationState(knowledge_path=knowledge_path)
             app = create_sim_app(SimulationClient(backend.server_address[1], ca),
                                  developer_token=developer_token, developer_limit=developer_limit,
                                  state_snapshot=backend.state.snapshot, knowledge_path=knowledge_path)

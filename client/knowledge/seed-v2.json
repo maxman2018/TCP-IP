@@ -1,0 +1,399 @@
+[
+  {
+    "id": "tcpip-tcp-001",
+    "category": "tcpip",
+    "question": "TCP 提供什麼樣的傳輸服務？",
+    "answer": "TCP 是具連線狀態的傳輸層協定，對應用程式提供可靠且依序交付的位元組串流。它使用序號、檢查碼及重傳等機制處理傳輸錯誤；但不保證遠端應用程式已經完成某項業務操作。",
+    "keywords": [
+      "TCP",
+      "可靠傳輸",
+      "位元組串流",
+      "重傳"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-framing-001",
+    "category": "tcpip",
+    "question": "為什麼 TCP 應用程式需要自行設定訊息邊界？",
+    "answer": "TCP 傳遞位元組串流，而不是保證每次送出對應一次接收。因此接收端需按照應用層規格辨識完整訊息，例如長度欄位或換行分隔的 JSON，並保留尚未處理的資料。不能將單次 recv() 視為一個完整封包。",
+    "keywords": [
+      "TCP",
+      "framing",
+      "NDJSON",
+      "訊息邊界"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2",
+      "https://docs.python.org/3.13/library/socket.html#socket.socket.recv"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-port-001",
+    "category": "tcpip",
+    "question": "TCP 通訊埠的用途為何？",
+    "answer": "TCP 透過來源及目的通訊埠辨識兩端的應用服務，讓同一主機能同時處理不同的網路連線與資料流。通訊埠不是 IP 位址，也不應直接當作身分驗證依據。",
+    "keywords": [
+      "TCP",
+      "port",
+      "通訊埠",
+      "多工"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-udp-001",
+    "category": "tcpip",
+    "question": "UDP 與 TCP 的主要差異為何？",
+    "answer": "UDP 提供資料報傳輸，不以 TCP 的連線型可靠位元組串流方式運作。UDP 本身不保證送達或排除重複資料報；應用程式若需要這些特性，必須自行處理或選用合適的傳輸協定。",
+    "keywords": [
+      "UDP",
+      "TCP",
+      "資料報"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc768.html",
+      "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-socket-recv-001",
+    "category": "python",
+    "question": "Python socket.recv() 回傳空 bytes 代表什麼？",
+    "answer": "對已連線的 TCP Socket 而言，recv() 回傳 b'' 表示對方已結束傳送，接收端不能再等待原本尚未完整的訊息。程式應結束該次讀取流程並依協定處理連線關閉。",
+    "keywords": [
+      "Python",
+      "socket",
+      "recv",
+      "EOF"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/socket.html#socket.socket.recv"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-socket-send-001",
+    "category": "python",
+    "question": "Python socket.send() 與 sendall() 有何不同？",
+    "answer": "send() 回傳這次實際送出的位元組數，呼叫端必須處理尚未送出的部分。sendall() 持續傳送，直到所有資料送出或發生例外。若 sendall() 發生錯誤，不能據此得知對方到底收到多少資料，因此不應直接重送可能產生副作用的請求。",
+    "keywords": [
+      "Python",
+      "socket",
+      "send",
+      "sendall"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/socket.html#socket.socket.send",
+      "https://docs.python.org/3.13/library/socket.html#socket.socket.sendall"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-sqlite-001",
+    "category": "python",
+    "question": "Python sqlite3 適合哪些用途？",
+    "answer": "sqlite3 提供 Python 與 SQLite 資料庫的介面。SQLite 可以將資料保存在本機檔案，不需要額外啟動獨立資料庫伺服器，適合小型知識庫、離線資料及原型系統。多程序大量寫入的需求仍須另外評估。",
+    "keywords": [
+      "Python",
+      "SQLite",
+      "sqlite3",
+      "資料庫"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/sqlite3.html"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-sqlite-param-001",
+    "category": "python",
+    "question": "如何避免將使用者輸入直接拼接到 SQLite 查詢？",
+    "answer": "使用 SQL 參數綁定，例如 cursor.execute('SELECT id FROM knowledge WHERE id = ?', (entry_id,))。資料值與 SQL 語句應分開提供，避免把未信任的輸入當成 SQL 語法解讀。",
+    "keywords": [
+      "Python",
+      "SQLite",
+      "SQL",
+      "參數化查詢"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-tls-001",
+    "category": "tcpip",
+    "question": "TLS 1.3 對 TCP 通訊提供哪些安全保障？",
+    "answer": "TLS 1.3 可在可靠且依序傳輸的串流上建立安全通道，提供伺服器驗證、傳輸內容的機密性及完整性；客戶端憑證驗證則依交握配置選用。握手協商加密參數並建立金鑰，之後由紀錄協定保護傳輸內容。TLS 通道驗證不等同網站會員登入；應用程式仍須管理使用者身分與授權。",
+    "keywords": [
+      "TLS",
+      "TCP",
+      "機密性",
+      "完整性",
+      "握手",
+      "身分驗證"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc8446.html#section-1"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-asyncio-drain-001",
+    "category": "python",
+    "question": "asyncio StreamWriter.write() 後為何需要 await drain()？",
+    "answer": "write() 可能將資料暫存於寫入緩衝區，drain() 用於配合串流的流量控制，在緩衝區壓力過高時等待可繼續寫入。drain() 並不是遠端業務操作成功的確認；聊天程式仍需以應用層回應區分發送結果。",
+    "keywords": [
+      "Python",
+      "asyncio",
+      "StreamWriter",
+      "drain",
+      "流量控制"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/asyncio-stream.html#asyncio.StreamWriter.drain"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-sqlite-readonly-001",
+    "category": "python",
+    "question": "如何使用 SQLite URI 開啟唯讀資料庫？",
+    "answer": "SQLite 支援 URI 檔名，可使用 mode=ro 以唯讀方式開啟既有資料庫。Python sqlite3 使用 connect() 時必須啟用 URI 解析（uri=True）。唯讀模式適合知識庫快照查詢，但仍需由應用程式限制檔案來源與存取授權。",
+    "keywords": [
+      "Python",
+      "SQLite",
+      "URI",
+      "唯讀",
+      "資料庫"
+    ],
+    "sources": [
+      "https://sqlite.org/uri.html",
+      "https://docs.python.org/3.13/library/sqlite3.html#sqlite3.connect"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-secrets-random-001",
+    "category": "python",
+    "question": "產生密碼或安全權杖為何要使用 secrets 而非 random？",
+    "answer": "Python secrets 模組使用作業系統的安全亂數來源，適用於密碼、驗證權杖等安全相關情境；一般 random 模組的預設偽亂數產生器主要為模擬用途。選擇安全亂數並不取代適當的長度、字元集合及安全保存措施。",
+    "keywords": [
+      "Python",
+      "secrets",
+      "random",
+      "密碼",
+      "安全亂數"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/secrets.html"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-handshake-001",
+    "category": "tcpip",
+    "question": "TCP 三向交握如何建立連線？",
+    "answer": "一般由發起端傳送 SYN，對端以 SYN 與 ACK 回覆，發起端再確認對端的 SYN。這讓雙方同步初始序號及連線狀態。完成交握代表 TCP 連線建立，不代表已通過 TLS 憑證驗證或網站會員登入。",
+    "keywords": [
+      "TCP",
+      "SYN",
+      "ACK",
+      "三向交握"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-timewait-001",
+    "category": "tcpip",
+    "question": "TCP 為什麼需要 TIME-WAIT 狀態？",
+    "answer": "主動關閉連線的一端通常會暫時保留狀態，以處理最後的 FIN 重傳並避免舊連線的延遲封包干擾後續連線。RFC 9293 定義等待時間以兩倍最大區段存活時間（2 MSL）為基準；實際系統可能採用符合規格的最佳化。",
+    "keywords": [
+      "TCP",
+      "FIN",
+      "TIME-WAIT",
+      "連線關閉"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-ipv6-001",
+    "category": "tcpip",
+    "question": "IPv6 相較 IPv4 有何基本差異？",
+    "answer": "IPv4 位址為 32 位元；IPv6 位址擴充至 128 位元，並調整封包標頭及位址架構。位址長度不同不代表應用層協定必須重寫；例如 TCP 仍可承載於 IPv6 上，但 Socket 位址族與部署設定需要支援。",
+    "keywords": [
+      "IP",
+      "IPv4",
+      "IPv6",
+      "位址"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc8200.html#section-1"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-dns-001",
+    "category": "tcpip",
+    "question": "DNS 的主要用途為何？",
+    "answer": "DNS 是以階層式名稱組織的分散式資料系統。應用程式常用它將主機名稱解析成網路位址，但它也能提供其他類型的資源紀錄，例如郵件服務資訊。名稱不等於單一固定 IP 位址。",
+    "keywords": [
+      "DNS",
+      "IP",
+      "名稱解析",
+      "網域"
+    ],
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc1034.html#section-2.2"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-socket-addrinfo-001",
+    "category": "python",
+    "question": "socket.getaddrinfo() 有何用途？",
+    "answer": "它將主機與服務資訊轉為可供建立 Socket 的候選位址資料，包含位址族、Socket 類型、協定與實際位址。當主機同時支援 IPv4 和 IPv6 時，可能取得多筆候選結果；程式不應假設只會取得固定一筆。",
+    "keywords": [
+      "Python",
+      "socket",
+      "getaddrinfo",
+      "IPv4",
+      "IPv6"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/socket.html#socket.getaddrinfo"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-json-001",
+    "category": "python",
+    "question": "JSON 解析為什麼需要限制輸入大小？",
+    "answer": "Python json 模組能在 JSON 文字與 Python 資料結構之間轉換。來自不可信網路的 JSON 可能造成大量記憶體或 CPU 消耗，因此應在解析前限制長度，並於解析後驗證欄位、型別與業務規則；成功解析不等於資料可信。",
+    "keywords": [
+      "Python",
+      "JSON",
+      "封包",
+      "輸入驗證"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/json.html"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-sqlite-transaction-001",
+    "category": "python",
+    "question": "sqlite3 的 with connection 會自動關閉資料庫嗎？",
+    "answer": "不會。Connection 的上下文管理器主要處理尚未完成的交易：正常退出時提交，發生未捕捉例外或提交失敗時回復。若沒有開啟交易則不執行交易操作。資源關閉仍須呼叫 close() 或使用 contextlib.closing()。",
+    "keywords": [
+      "Python",
+      "SQLite",
+      "交易",
+      "commit",
+      "rollback"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/sqlite3.html#how-to-use-the-connection-context-manager"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-asyncio-stream-001",
+    "category": "python",
+    "question": "asyncio.open_connection() 回傳什麼？",
+    "answer": "此協程建立網路串流，傳回 StreamReader 與 StreamWriter。前者用於非同步讀取，後者用於寫入及管理連線；應在適當時機 close() 並 await wait_closed()。應用程式仍須定義訊息邊界與逾時處理。",
+    "keywords": [
+      "Python",
+      "asyncio",
+      "StreamReader",
+      "StreamWriter",
+      "socket"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/asyncio-stream.html#asyncio.open_connection"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-socket-accept-001",
+    "category": "python",
+    "question": "socket.accept() 與監聽 Socket 有什麼關係？",
+    "answer": "accept() 在已綁定位址且正在監聽的 Socket 上接受新連線，回傳一個可與該對端收送資料的新 Socket 以及對端位址。監聽 Socket 仍負責後續連線，兩者有不同的用途及生命週期。",
+    "keywords": [
+      "Python",
+      "socket",
+      "accept",
+      "listen"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/socket.html#socket.socket.accept"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-thread-lock-001",
+    "category": "python",
+    "question": "threading.Lock 為何用於共享狀態？",
+    "answer": "Lock 提供互斥同步機制，同一個 Lock 在已鎖定時會阻止其他成功取得它的執行緒，直到釋放。可用 with lock 保護短暫的共享狀態操作。應避免長時間持鎖進行不必要的網路 I/O，並設計一致的鎖定順序。",
+    "keywords": [
+      "Python",
+      "threading",
+      "Lock",
+      "互斥",
+      "共享狀態"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/threading.html#lock-objects"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-hashlib-001",
+    "category": "python",
+    "question": "hashlib 的 SHA-256 是加密嗎？",
+    "answer": "SHA-256 將輸入資料轉成固定長度的摘要，不是可逆的加密操作，可用於比較已知摘要與資料是否一致。一般快速雜湊不足以安全儲存會員密碼，密碼應採用專門且具成本參數的密碼雜湊或金鑰衍生方法。",
+    "keywords": [
+      "Python",
+      "hashlib",
+      "SHA-256",
+      "雜湊",
+      "密碼"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/hashlib.html"
+    ],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-base64-001",
+    "category": "python",
+    "question": "Base64 編碼能保護資料的機密性嗎？",
+    "answer": "Base64 將位元組資料轉換成可列印的 ASCII 字元，常用於需要文字表示的傳輸格式。它不需要秘密金鑰，任何取得編碼內容的人都能解碼，因此不能把它當成加密或會員密碼保護手段。",
+    "keywords": [
+      "Python",
+      "Base64",
+      "編碼",
+      "加密"
+    ],
+    "sources": [
+      "https://docs.python.org/3.13/library/base64.html"
+    ],
+    "review_status": "reviewed"
+  }
+]

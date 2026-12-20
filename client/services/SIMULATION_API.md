@@ -64,3 +64,8 @@ C3-C候選：僅合成HTTP入口client/services/sim_http.py改讀原始UTF-8 byt
 ## KB-001-B｜唯讀知識百科
 
 登入後 GET /ui/knowledge，支援 category、q、keyword、view=topics/terms、offset；GET /ui/knowledge/<id> 讀固定條目。現行來源8篇，登入與 loopback 限制同合成工作站，CSP/no-store；不提供投稿、寫入或上傳。原 POST /sim/api/knowledge/search 保留合成 TCP 測試資料，不是百科查詢的 wire 實作。詳見 [知識庫](../knowledge/README.md)；正式 Type2 仍待核定。
+
+
+## KB-001-E：Preview 知識快照
+
+實際 sim_demo 建立同一個 SQLite snapshot 給 TLS Type2 搜尋與 wiki；仍是 SIM-001-B 私有協定，非正式共同協定。knowledge/search 成功 data 為 `{"items":[{"id":"tcpip-tls-001","title":"…","content":"…"}],"has_more":false}`；最多20筆、完整條目受回應預算限制，has_more 表示尚有未列出的結果。已登入即可讀取該穩定 ID 的 /ui/knowledge/<id>。缺失／不相容 DB 回固定 SIM_KB_UNAVAILABLE/503，不回傳路徑、不清除 Session，其他服務不受影響。僅未注入 DB 的獨立舊測試 fixture 仍回 title/content 舊形狀。

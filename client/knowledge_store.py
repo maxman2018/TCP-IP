@@ -121,15 +121,21 @@ def build_store(path, records):
     return len(rows)
 
 
+def validate_search_query(query):
+    """Validate and normalize a literal search independently of storage I/O."""
+    needle = _normalize(_text(query, MAX_QUERY)).strip()
+    if not needle or len(needle) > MAX_QUERY * 4:
+        raise ValueError("invalid knowledge query")
+    return needle
+
+
 def search_store(path, query, *, limit=20):
     """Read reviewed records only; literal normalized substring, stable ID order.
 
     No FTS extension or SQL wildcard interpolation; query is a bound value.
     No result auto-execution, source fetching or mutation.
     """
-    needle = _normalize(_text(query, MAX_QUERY)).strip()
-    if not needle or len(needle) > MAX_QUERY * 4:
-        raise ValueError("invalid knowledge query")
+    needle = validate_search_query(query)
     if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
         raise ValueError("invalid knowledge result limit")
     path = Path(path).resolve()

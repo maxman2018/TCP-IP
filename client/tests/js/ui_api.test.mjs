@@ -322,3 +322,22 @@ test("formal link activation does not wait for native hash navigation", () => {
   windowHandlers.get("popstate")();
   assert.deepEqual(selected(), ["location", null, null]);
 });
+
+test("SQLite search validates stable IDs and explicit overflow", async () => {
+  const item = {id:"tcpip-tls-001", title:"TLS", content:"安全通道"};
+  let data = {items:[item], has_more:false};
+  const api = new UiApi("simulation", async path =>
+    path.endsWith("/session") ? reply(session()) : reply(ok(data)));
+  await api.session();
+  assert.deepEqual(await api.invoke("knowledge/search", {query:"TLS"}), data);
+  for (const id of ["../login", "https://example.org", "", "x".repeat(65)]) {
+    data = {items:[{...item,id}], has_more:false};
+    await assert.rejects(api.invoke("knowledge/search", {query:"TLS"}), {code:"UI_RESPONSE"});
+  }
+  data = {items:[item,item], has_more:false};
+  await assert.rejects(api.invoke("knowledge/search", {query:"TLS"}), {code:"UI_RESPONSE"});
+  data = {items:[], has_more:true};
+  await assert.rejects(api.invoke("knowledge/search", {query:"TLS"}), {code:"UI_RESPONSE"});
+  data = {items:[item], has_more:"true"};
+  await assert.rejects(api.invoke("knowledge/search", {query:"TLS"}), {code:"UI_RESPONSE"});
+});

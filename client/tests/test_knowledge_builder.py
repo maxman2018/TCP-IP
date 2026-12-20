@@ -41,12 +41,12 @@ class BuilderTests(unittest.TestCase):
     def test_default_check_reports_seed_without_creating_database(self):
         code, receipt, _ = self.run_cli("check")
         self.assertEqual(code, 0)
-        self.assertEqual(receipt["records"], 8)
-        self.assertEqual(receipt["reviewed"], 8)
+        self.assertEqual(receipt["records"], 24)
+        self.assertEqual(receipt["reviewed"], 24)
         self.assertEqual(receipt["draft"], 0)
-        self.assertEqual(receipt["categories"], {"tcpip": 4, "python": 4})
+        self.assertEqual(receipt["categories"], {"tcpip": 9, "python": 15})
         self.assertEqual(receipt["sources"][0]["sha256"],
-                         hashlib.sha256(self.source_path.read_bytes()).hexdigest())
+                         hashlib.sha256(self.source_path.with_name("seed-v2.json").read_bytes()).hexdigest())
         self.assertFalse(self.db.exists())
 
     def test_multiple_shards_retain_draft_without_publishing_it(self):
@@ -93,7 +93,7 @@ class BuilderTests(unittest.TestCase):
         code, view, _ = self.run_cli("inspect", "--database", str(self.db),
                                      "--category", "python", "--query", "ＳＱＬｉｔｅ")
         self.assertEqual(code, 0)
-        self.assertEqual(view["total"], 2)
+        self.assertEqual(view["total"], 4)
         code, view, _ = self.run_cli("inspect", "--database", str(self.db),
                                      "--id", "tcpip-tcp-001")
         self.assertEqual(code, 0)

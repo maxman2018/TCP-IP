@@ -8,7 +8,7 @@
     <a class="wiki-primary" href="{{ url_for('knowledge_catalog') }}">開啟知識百科</a>
   </div>
   {% endif %}
-  <p class="muted tool-hint">以下為既有合成 TCP 查詢測試，與百科資料快照分開。</p>
+  <p class="muted tool-hint">{% if wiki_enabled %}查詢透過本機 TCP/TLS 讀取與百科相同的 SQLite 資料；最多顯示 20 筆。{% else %}本頁僅使用合成測試樣本。{% endif %}</p>
   <form id="knowledge-form" method="post" action="{{ url_for('test_ui') }}">
     <label for="knowledge-query">關鍵字</label>
     <div class="inline-form">

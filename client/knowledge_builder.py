@@ -15,7 +15,7 @@ from security_transport.strict_json import parse_json
 from .knowledge_store import (MAX_RECORDS, SCHEMA_VERSION, browse_catalog,
                               build_store, get_entry, validate_records)
 
-DEFAULT_SOURCE = Path(__file__).resolve().parent / "knowledge" / "seed-v1.json"
+DEFAULT_SOURCE = Path(__file__).resolve().parent / "knowledge" / "seed-v2.json"
 MAX_SOURCE_BYTES = 131072
 MAX_SOURCES = 64
 

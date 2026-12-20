@@ -68,7 +68,9 @@ function showError(err, epoch, operation = false) {
     void initialize("操作結果未確認：" + code + "；未重送原操作");
     return;
   }
-  status("操作失敗：" + code);
+  if (el("knowledge-count").textContent === "正在查詢")
+    el("knowledge-count").textContent = "查詢未完成";
+  status(code === "SIM_KB_UNAVAILABLE" ? "知識資料暫時無法讀取；其他功能仍可使用" : "操作失敗：" + code);
 }
 
 async function initialize(reason = "") {
@@ -154,7 +156,11 @@ el("logout").addEventListener("click", () => {
   clearResults();
   void run("auth/logout", {}, () => { void initialize(); });
 });
-bind("knowledge-form", "knowledge/search", data => ({query:data.get("query")}), result => {
+bind("knowledge-form", "knowledge/search", data => {
+  el("knowledge-result").replaceChildren();
+  el("knowledge-count").textContent = "正在查詢";
+  return {query:data.get("query")};
+}, result => {
   const cards = result.items.map(entry => {
     const card = document.createElement("article");
     card.className = "knowledge-card";
@@ -163,10 +169,18 @@ bind("knowledge-form", "knowledge/search", data => ({query:data.get("query")}), 
     const content = document.createElement("p");
     content.textContent = entry.content;
     card.append(heading, content);
+    if (entry.id) {
+      const link = document.createElement("a");
+      link.href = "/ui/knowledge/" + encodeURIComponent(entry.id);
+      link.textContent = "閱讀百科條目";
+      card.append(link);
+    }
     return card;
   });
   el("knowledge-result").replaceChildren(...cards);
-  el("knowledge-count").textContent = cards.length ? `共 ${cards.length} 筆結果` : "查無符合的資料";
+  el("knowledge-count").textContent = cards.length ?
+    (result.has_more ? `已顯示 ${cards.length} 筆；更多結果請使用百科搜尋或縮小關鍵字` :
+      `共 ${cards.length} 筆結果`) : "查無符合的資料";
   status("查詢完成");
 });
 bind("chat-form", "chat/send", data => ({message:data.get("message")}), () => {

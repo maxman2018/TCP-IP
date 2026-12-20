@@ -64,10 +64,23 @@ function validateOperation(operation, data, args) {
     case "auth/logout":
       requireResponse(fields(data, ["authenticated"]) && data.authenticated === false);
       break;
-    case "knowledge/search":
-      requireResponse(fields(data, ["items"]) && Array.isArray(data.items) && data.items.length <= 32 &&
-        data.items.every(item => fields(item, ["title", "content"]) && text(item.title, 128) && text(item.content, 4096)));
+    case "knowledge/search": {
+      const snapshot = fields(data, ["items", "has_more"]);
+      // Keep the old in-memory fixture shape separate from snapshot results.
+      requireResponse((snapshot || fields(data, ["items"])) && Array.isArray(data.items) &&
+        data.items.length <= (snapshot ? 20 : 32));
+      if (snapshot) {
+        requireResponse(typeof data.has_more === "boolean" && (!data.has_more || data.items.length > 0) &&
+          data.items.every(item => fields(item, ["id", "title", "content"]) &&
+            typeof item.id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(item.id) &&
+            text(item.title, 256) && text(item.content, 8192)) &&
+          new Set(data.items.map(item => item.id)).size === data.items.length);
+      } else {
+        requireResponse(data.items.every(item => fields(item, ["title", "content"]) &&
+          text(item.title, 128) && text(item.content, 4096)));
+      }
       break;
+    }
     case "chat/send":
       requireResponse(fields(data, ["id"]) && Number.isSafeInteger(data.id) && data.id > 0);
       break;
@@ -162,7 +175,7 @@ export class UiApi {
       if (!response.ok) {
         const allowed = new Set(["AUTH_REQUIRED", "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
           "SIM_CSRF", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_ALREADY_AUTHENTICATED",
-          "SIM_TRANSPORT"]);
+          "SIM_TRANSPORT", "SIM_KB_UNAVAILABLE"]);
         throw new UiError(allowed.has(result.error) ? result.error : "UI_HTTP", response.status);
       }
       return result;
