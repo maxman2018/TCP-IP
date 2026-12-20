@@ -3,6 +3,12 @@
 日期：2026-12-17 Asia/Taipei；狀態：KB-001-B_READY_FOR_RETEST；C2-R1 舊實機 P05 FAIL 保留，R2A 與 KB-001-B 人工項目 NOT_RUN。
 此文件只適用 **合成 Preview**，不是正式 Server / MySQL / 課程正式部署。
 
+## 0C. UI-006-B 比較版（2026-12-21；最新 Preview 封裝，正式 E2E 未全綠）
+
+- [Windows x64 Preview Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/50654192449/artifacts/17377532171)，source `e443f8e77a1bb9c160dfe56dc8615bd020f3a823`，到期 2027-01-04 01:05 Asia/Taipei；內層 ZIP 21384632 bytes，SHA-256 `258397b5bf00d9bb48c9ce7ccebc70ef478576d7b707ad9fa462f2020ae8d7f7`；外層 digest `sha256:81a20811cfacf385ae5a91e6adff5b2f27aa6200abd07b9a2faa0591b1e7ca14`。
+- QA 50654192588、Audit 50654192450、Package 50654192449 皆成功；原始封裝收據 PASS_LIMITED_FROZEN_SMOKE，未獨立下載重算、未簽章，人工與 clean-user-machine NOT_RUN。
+- E2E 50654192446：Linux Chromium/Firefox/WebKit 皆 PASS；Windows Chromium 正式控制台模組初始化 aria-current null。發現正式 Flask 未固定 MJS MIME（合成 Preview 已有相同修正），UI-006-B-R1 增加 module response MIME gate 與測試，尚待 CI。合成 Preview 為獨立產品，仍不得稱正式聯合驗收。
+
 ## 0B. UI-006-A 比較版（2026-12-21 核對；不是全綠交付）
 
 - 固定 source `50e4c43d968fed78eb3249fb7b819a01260d2dd6`：[下載 Windows x64 Preview Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/50152453373/artifacts/17160073763)，到期 2026-12-31 20:41 Asia/Taipei，artifact 17160073763，內層 ZIP 21384230 bytes，SHA-256 `d08a1fd0687ce5c3ee9c713596d9205cf0093b7154da3bad806d207f56c8f6be`；外層 digest `sha256:d1aea9eba0ca3f7a8b5b8b7d32a784ba4551a307abdd6351495293ce9494ad19`，未獨立下載重算。

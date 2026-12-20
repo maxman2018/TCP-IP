@@ -137,6 +137,14 @@ class BrowserTest(unittest.TestCase):
             expect(page).to_have_url(base + "/dashboard")
             expect(page.get_by_text("你好，demo。")).to_be_visible()
             expect(page.get_by_role("button", name="尚未開放")).to_have_count(4)
+            # Verify the HTTP boundary explicitly (including on Windows).
+            asset = page.request.get(base + "/static/js/workspace_nav.mjs")
+            try:
+                self.assertEqual(asset.status, 200)
+                self.assertTrue(asset.headers["content-type"].startswith("text/javascript"))
+                self.assertEqual(asset.headers["x-content-type-options"], "nosniff")
+            finally:
+                asset.dispose()
             # The initial current link proves the deferred module has bound its
             # listeners; subsequent activation must not schedule native navigation.
             expect(page.locator('.sidebar-nav a[href="#overview"]')).to_have_attribute(

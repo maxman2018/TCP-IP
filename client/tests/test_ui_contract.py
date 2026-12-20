@@ -1,6 +1,6 @@
 """WEB-004：驗證模板功能契約、原稿隔離及合成頁資源。"""
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from client.app import create_app
 from client.services.sim_http import create_sim_app
@@ -29,6 +29,22 @@ class UiContractTest(unittest.TestCase):
         self.assertIn("尚未提供投稿", body)
         self.assertEqual(web.get("/ui").status_code, 404)
         self.assertEqual(web.get("/ui_source/README.md").status_code, 404)
+
+    def test_formal_module_mime_is_independent_of_os_registry(self):
+        app = create_app({"TESTING": True, "WEB_PROFILE": "local", "BACKEND_MODE": "mock",
+                          "DEVELOPER_MODE": False, "TRUSTED_HOSTS": ["localhost"]})
+        web = app.test_client()
+        # Simulate a Windows MIME registry lacking a JavaScript module mapping.
+        with patch("werkzeug.utils.mimetypes.guess_type",
+                   return_value=("application/octet-stream", None)) as guess:
+            with web.get("/static/js/workspace_nav.mjs") as asset:
+                self.assertEqual(asset.status_code, 200)
+                self.assertEqual(asset.mimetype, "text/javascript")
+                self.assertEqual(asset.headers["X-Content-Type-Options"], "nosniff")
+            guess.assert_called()
+        with web.get("/static/js/missing.mjs") as missing:
+            self.assertEqual(missing.status_code, 404)
+            self.assertNotEqual(missing.mimetype, "text/javascript")
 
     def test_sim_ui_assets_and_controls(self):
         adapter = Mock()

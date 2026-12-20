@@ -49,3 +49,8 @@ knowledge_candidate.py：固定可信 SQLite 快照、路由端傳入可信 auth
 雙使用者驗收 → QA/Audit/E2E → Windows x64 正式包 → 老師電腦端人工驗收。
 合成 Preview 工作流會因本輪 UI 資產重建；它仍不包含同儕正式 MySQL。
 9項新增候選本機測試 PASS；既有 Knowledge/會員/Type4 與新候選合計49 Python PASS；正式路由與正式封裝均未核定或執行。
+
+
+## 2026-12-21｜接續 PRE-G
+
+新增 [INT-001-PRE-G](INTEGRATION_PRE_G.md) 真實 loopback TLS 長連線候選，8項本機測試通過；同儕 main 未變更，正式 Session/Registry/路由仍未准入。原待核定事項不因合成 peer 通過而解除。

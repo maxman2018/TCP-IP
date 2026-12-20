@@ -50,6 +50,12 @@ def create_app(config=None, *, isolated=False):
     @app.after_request
     def security_headers(response):
         """統一基礎瀏覽器安全標頭；日後新增外部資源須評估 CSP。"""
+        # Match the isolated Preview's module policy: Windows MIME registry
+        # differences must not prevent the formal dashboard from loading JS.
+        if (request.endpoint == "static"
+                and (request.view_args or {}).get("filename", "").endswith(".mjs")
+                and response.status_code in (200, 206)):
+            response.mimetype = "text/javascript"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
