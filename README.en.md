@@ -79,6 +79,10 @@ Fixed tested revision: `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`.
 
 These results do not establish real-backend browser E2E, clean Windows acceptance, chat integration or public deployment readiness.
 
+## Course acceptance
+
+[Requirements traceability and final acceptance](docs/acceptance/README.md) (draft, Traditional Chinese; formal acceptance pending).
+
 ## Engineering history
 
 [Engineering history, original frontend logs and test evidence](docs/engineering/README.md) (Traditional Chinese). Fixed revisions and negative results are retained; public access requires security review.

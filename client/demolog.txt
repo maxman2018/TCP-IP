@@ -847,3 +847,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜DOC-HISTORY-001-A/B/C
 - 固定 frontend c909666d360ac5cfaf4bb6969c511b4ee67c5523；對照 256877ae2c597968bd4b288b4f9a0f44b8c16434：58 份 Markdown/LOG/receipt，54 blob 相同、4 更新，原前端 LOG 完整文字前綴一致。新增工程歷程、時間軸、分工、測試與固定原件索引；不改原分支、Runtime、CI、共同協定。未建立 tag、未匯出外部 CI 日誌或公開安全審查。
+
+## 2026-12-21｜DOC-GOV-001～006
+- 文件政策、全範圍登錄（Markdown/LOG/receipt/課程 PDF/治理 JSON）、更新矩陣、候選 RTM、證據索引及分級規範建立。原始 CI 日誌未匯出、課程 PDF 未重新全文核對、公開審查及自動化未執行。限定結案，接續 DEP-001 / PKG-002；無 Runtime、CI、協定或其他分支變更。

@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "baseline": "712af6168e764129b29da7a61fb9cd5c7d31b902",
+  "scope": "Markdown, demolog, receipt JSON, school PDFs, new governance/evidence JSON",
+  "classification_method": "conservative path-based initial classification; historical means not admitted as current authority; individual review pending",
+  "entries": [
+    {
+      "path": "CHANGELOG.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "README.en.md",
+      "lifecycle": "ACTIVE",
+      "classification": "PUBLIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "README.md",
+      "lifecycle": "ACTIVE",
+      "classification": "PUBLIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "SECURITY.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/ADR-001-LOAD.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/AUTH_STATE.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/BACKEND_REVIEW_20261214.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/BACKEND_REVIEW_20261217.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/BACKEND_REVIEW_20261217_R2.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/CONTRACT_READINESS.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/CURRENT.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/DEPENDENCIES.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/DEPLOYMENT.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/DOC_REVIEW_20261217.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/E2E_TESTING.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/INTEGRATION_PRE_A.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/INTEGRATION_PRE_B.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/INTEGRATION_PRE_C.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/INTEGRATION_PRE_D.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/INTEGRATION_PRE_EF.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/INTEGRATION_PRE_G.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/LOCAL_002.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/LOCAL_003.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/LOCAL_004.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/LOCAL_TESTING.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/LOCP_ROADMAP.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/NONCHAT_INTEGRATION.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/PERFORMANCE.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/PKG_001.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/POST_LOCAL_003_ROADMAP.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/PRES_HANDOFF_001.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/PREVIEW_ACCEPTANCE.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/QUALITY_AUDIT.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/README.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/SECURITY_CONTROLS.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/SECURITY_REVIEW.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/SECURITY_ROADMAP.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/SERVER_INTEGRATION.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/TDR_001.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/TECH_DEBT.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/UI_ARCHITECTURE.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/UI_INTEGRATION.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/demolog.txt",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/developer/README.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/INDEX.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/archive/20261217/CURRENT.md",
+      "lifecycle": "ARCHIVED",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/archive/20261217/INDEX.md",
+      "lifecycle": "ARCHIVED",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/archive/20261217/README.md",
+      "lifecycle": "ARCHIVED",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/preview-c2-r1-receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/preview-d-r2a-receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/preview-kb001b-receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/docs/preview-kb001e-receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/knowledge/README.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/locks/d2-r1/README.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/locks/d2-r1/receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/locks/d3-crypto-r1/receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/locks/preview-builder/windows-x64/receipt.json",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/services/README.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/services/SIMULATION_API.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "demolog.txt",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/DEMO_GUIDE.md",
+      "lifecycle": "DRAFT",
+      "classification": "PUBLIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/QUICKSTART.md",
+      "lifecycle": "DRAFT",
+      "classification": "PUBLIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/README.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/RELEASE_PLAN.md",
+      "lifecycle": "DRAFT",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/acceptance/FINAL_ACCEPTANCE.md",
+      "lifecycle": "DRAFT",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/acceptance/README.md",
+      "lifecycle": "DRAFT",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/acceptance/REQUIREMENTS_TRACEABILITY.md",
+      "lifecycle": "DRAFT",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/ARCHIVE_INDEX.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/BACKEND_INTEGRATION.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/CONTRIBUTIONS.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/DEVELOPMENT_TIMELINE.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/FRONTEND_HISTORY.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/README.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/SECURITY_EVOLUTION.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/engineering/TESTING_EVIDENCE.md",
+      "lifecycle": "ACTIVE",
+      "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/evidence/MANIFEST.json",
+      "lifecycle": "DRAFT",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/evidence/README.md",
+      "lifecycle": "DRAFT",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/governance/ARCHIVE_POLICY.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/governance/DOCUMENT_POLICY.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/governance/DOCUMENT_REGISTRY.json",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/governance/GOVERNANCE_ACCEPTANCE.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/governance/README.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/governance/UPDATE_MATRIX.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "school tips/TCPIP與網路程式設計_期末專題展示須知.pdf",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "school tips/專題製作指南_建立自己的問答伺服器.pdf",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "security_transport/README.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "server/README.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "ui_source/README.md",
+      "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    }
+  ]
+}

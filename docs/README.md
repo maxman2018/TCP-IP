@@ -14,6 +14,9 @@
 | 品質 | [工程測試與歷史索引](../client/docs/INDEX.md)、[現行狀態](../client/CURRENT.md) |
 | 發布 | [發布規格與待辦](RELEASE_PLAN.md)、[版本紀錄](../CHANGELOG.md) |
 | 工程歷程 | [開發歷程、LOG 與證據](engineering/README.md) |
+| 文件治理 | [治理中心](governance/README.md) |
+| 教授驗收 | [需求追溯與驗收](acceptance/README.md) |
+| 證據保存 | [證據中心](evidence/README.md) |
 | 安全 | [安全政策草案](../SECURITY.md) |
 
 ## 維護原則

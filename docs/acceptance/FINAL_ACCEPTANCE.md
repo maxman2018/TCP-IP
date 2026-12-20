@@ -1,0 +1,20 @@
+# 最終驗收表（未執行）
+
+[驗收入口](README.md)
+
+固定正式 SHA、版本、日期、驗收人、Windows 環境、MySQL 版本、證據位置均待填。不得以候選或歷史 Preview 代替。
+
+| ID | 驗收項目 | 結果 |
+| --- | --- | --- |
+| A01 | 正式包完整性與啟動 | NOT_RUN |
+| A02 | MySQL 最小權限、資料保存與恢復 | NOT_RUN |
+| A03 | 真實會員及 Session | NOT_RUN |
+| A04 | 真實知識查詢與百科 | NOT_RUN |
+| A05 | 雙使用者真實 TCP 聊天 | NOT_RUN |
+| A06 | 密碼生成與工具 | NOT_RUN |
+| A07 | 停止、重啟、故障診斷 | NOT_RUN |
+| A08 | 乾淨 Windows 與教授電腦 | NOT_RUN |
+| A09 | 操作指南逐步複驗 | NOT_RUN |
+| A10 | 公開安全、授權與發布批准 | NOT_RUN |
+
+結論：NOT_RUN / NOT_RELEASED。失敗須保留原始結果與後續修正，不得覆寫。
