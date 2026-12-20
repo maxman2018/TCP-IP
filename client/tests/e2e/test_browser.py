@@ -137,10 +137,23 @@ class BrowserTest(unittest.TestCase):
             expect(page).to_have_url(base + "/dashboard")
             expect(page.get_by_text("你好，demo。")).to_be_visible()
             expect(page.get_by_role("button", name="尚未開放")).to_have_count(4)
+            # The initial current link proves the deferred module has bound its
+            # listeners; subsequent activation must not schedule native navigation.
+            expect(page.locator('.sidebar-nav a[href="#overview"]')).to_have_attribute(
+                "aria-current", "location")
             page.locator('.sidebar-nav a[href="#service-knowledge"]').click()
+            expect(page).to_have_url(base + "/dashboard#service-knowledge")
             expect(page.locator('.sidebar-nav a[href="#service-knowledge"]')).to_have_attribute(
                 "aria-current", "location")
             expect(page.locator('.sidebar-nav a[aria-current]')).to_have_count(1)
+            page.evaluate("history.back()")
+            expect(page).to_have_url(base + "/dashboard")
+            expect(page.locator('.sidebar-nav a[href="#overview"]')).to_have_attribute(
+                "aria-current", "location")
+            page.evaluate("history.forward()")
+            expect(page).to_have_url(base + "/dashboard#service-knowledge")
+            expect(page.locator('.sidebar-nav a[href="#service-knowledge"]')).to_have_attribute(
+                "aria-current", "location")
             old = page.context.cookies()
             page.get_by_role("button", name="登出", exact=True).click()
             expect(page).to_have_url(base + "/login")

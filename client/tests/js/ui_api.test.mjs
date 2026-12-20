@@ -284,3 +284,41 @@ test("exclusive pressed controls switch persistently", () => {
   navigation.setPressedChoice(buttons, buttons[1]);
   assert.deepEqual(buttons.map(b => b.getAttribute("aria-pressed")), ["false", "true"]);
 });
+
+test("formal link activation does not wait for native hash navigation", () => {
+  const links = [control("#overview"), control("#service-knowledge"), control("#service-chat")];
+  const handlers = new Map();
+  const windowHandlers = new Map();
+  const scrolls = [];
+  const root = {
+    querySelectorAll: () => links,
+    querySelector: selector => ({scrollIntoView: () => scrolls.push(selector)}),
+    addEventListener: (name, listener) => handlers.set(name, listener)
+  };
+  const browser = {
+    location: {hash:""},
+    history: {state:null, pushState: (_, __, href) => { browser.location.hash = href; }},
+    addEventListener: (name, listener) => windowHandlers.set(name, listener)
+  };
+  assert.equal(typeof navigation.bindAnchorNavigation, "function");
+  navigation.bindAnchorNavigation(root, browser);
+  const selected = () => links.map(link => link.getAttribute("aria-current"));
+  assert.deepEqual(selected(), ["location", null, null]);
+  let prevented = false;
+  const event = {target:{closest: () => links[1]}, button:0,
+    preventDefault: () => { prevented = true; }};
+  handlers.get("click")(event);
+  assert.equal(prevented, true);
+  assert.equal(browser.location.hash, "#service-knowledge");
+  assert.deepEqual(selected(), [null, "location", null]);
+  assert.deepEqual(scrolls, ["#service-knowledge"]);
+  // Modified clicks and non-sidebar anchors retain native semantics.
+  prevented = false;
+  handlers.get("click")({...event, ctrlKey:true});
+  assert.equal(prevented, false);
+  handlers.get("click")({...event, target:{closest: () => control("#service-chat")}});
+  assert.equal(prevented, false);
+  browser.location.hash = "#overview";
+  windowHandlers.get("popstate")();
+  assert.deepEqual(selected(), ["location", null, null]);
+});

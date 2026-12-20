@@ -1,12 +1,12 @@
 # CURRENT｜前端研發最新入口
 
-更新：2026-12-18（Asia/Taipei）。本頁僅保存現行狀態及下一步；完整證據見各任務文件及 [demolog.txt](demolog.txt)，不可將本頁視為正式部署批准。
+更新：2026-12-21（Asia/Taipei）。本頁僅保存現行狀態及下一步；完整證據見各任務文件及 [demolog.txt](demolog.txt)，不可將本頁視為正式部署批准。
 
 ## 現行基準
 
 | 項目 | 版本／狀態 |
 |---|---|
-| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 固定 fca483c4 已通過來源 CI；UI-006-A / INT-001-PRE-E/F 候選待 CI |
+| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 固定 fca483c4 已通過來源 CI；UI-006-A 固定 50e4c43：QA/Audit/Package PASS、E2E 2/4 jobs FAIL；UI-006-B 修正候選待 CI |
 | 共同後端 main（最新唯讀審查） | `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`；聊天室模組新增，route 接線阻斷；前端共同檔仍為歷史快照，未同步 runtime |
 | GUI 固定受測產品 | `977de04e62281df897676f914f7d2a2241808ea7`；UI-005-C PASS_LIMITED |
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
@@ -24,7 +24,7 @@
 | PKG-001-C1 | LOCK_CANDIDATE_VERIFIED | R2 Windows七wheel實測雜湊，重建鎖SHA相符 |
 | PKG-001-C2-R1 | **PASS_LIMITED_FROZEN_SMOKE** | Windows EXE ZIP 已產出（固定 source `49f7d3b6a3fa07e896aacbee1c90a2a91be78900`）；GUI/乾淨電腦待D |
 | D3-CRYPTO-R1 | PASS_LIMITED_REBUILD | 49991221933 兩平台十份鎖雜湊核對一致；待封裝稽核 |
-| PKG-001-D | KB-001-B_READY_FOR_RETEST | C2-R1 人工 P05 FAIL 保留；[最新驗收指南](PREVIEW_ACCEPTANCE.md) |
+| PKG-001-D | KB-001-B_READY_FOR_RETEST；UI-006-A 包另有 E2E 缺陷 | C2-R1 人工 P05 FAIL 保留；[最新驗收指南](PREVIEW_ACCEPTANCE.md) |
 | PKG-001-D-R2A | PASS_LIMITED_FROZEN_SMOKE（歷史版本） | 固定 0c1b990c；舊基準保留，新版 KB-001-B 人工待執行 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | Type1/4 既有實作、Type3 新模組；main route 參數不符、Type2/3 分派仍 placeholder，TLS/DB/封包未核定 |
@@ -34,8 +34,9 @@
 | INT-001-PRE-D | PASS_LIMITED_SOURCE_CI | 固定 3c7466f：[Type4 密碼學適配](INTEGRATION_PRE_D.md)，3 workflows／8 jobs SUCCESS；正式服務及 EXE 不變 |
 | KB-001-B | PASS_LIMITED_SOURCE_CI_AND_FROZEN_SMOKE | 固定 46a73ed：606 Python／17 JS 各平台、32 E2E、9/9 jobs SUCCESS；[EXE](PREVIEW_ACCEPTANCE.md)，人工未驗 |
 | KB-001-C | PASS_LIMITED_SOURCE_CI（3 workflows／8 jobs） | [離線 Builder](knowledge/README.md)：結構/分片檢查、建立持久 SQLite、唯讀檢視；54項本機 PASS，正式 Type2 未准入 |
-| UI-006-A | CANDIDATE_PENDING_CI | 反白、目前位置、手動 session GET 重連、接收狀態、鍵盤回饋；本機19 JS PASS，真瀏覽器待 CI |
-| INT-001-PRE-E/F | CANDIDATE_PENDING_CI | [整合候選與同儕修正](INTEGRATION_PRE_EF.md)：Type3 TCP framing/分類、Type2 Server 唯讀查詢候選；9 Python PASS，未接正式 runtime |
+| UI-006-A | LIMITED_PACKAGE_PASS_E2E_FAILURE | 反白、目前位置、手動 session GET 重連、接收狀態、鍵盤回饋；本機19 JS PASS；Windows Chromium 導覽與 WebKit 登出失敗，保留受測證據 |
+| UI-006-B | CANDIDATE_PENDING_CI | 正式導覽同步 pushState、阻止 native fragment race；保留歷史前後與登出測試；本機20 JS PASS |
+| INT-001-PRE-E/F | QA_AUDIT_PASS_NOT_ADMITTED | [整合候選與同儕修正](INTEGRATION_PRE_EF.md)：Type3 TCP framing/分類、Type2 Server 唯讀查詢候選；9 Python PASS，未接正式 runtime |
 | KB-001-D | DRAFT_SOURCE_CHECKED | 4筆新增來源核對草稿，合併12筆（8 reviewed + 4 draft），正式/Preview原8筆不變 |
 | DOC-002 | INVENTORY_REVIEWED | [45 份 frontend＋2 份 main 文件盤點](DOC_REVIEW_20261217.md)，針對現行指引修正、歷史保留 |
 

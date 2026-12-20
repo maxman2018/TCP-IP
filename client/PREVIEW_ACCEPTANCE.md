@@ -3,6 +3,12 @@
 日期：2026-12-17 Asia/Taipei；狀態：KB-001-B_READY_FOR_RETEST；C2-R1 舊實機 P05 FAIL 保留，R2A 與 KB-001-B 人工項目 NOT_RUN。
 此文件只適用 **合成 Preview**，不是正式 Server / MySQL / 課程正式部署。
 
+## 0B. UI-006-A 比較版（2026-12-21 核對；不是全綠交付）
+
+- 固定 source `50e4c43d968fed78eb3249fb7b819a01260d2dd6`：[下載 Windows x64 Preview Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/50152453373/artifacts/17160073763)，到期 2026-12-31 20:41 Asia/Taipei，artifact 17160073763，內層 ZIP 21384230 bytes，SHA-256 `d08a1fd0687ce5c3ee9c713596d9205cf0093b7154da3bad806d207f56c8f6be`；外層 digest `sha256:d1aea9eba0ca3f7a8b5b8b7d32a784ba4551a307abdd6351495293ce9494ad19`，未獨立下載重算。
+- QA 50152453230、Audit 50152453273、Package 50152453373 成功；Package 原始收據 PASS_LIMITED_FROZEN_SMOKE、正式准入 false、未簽章；乾淨機器/native GUI 未驗。
+- E2E 50152453291：Linux Chromium/Firefox PASS，Windows Chromium 正式導覽 aria-current 失敗，Linux WebKit 正式登出 click navigation timeout。不能宣稱 UI-006-A 全綠；UI-006-B 修正候選需重新取得四瀏覽器 E2E 與新 package 證據。現階段正式簡報比較基準仍保留以下 KB-001-B。
+
 ## 0. 現行 KB-001-B（請下載此版本）
 
 - [下載 Windows x64 Preview Artifact](https://github.com/NLight41/TCP-IP_homework/actions/runs/50043830371/artifacts/17111315436)（固定 source `46a73edebe572c8ded1887b7adc08c7eec9482f5`，須有倉庫存取權限，artifact 17111315436，到期 2026-12-31 19:39 Asia/Taipei）。

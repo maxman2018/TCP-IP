@@ -26,13 +26,33 @@ export function syncAnchorNavigation(root, hash) {
   setCurrentLink(links, href, "location");
 }
 
+export function bindAnchorNavigation(root, browser = window) {
+  const links = [...root.querySelectorAll(".sidebar-nav a")];
+  const sync = () => syncAnchorNavigation(root, browser.location.hash);
+  root.addEventListener("click", event => {
+    const link = event.target.closest?.("a");
+    if (!links.includes(link) || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const href = link.getAttribute("href");
+    if (!/^#[a-z][a-z0-9-]*$/.test(href)) return;
+    const target = root.querySelector(href);
+    if (!target) return;
+    // Keep fragment history without scheduling a native navigation that can
+    // race with the immediately following logout form submission.
+    event.preventDefault();
+    if (browser.location.hash !== href)
+      browser.history.pushState(browser.history.state, "", href);
+    sync();
+    target.scrollIntoView({block: "start"});
+  });
+  browser.addEventListener("hashchange", sync);
+  browser.addEventListener("popstate", sync);
+  sync();
+}
+
 if (typeof document !== "undefined") {
   const root = document.querySelector("[data-anchor-navigation]");
-  if (root) {
-    const sync = () => syncAnchorNavigation(root, window.location.hash);
-    sync();
-    window.addEventListener("hashchange", sync);
-  }
+  if (root) bindAnchorNavigation(root);
 }
 
 export function createWorkspaceNavigation(root, onLeave = () => {}) {

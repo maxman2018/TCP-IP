@@ -815,3 +815,9 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 - UI：明暗模式選取實色反白、ARIA current/pressed、百科範圍與清除篩選、聊天室重複開始不清空、有界接收與底部跟隨，初始化失敗只手動 GET session、不重送交易。新增2項真瀏覽器測試、既有測試加強；Node RED 2項新功能缺失後 GREEN 全19項；Python 語法檢查 PASS；本機缺 Flask/瀏覽器未執行 E2E，待 CI。
 - INT：新增 Type3 有界 TCP NDJSON 分帧、分類與歷史/訊息驗證；Type2 Server-side 提議介面固定 SQLite 快照、授權 gate、reviewed-only 與回應大小限制。9項候選測試 PASS；與既有知識、會員、Type4 合計49 Python PASS；未連正式 Server，不修改 Registry，後端修正清單及共同驗收見 INTEGRATION_PRE_EF.md。
 - Knowledge：官方來源對照後撰寫4筆草稿；合併 check/build 12筆（8 reviewed、4 draft），不替換穩定 seed，內容獨立複核後再發布。新增 Preview package workflow 的 static/template/seed 觸發；正式 EXE、實機人工驗收與共同路由/TLS/MySQL 仍未完成。
+
+
+## 2026-12-21｜UI-006-A CI 複核／UI-006-B 修正候選
+- 前端固定 50e4c43d968fed78eb3249fb7b819a01260d2dd6，main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 不變；QA 50152453230 2/2、Audit 50152453273 2/2、Package 50152453373 1/1 PASS；E2E 50152453291 2/4 PASS（Linux Chromium/Firefox），Windows Chromium job 154653447493 正式導覽 aria-current null、WebKit job 154653447529 登出 click 等待 scheduled navigation timeout；兩份原始 log 已讀，WebKit HTTP log 無 POST /logout。共7/9 jobs PASS；不掩蓋失敗。
+- 已確認正式導覽舊邏輯依賴原生 fragment/hashchange；改用已驗證的合成導覽同類同步 pushState+current render，防止 native navigation 與登出競爭；history/hashchange 仍更新、修飾鍵與非 sidebar anchor 留原生。E2E 增加初始化就緒及 history back/forward 驗證，原登出/舊Cookie重放維持。Node RED 1，GREEN 20/20；Python 語法檢查 PASS。未於本機重現兩個瀏覽器失敗（缺 Flask/Playwright）；對 cross-browser 根因仍待 CI 實證，不宣稱修復完成。
+- UI-006-A frozen 收據 PASS_LIMITED_FROZEN_SMOKE，artifact 17160073763、內層 SHA256 d08a1fd0687ce5c3ee9c713596d9205cf0093b7154da3bad806d207f56c8f6be，未獨立下載重算，人工/乾淨機器 NOT_RUN。更新 PREVIEW_ACCEPTANCE.md；不升為正式部署。UI-006-B 新候選待四工作流。
