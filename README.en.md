@@ -79,6 +79,10 @@ Fixed tested revision: `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`.
 
 These results do not establish real-backend browser E2E, clean Windows acceptance, chat integration or public deployment readiness.
 
+## Engineering history
+
+[Engineering history, original frontend logs and test evidence](docs/engineering/README.md) (Traditional Chinese). Fixed revisions and negative results are retained; public access requires security review.
+
 ## Documentation and team
 
 See the [documentation center](docs/README.md), [backend guide](server/README.md), [changelog](CHANGELOG.md) and [security policy draft](SECURITY.md). Detailed guides are currently in Traditional Chinese.

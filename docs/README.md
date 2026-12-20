@@ -13,6 +13,7 @@
 | TLS | [安全傳輸](../security_transport/README.md) |
 | 品質 | [工程測試與歷史索引](../client/docs/INDEX.md)、[現行狀態](../client/CURRENT.md) |
 | 發布 | [發布規格與待辦](RELEASE_PLAN.md)、[版本紀錄](../CHANGELOG.md) |
+| 工程歷程 | [開發歷程、LOG 與證據](engineering/README.md) |
 | 安全 | [安全政策草案](../SECURITY.md) |
 
 ## 維護原則

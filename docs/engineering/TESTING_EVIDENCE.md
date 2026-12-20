@@ -1,0 +1,16 @@
+# 測試與封裝證據
+
+[返回工程歷程](README.md)
+
+| 固定受測版本 | 驗收 | 結果 |
+| --- | --- | --- |
+| 4048e1e5dd1d35b16337ee186156131daaf0c8e7 | Preview Linux/Windows | 各639 Python、21 JS；40 E2E；9/9 jobs |
+| ff11a1ccdb37040af4839ae11ffe22746f0f2cac | 真實非聊天室整合 | 4/4 真實整合（含於648 Python）；22 JS；40 Preview E2E；5/5 jobs |
+
+Preview CI：[QA](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572799)、[Audit](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572826)、[E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572927)、[Package](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572839)。整合 CI：[MySQL/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819637)、[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819776)。
+
+原始證據：[client/LOCAL_003.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/LOCAL_003.md)、[client/LOCAL_004.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/LOCAL_004.md)、[client/E2E_TESTING.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/E2E_TESTING.md)、[client/QUALITY_AUDIT.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/QUALITY_AUDIT.md)、[client/docs/preview-kb001e-receipt.json](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/docs/preview-kb001e-receipt.json)。
+
+保留 UI-006-A/B 瀏覽器失敗、PKG-001-D 人工 P05 FAIL 與首次 MySQL CI [失敗](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659571982)，不以後續成功覆蓋。詳見 [client/CURRENT.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md) 與 [整合紀錄](../../client/NONCHAT_INTEGRATION.md)。
+
+Preview receipt 記載 SHA-256、大小、來源及 smoke 結果；未簽章、未獨立下載重算，乾淨機器與 GUI 視覺 NOT_RUN。Actions 原始日誌與 artifact 可能到期；目前僅保存已入庫收據與摘要，尚未另行匯出全部原始日誌。正式發布前應保存經審查的必要證據。

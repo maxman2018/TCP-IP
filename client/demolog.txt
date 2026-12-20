@@ -844,3 +844,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜DOC-001-B / DOC-002-B / DOC-003-A
 - 雙語首頁、本機 SVG Banner 與五個技術徽章、展示指南、文件一致性修訂；暫定名稱不代表正式發布。未改 Runtime、CI、協定或 main；未執行產品測試、實機或 GitHub 視覺渲染驗收。下一步 DEP-001 / PKG-002。
+
+## 2026-12-21｜DOC-HISTORY-001-A/B/C
+- 固定 frontend c909666d360ac5cfaf4bb6969c511b4ee67c5523；對照 256877ae2c597968bd4b288b4f9a0f44b8c16434：58 份 Markdown/LOG/receipt，54 blob 相同、4 更新，原前端 LOG 完整文字前綴一致。新增工程歷程、時間軸、分工、測試與固定原件索引；不改原分支、Runtime、CI、共同協定。未建立 tag、未匯出外部 CI 日誌或公開安全審查。
