@@ -6,13 +6,13 @@
 
 | 項目 | 版本／狀態 |
 |---|---|
-| 開發分支 | dev/frontend；最新固定來源與封裝受測 `46a73edebe572c8ded1887b7adc08c7eec9482f5`；KB-001-C 固定 fca483c4 已通過來源 CI；UI-006-A 固定 50e4c43：QA/Audit/Package PASS、E2E 2/4 jobs FAIL；UI-006-B 固定 e443f8e：QA/Audit/Package PASS、E2E 3/4；UI-006-B-R1 固定 770bca33：QA/Audit/E2E 3/3 SUCCESS；KB-001-E 候選待新版 CI/封裝 |
+| 開發分支 | dev/frontend；最新固定受測與 Preview 封裝來源 `4048e1e5dd1d35b16337ee186156131daaf0c8e7`（KB-001-E，4 workflows／9 jobs SUCCESS）；UI-006-B-R1 固定 770bca33 歷史來源 CI 全綠 |
 | 共同後端 main（最新唯讀審查） | `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`；聊天室模組新增，route 接線阻斷；前端共同檔仍為歷史快照，未同步 runtime |
-| GUI 固定受測產品 | `977de04e62281df897676f914f7d2a2241808ea7`；UI-005-C PASS_LIMITED |
+| GUI 固定受測產品 | `4048e1e5dd1d35b16337ee186156131daaf0c8e7`；新 Preview frozen smoke PASS_LIMITED，原生視覺與乾淨機器 NOT_RUN |
 | 封裝預檢固定基準 | `e948c6b11435979955ad83ac0dd9e6a5c0fbf63f`；PKG-001-A-R1 **PASS_LIMITED_SOURCE_CI** |
 | 舊版實機驗收 | LOCAL-004-A CLOSED_LIMITED_WITH_FINDINGS；`fc2c6f7676f5e5e821ed538a531fb4152a4df99f`，非新版 GUI |
 | 正式聯合實機 | LOCAL-004-B NOT_RUN |
-| 簡報素材 | PRES-HANDOFF-001 文字已備妥；[最新 KB-001-B Preview](PREVIEW_ACCEPTANCE.md) 已產出，人工確認／截圖與正式功能待交付 |
+| 簡報素材 | PRES-HANDOFF-001 文字已備妥；[最新 KB-001-E Preview](PREVIEW_ACCEPTANCE.md) 已產出，人工確認／截圖與正式功能待交付 |
 
 ## 現行任務
 
@@ -24,7 +24,7 @@
 | PKG-001-C1 | LOCK_CANDIDATE_VERIFIED | R2 Windows七wheel實測雜湊，重建鎖SHA相符 |
 | PKG-001-C2-R1 | **PASS_LIMITED_FROZEN_SMOKE** | Windows EXE ZIP 已產出（固定 source `49f7d3b6a3fa07e896aacbee1c90a2a91be78900`）；GUI/乾淨電腦待D |
 | D3-CRYPTO-R1 | PASS_LIMITED_REBUILD | 49991221933 兩平台十份鎖雜湊核對一致；待封裝稽核 |
-| PKG-001-D | KB-001-B_READY_FOR_RETEST；UI-006-A 包另有 E2E 缺陷 | C2-R1 人工 P05 FAIL 保留；[最新驗收指南](PREVIEW_ACCEPTANCE.md) |
+| PKG-001-D | KB-001-E_READY_FOR_RETEST | C2-R1 人工 P05 FAIL 保留；[最新驗收指南](PREVIEW_ACCEPTANCE.md) |
 | PKG-001-D-R2A | PASS_LIMITED_FROZEN_SMOKE（歷史版本） | 固定 0c1b990c；舊基準保留，新版 KB-001-B 人工待執行 |
 | UI-005-D | READY_FOR_LIMITED_MANUAL_REVIEW | 與 PKG-001-D 合併人工確認及截圖 |
 | INTEGRATION-001 / PKG-002 | BLOCKED_PENDING_CONTRACT | Type1/4 既有實作、Type3 新模組；main route 參數不符、Type2/3 分派仍 placeholder，TLS/DB/封包未核定 |
@@ -40,7 +40,7 @@
 | INT-001-PRE-G | PASS_LIMITED_SOURCE_CI_NOT_ADMITTED | [獨立真實 TLS 聊天候選](INTEGRATION_PRE_G.md)，8項 loopback TLS 測試 PASS、57 Python 回歸 PASS；待正式契約／SID 整合 |
 | INT-001-PRE-E/F | QA_AUDIT_PASS_NOT_ADMITTED | [整合候選與同儕修正](INTEGRATION_PRE_EF.md)：Type3 TCP framing/分類、Type2 Server 唯讀查詢候選；9 Python PASS，未接正式 runtime |
 | KB-001-D | HISTORICAL_DRAFT | 原4筆草稿保留；已於 E 重新核對後納入新快照 |
-| KB-001-E | CANDIDATE_PENDING_CI | [24 筆資料與統一 TCP/TLS 搜尋／百科](knowledge/README.md)；本機63 Python／21 JS PASS，正式 Type2 未准入，待 CI 與新封裝 |
+| KB-001-E | PASS_LIMITED_SOURCE_CI_AND_FROZEN_SMOKE | [24 筆資料與統一 TCP/TLS 搜尋／百科](knowledge/README.md)；固定 4048e1e、雙平台各639 Python／21 JS、四瀏覽器40 E2E、9/9 jobs；[EXE](PREVIEW_ACCEPTANCE.md)，正式 Type2 未准入 |
 | DOC-002 | INVENTORY_REVIEWED | [45 份 frontend＋2 份 main 文件盤點](DOC_REVIEW_20261217.md)，針對現行指引修正、歷史保留 |
 
 舊 A-R1/B 來源驗收與完整計數見 [PKG_001.md](PKG_001.md) 及 [demolog.txt](demolog.txt)；不以歷史證據替代最新受測版。

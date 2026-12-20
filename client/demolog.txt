@@ -832,3 +832,8 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 - 發布候選 seed-v2：原8筆保留、4草稿重新來源核對、12新增，24筆（TCP/IP 9、Python 15），同一 reviewed SQLite 供 Preview wiki 與真本機 TLS search，原 fixture 保留；NFKC/literal、穩定ID、20筆與傳輸預算、has_more、缺失/損毀固定503不降級、不撤銷會員。seed-v2 SHA256 889e3a5c513fdafc127eeec2a1f4395d5072e164a939ca410ae133d630bd34a9；舊資料保留。來源由本輪維護者核對非獨立審查，見 knowledge/README.md。
 - 本機 RED Python 缺模組、JS UI_RESPONSE；GREEN 63 Python（含既有候選）及21 JS、compileall、Builder check/build/inspect PASS；既有錯主機名負向測試出現預期 TLS reset traceback。新增真 HTTP/TLS 缺DB仍可生成密碼、查詢/條目一致、E2E 分頁/深連結、frozen smoke 會員註冊/登入/登出、SQLite/Wiki/密碼生成；本機缺 Flask/Playwright，未執行完整 Flask、瀏覽器及封裝，等待 CI。
 - 正式 Registry/Gateway 未改，Type1/MySQL/TLS、正式 Type2/4 共同路由仍待聯合驗證；聊天室獨立、不改同儕 main/server/common/protocol。此次只提交自有範圍。
+
+## 2026-12-21｜KB-001-E 固定來源 CI / Preview limited closure
+- 4048e1e5dd1d35b16337ee186156131daaf0c8e7：QA 50656572799、Audit 50656572826、E2E 50656572927、Package 50656572839 全 SUCCESS，9/9 jobs。原始 logs 核對 Linux/Windows 各639 Python（包含非聊天室缺DB故障注入）、21 JS、0 fail；四瀏覽器各10 E2E 共40，全部通過。Audit coverage Linux 86.5275% / Windows 86.4896%，Ruff 0、Bandit LOW 6、依賴當次已知弱點0；稽核 FINDINGS 不代表安全驗收無缺陷。
+- Package 原始 receipt PASS_LIMITED_FROZEN_SMOKE：artifact 17377908151、內層 SHA256 d2674f095093b36d72fce73f325cf544c5b5ee12dd2693187ec81918f02dcb26、bytes 21390049；CI 已實際驗證新增會員/SQLite/wiki/密碼生成，foreign cwd、Unicode/space、tamper refusal PASS；未獨立下載重算、未簽章，native GUI visual/clean-user-machine NOT_RUN。固定 source 非本次文件收據提交；正式准入 false。
+- 文件結案更新 CURRENT、PREVIEW_ACCEPTANCE、knowledge/README 及原始 receipt JSON；只改 Markdown/JSON/日誌，不改 runtime、main/server/common/protocol。下一節點：非聊天室 Type1/2/4 正式聯合整合，待共同 route/log/TLS/MySQL 契約及固定實測；聊天室另行處理。

@@ -1,6 +1,6 @@
 # KB-001｜SQLite 知識資料資產
 
-**現行版本：seed-v2.json（KB-001-E 候選，24 筆 reviewed）。** 下列 A～D 段落為歷史紀錄，最新使用方式見最末 E 段落。
+**現行版本：seed-v2.json（KB-001-E 通過限定來源 CI 與 frozen smoke，24 筆 reviewed）。** 下列 A～D 段落為歷史紀錄，最新使用方式見最末 E 段落。
 
 責任分離（2026-12-17）：會員資料留在後端 MySQL；我方知識內容使用 SQLite，獨立於會員資料庫。KB-001-A 原為獨立資產；KB-001-B 新增本機合成 Preview 的唯讀百科頁，不接入正式 HTTP 或 TCP Type2。SQLite 為 Python 標準函式庫 sqlite3; 無獨立 DB server 依賴。
 
@@ -89,7 +89,7 @@ python -m client.knowledge_builder build --source client/knowledge/seed-v1.json 
 
 - Preview 啟動時固定建立 seed-v2 的臨時 SQLite，百科與實際本機合成 TCP/TLS Type2 搜尋共用它；搜尋只讀 reviewed、穩定 ID、NFKC/casefold、literal substring。每次最多20筆，額外受 TLS 回應位元組限制，超限明示 has_more；不截斷文章，完整結果可於百科分頁。搜尋卡片連至相同 ID 的百科文章。
 - DB 缺失或損毀時回 SIM_KB_UNAVAILABLE/503，不回四筆假資料、不撤銷會員 Session；原無 DB 的單元測試 fixture 保留原形狀。正式 Registry/Gateway、同儕 Type2 路由並未更改。
-- frozen manifest 改核對 seed-v2；打包工作流涵蓋知識資料、查詢服務及預檢變更。正式 EXE 未批准，新的 Preview frozen 與瀏覽器 CI 待實測。
+- frozen manifest 改核對 seed-v2；打包工作流涵蓋知識資料、查詢服務及預檢變更。固定 4048e1e 原始碼及新版 Preview frozen 與四瀏覽器 E2E 已實際通過；正式 EXE 未批准。
 
 在倉庫根目錄建立可持久查看的最新資料庫（採用 v2 預設；已有檔案時改用新名稱）：
 
@@ -101,3 +101,7 @@ python -m client.knowledge_builder inspect --database client/knowledge/knowledge
 ```
 
 可用 SQLite 工具唯讀開啟 knowledge 表；不提交生成的 DB。若要重建舊版請明確指定 --source client/knowledge/seed-v1.json。
+
+### KB-001-E 限定驗收收據
+
+固定 `4048e1e5dd1d35b16337ee186156131daaf0c8e7`， [QA](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572799)、[Audit](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572826)、[E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572927)、[Package](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572839) 全 SUCCESS。兩平台各639 Python、21 JS；四瀏覽器合計40 E2E。原始 logs 中新版知識資料遺失但會員未撤銷、密碼生成仍成功的 HTTP/TLS 故障注入為 PASS。新版 [Windows Preview](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656572839/artifacts/17377908151)；[驗收及 hash](../PREVIEW_ACCEPTANCE.md)。此為合成會員服務和本機 SQLite；正式 MySQL／共同 TCP Type2 未驗、人工/乾淨機器 NOT_RUN。
