@@ -65,3 +65,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ### DEP-002-A first candidate and R1 recovery
 
 - Fixed candidate `809f43e93b0d367c77a3a0eb4b5ef21afad11a6a`: [frontend E2E SUCCESS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891922), [peer integration SUCCESS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891956), [Windows package FAILURE](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891847) at new official runtime GPG setup after ordinary EXE artifact upload. Not native managed acceptance. R1 fixes MSYS absolute path handling; signature boundary test and 15 local PASS / 2 native SKIP. R1 native outcomes must be evaluated independently.
+
+- R1 `6639b754949efba6acf5c3190106ab2eda25d727` [Windows CI 50825077164](https://github.com/NLight41/TCP-IP_homework/actions/runs/50825077164): official archive verification/staging PASS (SHA-256 `b96b13299bd0e74deaf543ae77d7aea5dac57bfae24ae30902d8899912a43382`), regular frozen package PASS, 17 targeted tests: 15 PASS / 1 FAIL / 1 ERROR. Frozen managed acceptance skipped after source failure. R2 diagnostic/fixture correction, 15 local PASS / 2 Windows SKIP.

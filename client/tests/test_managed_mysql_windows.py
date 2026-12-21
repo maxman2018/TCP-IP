@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 from queue import Empty, Queue
 import socket
+import re
+import subprocess
 import sys
 import tempfile
 from threading import Event, Thread
@@ -12,7 +14,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from client.managed_mysql import ManagedMySQL, ManagedError, CREDENTIALS, PENDING, BOOTSTRAP
+from client.managed_mysql import ManagedMySQL, ManagedError, CREDENTIALS, PENDING, BOOTSTRAP, child_environment
 from client.managed_launcher import run_managed
 from client.tests.test_nonchat_launcher import BrowserHTTP
 
@@ -56,9 +58,37 @@ class ManagedWindowsTests(unittest.TestCase):
             if event.code == "READY":
                 return event, seen
             if event.code not in {"MANAGED_VERIFY", "MANAGED_INITIALIZE", "MANAGED_DB_START",
-                                  "MANAGED_DB_READY", "PREPARE", "DATABASE_TCP", "HTTP"}:
+                                  "MANAGED_DB_READY", "PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_DB_STOP"}:
+                if "MANAGED_INITIALIZE" in seen and "MANAGED_DB_READY" not in seen:
+                    self.probe_vendor_initialization()
                 self.fail(f"managed startup failed: {seen}")
         self.fail(f"no READY: {seen}")
+
+    def probe_vendor_initialization(self):
+        # Only on synthetic CI failure; direct vendor init in disposable
+        # directories distinguishes path issues from launcher containment.
+        # Capture stdout in memory; NEVER print the temporary root secret.
+        for label, prefix in (("ASCII", "tcpip-probe-"), ("UNICODE", "TCPIP 資料庫 ")):
+            runtime = Path(RUNTIME)
+            with tempfile.TemporaryDirectory(prefix=prefix) as tmp:
+                data = Path(tmp) / "data"
+                data.mkdir()
+                args = [str(runtime / "bin/mysqld.exe"), "--no-defaults", "--initialize",
+                        "--console", f"--basedir={runtime}", f"--datadir={data}"]
+                try:
+                    p = subprocess.run(args, cwd=runtime / "bin",
+                                       env=child_environment(runtime / "bin", os.environ),
+                                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                       stderr=subprocess.STDOUT, timeout=120,
+                                       creationflags=subprocess.CREATE_NO_WINDOW)
+                    codes = sorted(set(re.findall(rb"\[MY-[0-9]{6}\]", p.stdout)))
+                    print("VENDOR_INIT_PROBE", label, p.returncode,
+                          " ".join(c.decode("ascii") for c in codes), flush=True)
+                except subprocess.TimeoutExpired:
+                    print("VENDOR_INIT_PROBE", label, "TIMEOUT", flush=True)
+                except OSError as exc:
+                    print("VENDOR_INIT_PROBE", label, "OS_ERROR",
+                          getattr(exc, "winerror", 0), flush=True)
 
     def stop(self, handle, ready):
         stop, thread, queue, result, owner = handle

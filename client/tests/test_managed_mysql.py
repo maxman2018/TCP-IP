@@ -63,13 +63,14 @@ class ManagedStateTests(unittest.TestCase):
             m.bootstrap_sql(v)
 
     def test_child_environment_ignores_foreign_mysql_and_path(self):
-        env = m.child_environment(Path("runtime/bin"), {"SystemRoot": "/windows", "PATH": "foreign",
+        system = self.root / "windows"
+        env = m.child_environment(Path("runtime/bin"), {"SystemRoot": str(system), "PATH": "foreign",
                                                          "MYSQL_PWD": "secret", "TCPIP_DB_PASSWORD": "private",
                                                          "TEMP": "/tmp"})
         self.assertNotIn("MYSQL_PWD", env)
         self.assertNotIn("TCPIP_DB_PASSWORD", env)
         self.assertNotIn("foreign", env["PATH"])
-        self.assertIn("/windows/System32", env["PATH"])
+        self.assertIn(str(system / "System32"), env["PATH"])
 
     def test_options_do_not_use_global_configs_or_x_protocol(self):
         args = m.server_args(Path("C:/runtime"), self.root / "data", 44551)
