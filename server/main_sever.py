@@ -70,6 +70,14 @@ async def handle_client(
             payload = await async_recv_json(reader)
             if payload is None:
                 break
+            safe_payload = (
+                {
+                    k:("***" if isinstance(k,str) and k.lower() in ("password","key","secret")else v)
+                    for k, v in payload.items()
+                }
+                if isinstance(payload,dict)
+                else payload
+            )
             print(f"[catch package]{addr}->{payload}")
             reply = await route_request(payload,pool,session,writer,chatroom)
             await chatroom.send_to(writer,reply)
