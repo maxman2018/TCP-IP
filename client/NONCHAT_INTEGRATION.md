@@ -76,3 +76,8 @@ python -m client.nonchat_web --ca test-certs/ca.pem --knowledge-db knowledge.sql
 ## DEP-001 / PKG-002 接續（候選）
 
 新增 [本機啟動器與部署檢查](NONCHAT_LAUNCHER.md)，同學程式僅兩個相容性入口增添選用參數：db_manager 接收私有 env mapping，start_backend 接收 owner 連線 tasks；核心 SQL/hash、密碼學、聊天室、共同工具及 protocol.json 未改。原兩程序啟動方法保留為工程診斷，展示優先新 [快速開始](../docs/QUICKSTART.md)。
+
+
+## INT-002-A 接續（2026-12-21）
+
+最後後端交接已固定，全面整合採 [Type 3 opt-in 候選](CHAT_INTEGRATION.md)。本文件前述非聊天室驗收為歷史紀錄，未宣稱新全功能版本已通過；未勾選時維持原非聊天室行為。

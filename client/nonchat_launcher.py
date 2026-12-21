@@ -13,7 +13,7 @@ LABELS = {
     "PREPARE": "準備 SQLite 知識庫與臨時資料",
     "DATABASE_TCP": "檢查 MySQL 權限並啟動 TCP/TLS",
     "HTTP": "啟動本機 HTTP 並檢查回應",
-    "READY": "服務已啟動（本機非聊天室整合）",
+    "READY": "服務已啟動（本機整合驗收）",
     "STOPPING": "正在回收本次服務資源",
     "STOPPED": "已停止；MySQL 服務與資料保留",
     "START_CANCELLED": "已取消啟動",
@@ -81,8 +81,8 @@ def show_gui():
     import webbrowser
 
     root = tk.Tk()
-    root.title("TCP/IP Workbench｜非聊天室整合")
-    root.minsize(570, 410)
+    root.title("TCP/IP Workbench｜本機整合")
+    root.minsize(570, 450)
     root.columnconfigure(0, weight=1)
     body = ttk.Frame(root, padding=20)
     body.grid(sticky="nsew")
@@ -93,7 +93,7 @@ def show_gui():
               "knowledge": tk.StringVar()}
     ttk.Label(body, text="TCP/IP Workbench", font=("TkDefaultFont", 16, "bold")).grid(
         row=0, column=0, columnspan=3, sticky="w")
-    ttk.Label(body, text="本機真實 Server／MySQL · Type 1、2、4；聊天室未整合").grid(
+    ttk.Label(body, text="本機真實 Server／MySQL · Type 1、2、4；可選聊天室候選").grid(
         row=1, column=0, columnspan=3, sticky="w", pady=(2, 16))
     entries = []
     for row, (key, label) in enumerate((("database", "MySQL 資料庫"), ("user", "MySQL 應用帳號"),
@@ -113,6 +113,9 @@ def show_gui():
 
     ttk.Label(body, text="MySQL 固定使用 127.0.0.1。空白知識庫路徑使用內建資料。").grid(
         row=7, column=0, columnspan=3, sticky="w", pady=(3, 12))
+    chat_enabled = tk.BooleanVar(value=False)
+    chat_toggle = ttk.Checkbutton(body, text="啟用 Type 3 聊天室（整合候選）", variable=chat_enabled)
+    chat_toggle.grid(row=13, column=0, columnspan=3, sticky="w", pady=(10, 0))
     status = tk.StringVar(value="尚未啟動")
     detail = tk.StringVar(value="請先由管理員建立最小權限資料庫；不會儲存密碼。")
     url = tk.StringVar(value="")
@@ -133,6 +136,7 @@ def show_gui():
         for entry in entries:
             entry.configure(state="disabled" if active else "normal")
         pick.configure(state="disabled" if active else "normal")
+        chat_toggle.configure(state="disabled" if active else "normal")
         start.configure(state="disabled" if active or blocked or closing else "normal")
         stop_button.configure(state="normal" if active else "disabled")
         if not active:
@@ -147,7 +151,8 @@ def show_gui():
             db = RuntimeDatabase(fields["database"].get(), fields["user"].get(),
                                  fields["password"].get(), int(fields["db_port"].get()))
             selected = fields["knowledge"].get()
-            settings = LaunchSettings(db, Path(selected) if selected else None)
+            settings = LaunchSettings(db, Path(selected) if selected else None,
+                                      chat_enabled=chat_enabled.get())
         except (DeploymentError, RuntimeFailure, ValueError) as exc:
             code = str(exc) if isinstance(exc, (DeploymentError, RuntimeFailure)) else "DB_CONFIG_INVALID"
             status.set(LABELS.get(code, LABELS["DB_CONFIG_INVALID"]))

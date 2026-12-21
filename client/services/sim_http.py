@@ -32,7 +32,7 @@ JSON_BODY_DEPTH = 64
 JSON_NUMBER_CHARS = 256
 ERROR_STATUS = {"SIM_INPUT": 400, "SIM_AUTH": 401, "SIM_UNKNOWN": 404,
                 "SIM_ACCOUNT_EXISTS": 409, "SIM_CAPACITY": 503, "SIM_KB_UNAVAILABLE": 503,
-                "SIM_CRYPTO_DENIED": 400}
+                "SIM_CRYPTO_DENIED": 400, "SIM_CHAT_STATE": 409, "SIM_CHAT_BUSY": 409}
 
 
 class BrowserSessions:
@@ -83,8 +83,10 @@ class BrowserSessions:
 
 
 def create_sim_app(client, *, developer_token=None, developer_limit=100, state_snapshot=None,
-                   knowledge_path=None, peer_integration=False):
+                   knowledge_path=None, peer_integration=False, chat_enabled=False):
     """本機驗收 UI；預設合成服務，明確指定才連接已交接後端。"""
+    if chat_enabled and not peer_integration:
+        raise ValueError("chat integration requires real peer mode")
     root = Path(__file__).resolve().parents[1]
     app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static",
                 template_folder=str(root / "templates"))
@@ -163,7 +165,7 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
     @app.get("/ui")
     def test_ui():
         """純功能測試頁；不取代正式 HTML 原稿。"""
-        return render_template("simulation.html", wiki_enabled=knowledge_path is not None, peer_integration=peer_integration)
+        return render_template("simulation.html", wiki_enabled=knowledge_path is not None, peer_integration=peer_integration, chat_enabled=chat_enabled)
 
     @app.get("/")
     @app.get("/sim/api/session")
@@ -177,7 +179,9 @@ def create_sim_app(client, *, developer_token=None, developer_limit=100, state_s
     @app.post("/sim/api/<service>/<operation>")
     def invoke(service, operation):
         """只觀測已知操作；不保存 URL 參數或成功回應內容。"""
-        if (service, operation) not in OPERATIONS or (peer_integration and service == "chat"):
+        chat_operation = service == "chat" and operation in ("join", "leave", "online", "send", "poll")
+        if (not (chat_enabled and chat_operation) and
+                ((service, operation) not in OPERATIONS or (peer_integration and service == "chat"))):
             return failure("SIM_UNKNOWN", 404)
         buffer = app.extensions.get("developer_observations")
         if buffer is None:

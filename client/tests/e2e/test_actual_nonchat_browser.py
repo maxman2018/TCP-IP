@@ -175,7 +175,7 @@ class ActualNonChatBrowser(unittest.TestCase):
                     expect(a.locator("#password-result")).not_to_be_empty()
                     self.assertEqual(len(a.locator("#password-result").inner_text()), 24)
                     module(a, "chat")
-                    expect(a.locator("#chat")).to_contain_text("尚待同學")
+                    expect(a.locator("#chat")).to_contain_text("聊天室整合候選尚未啟用")
                     expect(a.locator("#chat-form")).to_be_hidden()
                     expect(a.locator("#poll-start")).to_be_hidden()
                     expect(a.locator("#crypto-result")).to_have_value("")

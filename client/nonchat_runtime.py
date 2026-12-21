@@ -29,9 +29,10 @@ class LaunchSettings:
     knowledge: Path | None = None
     tcp_port: int = 0
     http_port: int = 0
+    chat_enabled: bool = False
 
     def __post_init__(self):
-        if (not isinstance(self.database, RuntimeDatabase)
+        if (type(self.chat_enabled) is not bool or not isinstance(self.database, RuntimeDatabase)
                 or any(type(p) is not int or not 0 <= p <= 65535 for p in (self.tcp_port, self.http_port))
                 or self.tcp_port != 0 and self.tcp_port == self.http_port
                 or self.knowledge is not None and not isinstance(self.knowledge, Path)):
@@ -138,7 +139,8 @@ class BackendOwner:
             try:
                 context = server_context(self.cert, self.key)
                 server = await start_backend(pool, KnowledgeSearchCandidate(self.knowledge, page_metadata=True),
-                                             context, port=self.settings.tcp_port, active_tasks=clients)
+                                             context, port=self.settings.tcp_port, active_tasks=clients,
+                                             chat_enabled=self.settings.chat_enabled)
             except Exception:
                 raise RuntimeFailure("TCP_START_FAILED") from None
             self.port = server.sockets[0].getsockname()[1]
@@ -222,6 +224,7 @@ def run_service(settings, stop, emit, *, check_only=False, disposable_ci=False):
     try:
         from security_transport.dev_certificates import generate
         from .nonchat_gateway import NonChatGateway
+        from .full_gateway import FullGateway
         emit(LaunchEvent("PREPARE"))
         with TemporaryDirectory(prefix="tcpip-integrated-") as directory:
             root = Path(directory)
@@ -241,7 +244,8 @@ def run_service(settings, stop, emit, *, check_only=False, disposable_ci=False):
                     raise RuntimeFailure("TLS_PROBE_FAILED")
                 stage = "HTTP"
                 emit(LaunchEvent("HTTP"))
-                gateway = NonChatGateway(_gateway_config(tcp_port, ca))
+                gateway_type = FullGateway if settings.chat_enabled else NonChatGateway
+                gateway = gateway_type(_gateway_config(tcp_port, ca))
                 http = _http_server(gateway, knowledge, settings.http_port)
 
                 def serve():

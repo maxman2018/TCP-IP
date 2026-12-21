@@ -64,6 +64,6 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r client/locks/d3-crypto-r1/linux/e2e.lock
           python -m pip check
           python -m playwright install --with-deps chromium
-      - name: Actual non-chat Chromium and MySQL browser acceptance
-        timeout-minutes: 5
-        run: python -m unittest client.tests.e2e.test_actual_nonchat_browser -v
+      - name: Actual non-chat and full-chat Chromium and MySQL browser acceptance
+        timeout-minutes: 8
+        run: python -m unittest client.tests.e2e.test_actual_nonchat_browser client.tests.e2e.test_actual_full_chat_browser -v

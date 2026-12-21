@@ -219,3 +219,5 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border);
 #crypto-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #crypto-form > div { margin-bottom: .75rem; }
 #crypto-result { margin-bottom: .65rem; }
+
+#chat-online { min-width: 0; overflow-wrap: anywhere; }

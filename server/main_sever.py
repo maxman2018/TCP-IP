@@ -31,7 +31,7 @@ def denied(req_type, code):
 
 
 async def route_request(payload: dict, pool: aiomysql.Pool, session: dict,
-                        *, knowledge=None) -> dict:
+                        *, knowledge=None, chatroom=None, writer=None) -> dict:
     """Dispatch to the peer's existing service functions."""
     if not isinstance(payload, dict) or type(payload.get("type")) is not int:
         return denied(0, "SERVICE_INPUT")
@@ -43,6 +43,8 @@ async def route_request(payload: dict, pool: aiomysql.Pool, session: dict,
         if not isinstance(action, str):
             return denied(1, "SERVICE_INPUT")
         if action == "logout" and set(payload) == {"type", "action"}:
+            if chatroom is not None:
+                await chatroom.detach(writer)
             session.clear()
             return {"type": 1, "ok": True}
         account_field = "account" if "account" in payload else "username"
@@ -77,7 +79,9 @@ async def route_request(payload: dict, pool: aiomysql.Pool, session: dict,
     if session.get("uuid") is None:
         return denied(req_type, "AUTH_REQUIRED")
     if req_type == 3:
-        return denied(3, "CHAT_NOT_INTEGRATED")
+        if chatroom is None:
+            return denied(3, "CHAT_NOT_INTEGRATED")
+        return await chatroom.dispatch(payload, writer, session)
     try:
         if payload.get("action") == "generate":
             if set(payload) != {"type", "action", "length", "categories"}:
@@ -95,7 +99,7 @@ async def route_request(payload: dict, pool: aiomysql.Pool, session: dict,
         return denied(4, "CRYPTO_DENIED")
 
 
-async def handle_client(reader, writer, pool, *, knowledge=None) -> None:
+async def handle_client(reader, writer, pool, *, knowledge=None, chatroom=None) -> None:
     """One authenticated connection, strict bounded NDJSON, no retries."""
     session = {}
     loop = asyncio.get_running_loop()
@@ -103,6 +107,8 @@ async def handle_client(reader, writer, pool, *, knowledge=None) -> None:
     try:
         if writer.get_extra_info("ssl_object") is None:
             return
+        if chatroom is not None:
+            chatroom.admit(writer)
         while loop.time() < deadline:
             timeout = min(deadline - loop.time(),
                           SESSION_SECONDS if session.get("uuid") else IO_SECONDS)
@@ -110,24 +116,36 @@ async def handle_client(reader, writer, pool, *, knowledge=None) -> None:
             payload = parse_json(line, max_bytes=MAX_REQUEST, max_depth=64,
                                  max_number_chars=256)
             reply = await asyncio.wait_for(
-                route_request(payload, pool, session, knowledge=knowledge), IO_SECONDS)
-            writer.write(encode_json_line(reply, max_bytes=MAX_RESPONSE,
-                                          max_depth=64, max_number_chars=256))
-            await asyncio.wait_for(writer.drain(), IO_SECONDS)
+                route_request(payload, pool, session, knowledge=knowledge,
+                              chatroom=chatroom, writer=writer), IO_SECONDS)
+            if chatroom is not None:
+                await chatroom.send_to(writer, reply)
+            else:
+                writer.write(encode_json_line(reply, max_bytes=MAX_RESPONSE,
+                                              max_depth=64, max_number_chars=256))
+                await asyncio.wait_for(writer.drain(), IO_SECONDS)
     except (OSError, EOFError, ValueError, asyncio.LimitOverrunError, TimeoutError):
         pass
     finally:
-        writer.close()
+        try:
+            if chatroom is not None:
+                await asyncio.wait_for(chatroom.forget(writer), 3)
+        except (OSError, TimeoutError):
+            pass
+        finally:
+            writer.close()
         try:
             await asyncio.wait_for(writer.wait_closed(), 2)
         except (OSError, TimeoutError):
             pass
 
 
-async def start_backend(pool, knowledge, context, *, host="127.0.0.1", port=6000, active_tasks=None):
+async def start_backend(pool, knowledge, context, *, host="127.0.0.1", port=6000, active_tasks=None, chat_enabled=False):
     if host != "127.0.0.1":
         raise ValueError("LOOPBACK_REQUIRED")
     active = set() if active_tasks is None else active_tasks
+    from server.chat_integration import IntegratedChatRoom
+    chatroom = IntegratedChatRoom() if chat_enabled else None
 
     async def admitted(reader, writer):
         task = asyncio.current_task()
@@ -136,7 +154,7 @@ async def start_backend(pool, knowledge, context, *, host="127.0.0.1", port=6000
             return
         active.add(task)
         try:
-            await handle_client(reader, writer, pool, knowledge=knowledge)
+            await handle_client(reader, writer, pool, knowledge=knowledge, chatroom=chatroom)
         finally:
             active.discard(task)
 
@@ -151,6 +169,7 @@ async def main():
     parser.add_argument("--cert", required=True)
     parser.add_argument("--key", required=True)
     parser.add_argument("--knowledge-db", required=True, type=Path)
+    parser.add_argument("--chat", action="store_true", help="Enable integrated chat candidate")
     args = parser.parse_args()
     if not args.knowledge_db.is_file():
         raise ValueError("KB_UNAVAILABLE")
@@ -158,7 +177,7 @@ async def main():
     pool = await create_db_pool()
     try:
         server = await start_backend(pool, KnowledgeSearchCandidate(args.knowledge_db, page_metadata=True),
-                                     context, host=args.host, port=args.port)
+                                     context, host=args.host, port=args.port, chat_enabled=args.chat)
         print("SERVER_READY", flush=True)
         async with server:
             await server.serve_forever()

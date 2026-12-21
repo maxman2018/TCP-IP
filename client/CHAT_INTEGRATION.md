@@ -1,0 +1,35 @@
+# INT-002-A — Type 3 最終後端交接與全功能整合候選
+
+日期：2026-12-21（台灣）。狀態：CANDIDATE / LOCAL_TLS_PASS_LIMITED；完整 CI 與 Windows 實機驗收尚待確認。
+
+## 固定來源與變更範圍
+
+- 同學最後交接：`main` `7b23cd84fc4c635343ed288d95010512885621c8`，使用者同意視為最後版本。
+- 我方既有非聊天室整合：`dev/integration-nonchat` `dd07a2bb7b063d48b92a19f911956c95714919ee`。
+- `server/cogs/chat/chatroom.py` 直接採同學完整 blob `374bfee643fc2f0b110eb67841bae4e1e1124267`，不重寫其訊息 ID、時間、歷史、加入離開及推播核心。
+- 原 MySQL 登入／註冊、密碼學演算法、SQLite schema、共用工具與 protocol.json 不變；main、dev/frontend 不在本階段寫入範圍。
+
+## 具體修正明細
+
+| 檔案 | 修正及原因 |
+|---|---|
+| server/chat_integration.py | 原 ChatRoom 的整合子類，不直接覆蓋核心。登入後仍需先加入才能發言、查看在線及歷史；拒絕多餘欄位、偽造 sender、超長／不合法訊息；同一 writer 的 RPC 與推播共用鎖。聊天室操作序列化、寫入上限 2 秒、故障連線回收；歷史 20 筆以符合 64 KiB 封包上限。 |
+| server/main_sever.py | 既有 TLS 路由選用 Type 3、連線加入 writer 管理、登出／EOF 移除聊天室身分；預設仍為原非聊天室運行。 |
+| client/chat_protocol.py | 接受同學最終 send reply 的 delivered 整數；保留舊候選相容性。 |
+| client/multiplexed_transport.py、client/full_gateway.py、client/persistent_membership.py | 每個登入工作階段擁有一條 TLS 和唯一讀取者；區分 RPC 回覆與非同步 Type 3 push。單一 in-flight RPC，拒絕未預期封包，50 筆 RAM 游標快取；無自動重送、無額外保存登入密碼。 |
+| client/nonchat_web.py、client/services/sim_http.py | Opt-in Type 3 加入、離開、發送、在線名單及讀取已到達的本機推播快取；沿用 Cookie/CSRF 與工作階段隔離。非聊天室模式仍拒絕上述操作。 |
+| client/nonchat_runtime.py、client/nonchat_launcher.py | 新增 chat_enabled 選用欄位；GUI 勾選後啟用完整候選，未勾選保持原非聊天室模式。 |
+| client/static、client/templates | 聊天接收、發送、在線名單、離開、重新加入；切換功能暫停畫面更新而非斷開登入。文字節點呈現，不插入任意 HTML。 |
+
+## 運行方式
+
+瀏覽器（本機 HTTP UI）→ Flask → 專屬 TCP/TLS → 同學 ChatRoom。後端向其他已加入連線主動 TCP 推播；Client 唯一讀取者接收，瀏覽器以 1.5 秒游標輪詢本機快取，**不是 HTTP 代替後端 TCP 聊天**。每個 session 各自有 50 筆記憶體快取，伺服器最近 20 筆，DOM 最近 100 筆；較舊資料可能淘汰並提示。登出、離開、斷線清除對應快取／身分。伺服器重啟聊天歷史不留存。僅 loopback、單一公共聊天室、無私訊、不對外部署。在線名單由使用者按更新；回到聊天室按加入／恢復接收。
+
+GUI 預設不勾選「啟用 Type 3 聊天室（整合候選）」。完整候選啟動前勾選；故障時先停止服務再取消勾選，回到非聊天室模式。MySQL 既有 users 表及應用帳號可沿用；無新增 SQL schema 或會員權限。
+
+## 驗收
+
+- 本機 Python 4/4（真實 localhost TLS；登入 DB 函式替身、沒有完整 MySQL），包含授權／登出、雙 TLS session 主動推播、Type 4 共用通道、55 筆各 500 字元 Unicode 訊息的歷史／快取上限與最終 ack 欄位驗證。
+- 另原候選、持續連線、SQLite、密碼學等範圍 51/51；JavaScript 23/23；compileall 通過。另有 session_connections 依賴的歷史測試檔未在本機部分 checkout，未執行；整套回歸以 CI 為準。
+- CI 增加實際 MySQL + HTTP 兩帳號驗收及雙 Chromium（含窄螢幕）流程：登入、加入、發言、推播、XSS 純文字、共用知識庫、切換模組、登出隔離及離開。
+- 待 CI、Windows onedir、舊版功能回歸、使用者／老師電腦實機驗收；未宣稱正式發布、全系統完全通過或公共部署安全。

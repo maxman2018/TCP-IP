@@ -70,3 +70,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## KB-ENH-002-A｜章節式文章候選（2026-12-21）
 
 維持 SQLite schema v1 與同儕 Type2 等協定、既有24個 ID。新版 seed-v4 保留 v3 內容，另深化 asyncio drain、asyncio streams、socket accept 三篇；合計11篇具多章節、3篇具 Python 範例。來源核對 Python 3.13 socket/asyncio streams 文件；範例 AST 語法測試，不聲稱所有範例實機執行。以受限純文字格式 `【章節標題】` 與成對 fenced code 解析成章節及區塊；Jinja 自動跳脫，不支援任意 HTML，不執行範例程式碼。目錄使用內部錨點；單段舊條目仍可閱讀。相關條目不以 Python 等通用類別字詞作為唯一關聯；仍為關鍵字規則而非語意模型。尚有13篇簡短條目及大量內容待深化。v4 SHA-256 `35a1e4b85dd7e36d272af8407724115fb007bc4d8a1459320894f0e0d3dfc235`。本機34/34 SQLite/Builder/章節/關聯測試通過、CLI check 及 compileall 通過；本機缺 Flask/Jinja，新增 HTML 與實際瀏覽器測試尚待 CI，Windows v4 包待驗。
+
+
+## INT-002-A｜Type 3 最終交接整合候選（2026-12-21）
+
+使用者批准 `main` `7b23cd84fc4c635343ed288d95010512885621c8` 為同學最後交接。基於 `dd07a2bb7b063d48b92a19f911956c95714919ee` 整合 [Type 3 候選](CHAT_INTEGRATION.md)，原 ChatRoom blob 完整保留；TLS 單一讀取者、訊息推播與 RPC 分流、加入離開、使用者隔離、有限快取。啟動器預設維持非聊天室模式，可勾選完整候選。原 MySQL/SQLite schema 不變。本機真實 TLS 4/4（DB 替身）、選定回歸 51/51、JS 23/23；完整 CI、Windows 與實機驗收待辦，未合併 main。

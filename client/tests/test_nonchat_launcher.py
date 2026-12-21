@@ -133,6 +133,43 @@ class ActualLaunchTests(unittest.TestCase):
         self.assertFalse(client.session())
         self.stop(second, restarted)
 
+    def test_full_http_chat_push_and_session_isolation(self):
+        handle = self.start(chat_enabled=True)
+        ready = self.wait_ready(handle[2])
+        a, b, visitor = (BrowserHTTP(ready.http_port) for _ in range(3))
+        self.assertFalse(visitor.session())
+        self.assertEqual(visitor.post("chat/join", {})[0], 401)
+        for browser in (a, b):
+            account = "chat_" + uuid4().hex
+            self.assertFalse(browser.session())
+            self.assertEqual(browser.post("auth/register", {"account": account, "password": "synthetic"})[0], 200)
+            self.assertEqual(browser.post("auth/login", {"account": account, "password": "synthetic"})[0], 200)
+            self.assertTrue(browser.session())
+        self.assertEqual(b.post("chat/send", {"message": "before joining"})[0], 409)
+        self.assertEqual(a.post("chat/join", {})[0], 200)
+        self.assertEqual(b.post("chat/join", {})[0], 200)
+        code, reply = a.post("chat/send", {"message": "真實 TCP TLS"})
+        self.assertEqual(code, 200)
+        self.assertEqual(reply["data"]["delivered"], 1)
+        import time
+        until = monotonic() + 4
+        messages = []
+        while monotonic() < until:
+            code, page = b.post("chat/poll", {"after_id": 0})
+            self.assertEqual(code, 200)
+            messages = page["data"]["messages"]
+            if any(m["message"] == "真實 TCP TLS" for m in messages):
+                break
+            time.sleep(.05)
+        self.assertIn(reply["data"]["id"], [m["id"] for m in messages])
+        self.assertEqual(b.post("knowledge/search", {"query": "TCP"})[0], 200)
+        self.assertEqual(a.post("auth/logout", {})[0], 200)
+        self.assertFalse(a.session())
+        self.assertTrue(b.session())
+        self.assertEqual(b.post("chat/leave", {})[0], 200)
+        self.assertEqual(b.post("chat/poll", {"after_id": 0})[0], 409)
+        self.stop(handle, ready)
+
     def test_occupied_http_port_does_not_close_foreign_listener(self):
         with socket.socket() as foreign, socket.socket() as reservation:
             foreign.bind(("127.0.0.1", 0))

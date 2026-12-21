@@ -1,7 +1,7 @@
 /** WEB-004 / TDR-001-B2：同源功能適配器、期限、工作階段世代及回應驗證。 */
 const OPERATIONS = new Set([
   "auth/register", "auth/login", "auth/logout", "knowledge/search",
-  "chat/send", "chat/poll", "password/generate", "password/encrypt", "password/decrypt",
+  "chat/send", "chat/poll", "chat/join", "chat/leave", "chat/online", "password/generate", "password/encrypt", "password/decrypt",
   "password/hash", "password/base64_encode", "password/base64_decode", "password/check_strength"
 ]);
 
@@ -45,7 +45,10 @@ function validatePage(page, cursor) {
   let last = cursor;
   const fresh = [];
   for (const m of page.messages) {
-    requireResponse(fields(m, ["id", "sender", "message"]) &&
+    const peer = fields(m, ["id", "sender", "message", "system", "timestamp"]) &&
+      typeof m.system === "boolean" && typeof m.timestamp === "string" &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(m.timestamp);
+    requireResponse((peer || fields(m, ["id", "sender", "message"])) &&
       Number.isSafeInteger(m.id) && m.id > 0 && text(m.sender, 128) && text(m.message, 500));
     if (m.id > last) { fresh.push(m); last = m.id; }
   }
@@ -82,8 +85,18 @@ function validateOperation(operation, data, args) {
       }
       break;
     }
+    case "chat/join":
+    case "chat/online":
+      requireResponse(fields(data, ["online"]) && Array.isArray(data.online) && data.online.length <= 32 &&
+        data.online.every(name => text(name, 128)) && new Set(data.online).size === data.online.length);
+      break;
+    case "chat/leave":
+      requireResponse(fields(data, ["ok"]) && data.ok === true);
+      break;
     case "chat/send":
-      requireResponse(fields(data, ["id"]) && Number.isSafeInteger(data.id) && data.id > 0);
+      requireResponse((fields(data, ["id"]) || (fields(data, ["id", "delivered"]) &&
+        Number.isSafeInteger(data.delivered) && data.delivered >= 0 && data.delivered <= 32)) &&
+        Number.isSafeInteger(data.id) && data.id > 0);
       break;
     case "chat/poll":
       return validatePage(data, args?.after_id);
@@ -213,7 +226,7 @@ export class UiApi {
       if (!response.ok) {
         const allowed = new Set(["AUTH_REQUIRED", "SIM_INPUT", "SIM_AUTH", "SIM_UNKNOWN",
           "SIM_CSRF", "SIM_ACCOUNT_EXISTS", "SIM_CAPACITY", "SIM_ALREADY_AUTHENTICATED",
-          "SIM_TRANSPORT", "SIM_KB_UNAVAILABLE", "SIM_CRYPTO_DENIED"]);
+          "SIM_TRANSPORT", "SIM_KB_UNAVAILABLE", "SIM_CRYPTO_DENIED", "SIM_CHAT_STATE", "SIM_CHAT_BUSY"]);
         throw new UiError(allowed.has(result.error) ? result.error : "UI_HTTP", response.status);
       }
       return result;

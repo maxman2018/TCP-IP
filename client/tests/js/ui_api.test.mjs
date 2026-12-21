@@ -359,3 +359,19 @@ test("crypto response shapes reject weak mode, malformed envelope and rule score
   payload = ok({details:{uppercase:true, lowercase:true, length_8:true, digit:false}, score:4, strong:true});
   await assert.rejects(api.invoke("password/check_strength",{password:"Synthetic"}), {code:"UI_RESPONSE"});
 });
+
+test("opt-in chat validates join, leave, presence and final peer acknowledgement", async () => {
+  const values = {join:{online:["alice","bob"]}, leave:{ok:true},
+    online:{online:["alice"]}, send:{id:7,delivered:1}};
+  const api = new UiApi("simulation", async path => path.endsWith("/session") ?
+    reply(session()) : reply(ok(values[path.split("/").at(-1)])));
+  await api.session();
+  assert.deepEqual(await api.invoke("chat/join"), {online:["alice","bob"]});
+  assert.deepEqual(await api.invoke("chat/send",{message:"fixture"}), {id:7,delivered:1});
+  assert.deepEqual(await api.invoke("chat/online"), {online:["alice"]});
+  assert.deepEqual(await api.invoke("chat/leave"), {ok:true});
+  values.send.delivered = -1;
+  await assert.rejects(api.invoke("chat/send",{message:"fixture"}), {code:"UI_RESPONSE"});
+  values.online.online = ["alice","alice"];
+  await assert.rejects(api.invoke("chat/online"), {code:"UI_RESPONSE"});
+});

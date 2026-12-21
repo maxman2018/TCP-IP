@@ -4,6 +4,10 @@ on:
     branches: [dev/integration-nonchat]
     paths:
       - 'client/nonchat_*.py'
+      - 'client/full_gateway.py'
+      - 'client/multiplexed_transport.py'
+      - 'client/chat_protocol.py'
+      - 'client/persistent_membership.py'
       - 'client/qa/nonchat_package.py'
       - 'client/tests/test_nonchat_package.py'
       - 'client/locks/nonchat-peer/**'

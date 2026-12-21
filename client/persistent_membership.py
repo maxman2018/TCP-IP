@@ -107,6 +107,11 @@ class PersistentMembership:
         elif len(self._sids) >= self._capacity:
             raise SessionCapacityError()
 
+    def _connect_channel(self):
+        return PersistentTLSConnection.connect(
+            self._host, self._port, ca_file=self._ca,
+            server_name=self._server_name, timeout=self._timeout)
+
     @contextmanager
     def _attempt(self):
         if not self._admission.acquire(blocking=False):
@@ -114,9 +119,7 @@ class PersistentMembership:
         channel = None
         registered = False
         try:
-            channel = PersistentTLSConnection.connect(
-                self._host, self._port, ca_file=self._ca,
-                server_name=self._server_name, timeout=self._timeout)
+            channel = self._connect_channel()
             with self._lock:
                 if self._closed:
                     raise SessionConflictError()

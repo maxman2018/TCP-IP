@@ -6,6 +6,7 @@ const api = new UiApi("simulation");
 const poller = new ChatPoller(api);
 const el = id => document.getElementById(id);
 const peerIntegration = el("environment-notice")?.dataset.peer === "true";
+const fullChat = el("environment-notice")?.dataset.chat === "true";
 const navigation = createWorkspaceNavigation(el("workspace-view"), previous => {
   if (previous === "chat") stopReceiving();
   if (previous === "password-tools") clearCrypto();
@@ -17,6 +18,7 @@ let busy = false;
 let active = true;
 let generation = 0;
 let receiving = false;
+let chatJoined = false;
 let reconnectReason = "";
 let cryptoVersion = 0;
 let lastEncrypted = "";
@@ -43,16 +45,26 @@ function refreshControls() {
     el(id).querySelector("button").disabled = !active || !ready || authenticated || busy;
   el("logout").disabled = !active || !ready || !authenticated || busy;
   el("tools").disabled = !active || !ready || !authenticated || busy;
+  if (fullChat) {
+    const blocked = !active || !ready || !authenticated || busy;
+    el("poll-start").disabled = blocked || receiving;
+    el("poll-stop").disabled = blocked || !chatJoined;
+    el("chat-form").querySelector("button").disabled = blocked || !chatJoined || !receiving;
+    el("chat-online-refresh").disabled = blocked || !chatJoined;
+  }
 }
 
-function stopReceiving(label = "接收已停止") {
+function stopReceiving(label = fullChat && chatJoined ? "畫面更新暫停；仍在聊天室" : "接收已停止") {
   poller.stop();
   receiving = false;
   setPressedChoice([el("poll-start"), el("poll-stop")], el("poll-stop"));
   el("chat-receive-state").textContent = label;
+  if (fullChat) refreshControls();
 }
 
 function clearResults() {
+  chatJoined = false;
+  if (fullChat) el("chat-online").textContent = "尚未加入聊天室";
   stopReceiving();
   clearCrypto();
   el("knowledge-count").textContent = "尚未查詢";
@@ -191,17 +203,21 @@ bind("knowledge-form", "knowledge/search", data => {
       `共 ${cards.length} 筆結果`) : "查無符合的資料";
   status("查詢完成");
 });
-bind("chat-form", "chat/send", data => ({message:data.get("message")}), () => {
+bind("chat-form", "chat/send", data => ({message:data.get("message")}), result => {
   el("chat-form").reset();
-  status("訊息已發送");
+  status(fullChat ? "訊息已發送；已推送至 " + result.delivered + " 條其他連線" : "訊息已發送");
 });
-el("poll-start").addEventListener("click", () => {
-  if (!active || !authenticated || busy || !ready || receiving || navigation.current() !== "chat") return;
+function updateOnline(users) {
+  if (fullChat) el("chat-online").textContent = "在線（" + users.length + "）： " + users.join("、");
+}
+function beginReceive() {
+  if (navigation.current() !== "chat") return;
   const epoch = generation;
   el("chat-messages").replaceChildren();
   receiving = true;
   setPressedChoice([el("poll-start"), el("poll-stop")], el("poll-start"));
-  el("chat-receive-state").textContent = "正在接收（合成）";
+  el("chat-receive-state").textContent = fullChat ? "正在接收（TCP/TLS 推播）" : "正在接收（合成）";
+  if (fullChat) refreshControls();
   poller.start((messages, gap) => {
     if (!current(epoch) || !authenticated) return;
     const log = el("chat-messages");
@@ -210,7 +226,8 @@ el("poll-start").addEventListener("click", () => {
       const item = document.createElement("li");
       const sender = document.createElement("span");
       sender.className = "chat-sender";
-      sender.textContent = message.sender;
+      sender.textContent = message.system === true ? "系統通知" : message.sender;
+      if (message.timestamp) item.title = message.timestamp;
       item.append(sender, document.createTextNode("： " + message.message));
       el("chat-messages").append(item);
     }
@@ -223,8 +240,35 @@ el("poll-start").addEventListener("click", () => {
     stopReceiving("接收中止；請手動重新開始");
     showError(err, epoch);
   });
+}
+el("poll-start").addEventListener("click", () => {
+  if (!active || !authenticated || busy || !ready || receiving || navigation.current() !== "chat") return;
+  if (!fullChat) { beginReceive(); return; }
+  void run("chat/join", {}, result => {
+    chatJoined = true;
+    updateOnline(result.online);
+    beginReceive();
+    status("已加入聊天室");
+  });
 });
-el("poll-stop").addEventListener("click", () => stopReceiving());
+el("poll-stop").addEventListener("click", () => {
+  if (!fullChat) { stopReceiving(); return; }
+  if (!active || !authenticated || busy || !ready || !chatJoined) return;
+  stopReceiving("正在離開聊天室");
+  void run("chat/leave", {}, () => {
+    chatJoined = false;
+    el("chat-online").textContent = "尚未加入聊天室";
+    stopReceiving("已離開聊天室");
+    el("chat-messages").replaceChildren();
+    status("已離開聊天室");
+  }, () => stopReceiving("離開結果未確認；可重新加入確認"));
+});
+if (fullChat) el("chat-online-refresh").addEventListener("click", () => {
+  if (chatJoined) void run("chat/online", {}, result => {
+    updateOnline(result.online);
+    status("在線名單已更新");
+  });
+});
 let generatorVersion = 0;
 bind("password-form", "password/generate", data => {
   generatorVersion = cryptoVersion;

@@ -41,3 +41,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## KB-ENH-002-A｜章節式文章候選（2026-12-21）
 
 維持 SQLite schema v1 與同儕 Type2 等協定、既有24個 ID。新版 seed-v4 保留 v3 內容，另深化 asyncio drain、asyncio streams、socket accept 三篇；合計11篇具多章節、3篇具 Python 範例。來源核對 Python 3.13 socket/asyncio streams 文件；範例 AST 語法測試，不聲稱所有範例實機執行。以受限純文字格式 `【章節標題】` 與成對 fenced code 解析成章節及區塊；Jinja 自動跳脫，不支援任意 HTML，不執行範例程式碼。目錄使用內部錨點；單段舊條目仍可閱讀。相關條目不以 Python 等通用類別字詞作為唯一關聯；仍為關鍵字規則而非語意模型。尚有13篇簡短條目及大量內容待深化。v4 SHA-256 `35a1e4b85dd7e36d272af8407724115fb007bc4d8a1459320894f0e0d3dfc235`。本機34/34 SQLite/Builder/章節/關聯測試通過、CLI check 及 compileall 通過；本機缺 Flask/Jinja，新增 HTML 與實際瀏覽器測試尚待 CI，Windows v4 包待驗。
+
+
+## INT-002-A 候選測試（2026-12-21）
+
+見 [測試範圍及變更明細](../../client/CHAT_INTEGRATION.md)。本機 TCP/TLS 4/4（DB 函式替身）、既有選定 Python 51/51、JS 23/23、compileall PASS；session_connections 缺歷史測試依賴，未執行。CI 新增真實 MySQL + HTTP 雙工作階段、雙 Chromium Type 3 測試；完整 CI、Windows 實機、教師電腦尚無新驗收證據。

@@ -37,6 +37,9 @@ class PeerBrowserAdapter:
             ("password", "base64_decode"): ("text",),
             ("password", "check_strength"): ("password",),
         }
+        if getattr(self.gateway, "chat_enabled", False):
+            fields.update({("chat", "join"): (), ("chat", "leave"): (), ("chat", "online"): (),
+                           ("chat", "send"): ("message",), ("chat", "poll"): ("after_id",)})
         if key not in fields:
             raise SimulationError("SIM_UNKNOWN")
         if not isinstance(arguments, dict) or set(arguments) != set(fields[key]):
@@ -62,6 +65,17 @@ class PeerBrowserAdapter:
                 return {"items": [{"id": row["id"], "title": row["question"],
                                    "content": row["answer"]} for row in page["items"]],
                         "has_more": page["has_more"]}
+            if service == "chat":
+                if operation == "join":
+                    return self.gateway.chat_join(token)
+                if operation == "leave":
+                    return self.gateway.chat_leave(token)
+                if operation == "online":
+                    return {"online": self.gateway.chat_online(token)}
+                if operation == "send":
+                    return self.gateway.chat_send(token, args["message"])
+                if operation == "poll":
+                    return self.gateway.chat_page(token, args["after_id"])
             if operation == "generate":
                 return {"password": self.gateway.generate(token, args["length"], args["categories"])}
             crypto = self.gateway.crypto
@@ -84,7 +98,8 @@ class PeerBrowserAdapter:
             raise SimulationError("SIM_CAPACITY") from None
         except BackendError as exc:
             mapping = {"AUTH_REQUIRED": "SIM_AUTH", "SERVICE_INPUT": "SIM_INPUT",
-                       "CRYPTO_DENIED": "SIM_CRYPTO_DENIED"}
+                       "CRYPTO_DENIED": "SIM_CRYPTO_DENIED", "CHAT_STATE": "SIM_CHAT_STATE",
+                       "CHAT_BUSY": "SIM_CHAT_BUSY"}
             if exc.code in mapping:
                 raise SimulationError(mapping[exc.code]) from None
             raise
@@ -94,7 +109,8 @@ class PeerBrowserAdapter:
 def create_integration_app(gateway, knowledge_path):
     from .services.sim_http import create_sim_app
     adapter = PeerBrowserAdapter(gateway)
-    return create_sim_app(adapter, knowledge_path=knowledge_path, peer_integration=True)
+    return create_sim_app(adapter, knowledge_path=knowledge_path, peer_integration=True,
+                          chat_enabled=getattr(gateway, "chat_enabled", False))
 
 
 def main():
@@ -104,6 +120,7 @@ def main():
     parser.add_argument("--knowledge-db", required=True, type=Path)
     parser.add_argument("--tcp-port", type=int, default=6000)
     parser.add_argument("--http-port", type=int, default=8080)
+    parser.add_argument("--chat", action="store_true", help="Enable integrated chat candidate")
     args = parser.parse_args()
     if not args.ca.is_file() or not args.knowledge_db.is_file():
         parser.error("CA and knowledge snapshot must exist")
@@ -111,7 +128,9 @@ def main():
               "TCP_HOST": "127.0.0.1", "TCP_PORT": args.tcp_port, "TCP_TIMEOUT": 10,
               "TCP_CA_FILE": str(args.ca), "TCP_SERVER_NAME": "localhost",
               "AUTH_SESSION_SECONDS": 1800, "AUTH_SESSION_LIMIT": 28, "AUTH_INFLIGHT_LIMIT": 4}
-    with NonChatGateway(config) as gateway:
+    from .full_gateway import FullGateway
+    gateway_type = FullGateway if args.chat else NonChatGateway
+    with gateway_type(config) as gateway:
         app = create_integration_app(gateway, args.knowledge_db)
         server = make_server("127.0.0.1", args.http_port, app, threaded=True)
         print(f"INTEGRATION_UI_READY http://127.0.0.1:{server.server_port}/ui", flush=True)

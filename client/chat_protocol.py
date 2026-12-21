@@ -1,8 +1,8 @@
-"""INT-001-PRE-E: bounded Type 3 framing candidate, not a live transport.
+"""Bounded Type 3 framing contract (PRE-E and final peer integration).
 
 One owner feeds ordered TCP bytes. The caller must close/revoke on error and
 provide deadlines, TLS, per-session ownership, and single-flight correlation.
-No reader thread, implicit retry, event delivery or formal registration.
+This module only validates frames; the opted-in multiplexed transport owns live event delivery.
 """
 from datetime import datetime
 
@@ -75,6 +75,10 @@ def classify_chat_frame(value):
         return "reply", value
     expected = {"join": {"online", "history"}, "history": {"online", "messages"},
                 "online": {"online", "count"}, "send": {"data"}, "leave": set()}[action]
+    if action == "send" and "delivered" in extras:
+        if type(value["delivered"]) is not int or not 0 <= value["delivered"] <= 32:
+            raise _bad()
+        extras.remove("delivered")
     if extras != expected:
         raise _bad()
     if action in ("join", "history", "online"):
