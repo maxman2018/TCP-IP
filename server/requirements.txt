@@ -1,3 +1,5 @@
 # Isolated peer integration; client lock retains its own audited wheel hashes.
 aiomysql==0.3.2
 cryptography==50.0.2
+
+PyMySQL==1.2.4

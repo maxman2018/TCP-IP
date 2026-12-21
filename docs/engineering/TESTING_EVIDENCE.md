@@ -14,3 +14,7 @@ Preview CI：[QA](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656
 保留 UI-006-A/B 瀏覽器失敗、PKG-001-D 人工 P05 FAIL 與首次 MySQL CI [失敗](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659571982)，不以後續成功覆蓋。詳見 [client/CURRENT.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md) 與 [整合紀錄](../../client/NONCHAT_INTEGRATION.md)。
 
 Preview receipt 記載 SHA-256、大小、來源及 smoke 結果；未簽章，乾淨機器與 GUI 視覺 NOT_RUN。EVID-CI-001 已獨立下載 3 個 Actions artifact ZIP，與 GitHub SHA-256 一致，Preview 內層 ZIP 與收據雜湊一致；15 份選定 job 日誌以 API 解碼 UTF-8 形式私有保存，含首次失敗。見 [證據索引](../evidence/MANIFEST.json)。全倉離線備份、公開審查與正式驗收仍未完成。
+
+## DEP-001 / PKG-002｜限定 Linux CI 驗收（2026-12-21）
+
+固定受測 SHA `131b5e84ab77047dbd06bd2226b8a98fd663a39f`，**PASS_LIMITED_SOURCE_LIFECYCLE**。[真實 MySQL/HTTP/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50717372966)：既有 peer 4/4，部署 7/7（管理員建立流程為 mock），Launcher 5/5（實際 MySQL、HTTP/TLS、跨次會員資料保存、舊 Session 拒絕、錯誤 DB 密碼、HTTP 埠衝突及外部 listener 保留、offline asset/CI 守衛）。CLI 與真實 listener 啟停 READY → STOPPED。完整 Python 660/660（含上述測試），JS 22/22；[Preview 跨瀏覽器](https://github.com/NLight41/TCP-IP_homework/actions/runs/50717373816) 40/40，5/5 CI jobs SUCCESS。不是 MySQL 圖形瀏覽器或 Windows 凍結版驗收。實際管理員 provision、Windows GUI、乾淨電腦、Type3 與公開部署未執行。

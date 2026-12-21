@@ -45,6 +45,31 @@
       "raw_logs": "EXPORTED_PRIVATE_API_DECODED_UTF8_6_JOBS_INCLUDING_PRIOR_FAILURE",
       "manual_acceptance": "NOT_RUN_FORMAL_WINDOWS",
       "prior_failed_source_sha": "e813cd75014c20fc1e8777cc77bd6413529f3839"
+    },
+    {
+      "id": "DEP-001-PKG-002",
+      "source_sha": "131b5e84ab77047dbd06bd2226b8a98fd663a39f",
+      "scope": "real_mysql_http_tls_source_lifecycle_and_separate_preview_browser",
+      "result": "PASS_LIMITED_SOURCE_LIFECYCLE",
+      "ci_runs": [
+        50717372966,
+        50717373816
+      ],
+      "repository_evidence": [
+        "client/NONCHAT_LAUNCHER.md"
+      ],
+      "environment": "Linux MySQL 8.4 / Python 3.13.17; Preview browsers Linux/Windows",
+      "counts": {
+        "peer": 4,
+        "deployment": 7,
+        "launcher": 5,
+        "python": 660,
+        "javascript": 22,
+        "preview_browser": 40,
+        "ci_jobs": 5
+      },
+      "raw_logs": "NOT_EXPORTED_PRIVATE",
+      "manual_acceptance": "NOT_RUN_ADMIN_PROVISION_REAL_WINDOWS_GUI_FROZEN_BROWSER_CLEAN_MACHINE"
     }
   ],
   "archive": {

@@ -28,4 +28,6 @@ DOC-GOV-001～006：文件治理基礎限定結案，見 [治理中心](../docs/
 
 EVID-CI-001：7 次關鍵 CI、15 API 解碼 job 日誌（含首次失敗）、3 原始 artifact ZIP 已私有封存；外層及 Preview 內層 SHA-256/CRC 通過。見 [證據中心](../docs/evidence/README.md)；完整 Git 備份、公開審查與正式實機驗收仍未完成。
 
-DEP-001 / PKG-002：新 [部署及啟動器候選](NONCHAT_LAUNCHER.md) 已實作；固定 CI 驗收待確認。本機使用 [新版快速開始](../docs/QUICKSTART.md)，不以主機管理員帳號執行；Windows 封裝、正式實機尚未完成。
+DEP-001 / PKG-002：新 [部署及啟動器候選](NONCHAT_LAUNCHER.md) 已實作；固定 SHA 131b5e84ab77047dbd06bd2226b8a98fd663a39f 已限定通過：660 Python、22 JS、40 Preview 瀏覽器、5/5 CI jobs；見啟動器驗收。本機使用 [新版快速開始](../docs/QUICKSTART.md)，不以主機管理員帳號執行；Windows 封裝、正式實機尚未完成。
+
+PKG-003-A Windows 封裝：新增非聊天室專用 onedir 構建及凍結資產 preflight，首先由 Windows CI 收集新 peer wheel 鎖與收據，尚未 build/發布；[封裝操作指南](../docs/WORKBENCH_OPERATOR.md) 為候選。MySQL 外部必要服務，不隨包內建。

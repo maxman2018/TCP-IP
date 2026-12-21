@@ -1,6 +1,6 @@
 # DEP-001 / PKG-002｜本機真實後端部署及啟動器
 
-日期：2026-12-21（Asia/Taipei）。狀態：CANDIDATE，待固定 SHA CI 與 Windows 人工驗收。基準 `84116463cb4bc34bfc8c1ab5244d0695e039ac3f`；只在 dev/integration-nonchat 作業。
+日期：2026-12-21（Asia/Taipei）。初始狀態：CANDIDATE；下文保留固定 SHA 驗收結果及限制。基準 `84116463cb4bc34bfc8c1ab5244d0695e039ac3f`；只在 dev/integration-nonchat 作業。
 
 ## 職責與資料生命週期
 
@@ -27,3 +27,7 @@ MySQL 是外部必要服務，不隨 Launcher 內建；會員資料在 MySQL 保
 - `python -m client.nonchat_launcher --check-assets` 檢查相依匯入、內建 SQLite/憑證及 UI 檔案存在；不接 MySQL、不做 GUI 互動或完整資產雜湊。
 - `python -m client.nonchat_launcher --check-only` 由明確 TCPIP_DB_* 環境變數讀取測試設定，真實啟停並回報退出碼；無資料庫寫入預檢。一次性 CI 額外指定 `--disposable-ci`，限指定測試資料庫與 TCPIP_TEST_MYSQL=1。
 - 本機 7 項部署單元測試及 CI 旗標守衛 PASS（Python 3.12；本機無 MySQL、aiomysql、Flask）。真實 MySQL listener、Windows GUI、實機管理員 provisioning、EXE、瀏覽器 rendering、乾淨機器須分別驗收，未於本機宣稱完成。
+
+## DEP-001 / PKG-002｜限定 Linux CI 驗收（2026-12-21）
+
+固定受測 SHA `131b5e84ab77047dbd06bd2226b8a98fd663a39f`，**PASS_LIMITED_SOURCE_LIFECYCLE**。[真實 MySQL/HTTP/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50717372966)：既有 peer 4/4，部署 7/7（管理員建立流程為 mock），Launcher 5/5（實際 MySQL、HTTP/TLS、跨次會員資料保存、舊 Session 拒絕、錯誤 DB 密碼、HTTP 埠衝突及外部 listener 保留、offline asset/CI 守衛）。CLI 與真實 listener 啟停 READY → STOPPED。完整 Python 660/660（含上述測試），JS 22/22；[Preview 跨瀏覽器](https://github.com/NLight41/TCP-IP_homework/actions/runs/50717373816) 40/40，5/5 CI jobs SUCCESS。不是 MySQL 圖形瀏覽器或 Windows 凍結版驗收。實際管理員 provision、Windows GUI、乾淨電腦、Type3 與公開部署未執行。

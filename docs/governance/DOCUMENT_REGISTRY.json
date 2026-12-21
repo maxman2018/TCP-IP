@@ -395,6 +395,12 @@
       "public_review": "NOT_RUN"
     },
     {
+      "path": "docs/WORKBENCH_OPERATOR.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
       "path": "docs/acceptance/FINAL_ACCEPTANCE.md",
       "lifecycle": "DRAFT",
       "classification": "ACADEMIC_CANDIDATE",

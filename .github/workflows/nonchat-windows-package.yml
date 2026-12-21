@@ -1,0 +1,72 @@
+name: Non-chat Windows package
+on:
+  push:
+    branches: [dev/integration-nonchat]
+    paths:
+      - 'client/nonchat_*.py'
+      - 'client/qa/nonchat_package.py'
+      - 'client/tests/test_nonchat_package.py'
+      - 'client/locks/nonchat-peer/**'
+      - 'client/locks/preview-builder/**'
+      - 'client/locks/d3-crypto-r1/**'
+      - 'client/knowledge/**'
+      - 'client/static/**'
+      - 'client/templates/**'
+      - 'client/services/**'
+      - 'security_transport/**'
+      - 'server/**'
+      - 'docs/WORKBENCH_OPERATOR.md'
+      - '.github/workflows/nonchat-windows-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Validate integration packaging policy
+        run: python -m unittest discover -s client/tests -p test_nonchat_package.py -v
+      - name: Collect peer wheel hashes (candidate only, no install)
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') == ''
+        run: python -m client.qa.nonchat_package --collect-peer --source-sha "${{ github.sha }}" --output "${{ runner.temp }}/tcpip-peer-lock"
+      - name: Preserve peer lock candidate
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') == ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TCPIP-Nonchat-Peer-Lock
+          path: ${{ runner.temp }}/tcpip-peer-lock/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Audit fixed runtime and builder wheels
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PIP_CONFIG_FILE = 'NUL'
+          $Audit = Join-Path $env:RUNNER_TEMP 'tcpip-nonchat-audit'
+          python -m venv $Audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $AuditPython = Join-Path $Audit 'Scripts\python.exe'
+          & $AuditPython -m pip install --only-binary=:all: --no-cache-dir --index-url https://pypi.org/simple --require-hashes -r client/locks/d3-crypto-r1/windows/qa.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $AuditPython -m pip_audit --disable-pip --no-deps --strict -r client/locks/preview-builder/windows-x64/builder.lock -r client/locks/d3-crypto-r1/windows/test.lock -r client/locks/nonchat-peer/windows-x64/peer.lock --timeout 30
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and check frozen non-chat workbench
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        run: python -m client.qa.nonchat_package --source-sha "${{ github.sha }}" --output "${{ runner.temp }}/tcpip-nonchat-package"
+      - name: Preserve Windows workbench ZIP and receipt
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TCPIP-Workbench-windows-x64
+          path: ${{ runner.temp }}/tcpip-nonchat-package/
+          retention-days: 14
+          if-no-files-found: error

@@ -856,3 +856,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜DEP-001 / PKG-002 候選
 - MySQL create-only 部署與 schema／最小權限／本機帳號唯讀前置檢查；Tk GUI 與真實 TCP/TLS、HTTP、SQLite、MySQL pool 的獨立生命週期、診斷、停止與重啟。db_manager 及 start_backend 僅新增選用參數，保留 authr、crypto、chat、共同工具、協定與其他分支。新增部署及真實 HTTP listener 測試；本機 7 部署單元及 1 CI 守衛 PASS；固定 CI、管理員實際 provision、Windows GUI、EXE 及正式聯合驗收仍待驗證。
+
+## 2026-12-21｜DEP-001 / PKG-002 限定結案、PKG-003-A
+- 固定 131b5e84ab77047dbd06bd2226b8a98fd663a39f；CI 50717372966 真實 MySQL、HTTP/TLS、服務啟停及重啟資料保存：peer 4/4、部署 7/7、launcher 5/5，完整 Python 660/660、JS 22/22；Preview E2E 50717373816 四環境 40/40，5/5 jobs。管理員實際 provisioning、Windows GUI 與正式實機尚未驗收。進入封裝鎖候選：aiomysql 0.3.2 與 PyMySQL 1.2.4（兩次真實 MySQL CI 已安裝版本）、單獨 Windows workflow、資產驗證、operator 指南；未完成凍結 build。

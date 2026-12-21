@@ -31,3 +31,5 @@
 ## 文件與歷史
 
 不移動既有工程文件；以 [文件中心](README.md) 建立邏輯分類。英文版、暫定 Banner 與本機 SVG 技術徽章已建立；正式版本徽章、授權及名稱待確認。
+
+PKG-003-A：非聊天室專用封裝 workflow 先收集 peer wheel 鎖，固定鎖經查核後才離線安裝與構建；[候選操作說明](WORKBENCH_OPERATOR.md)。MySQL Server 不內建，不代表已授權正式 Release。
