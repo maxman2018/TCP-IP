@@ -22,3 +22,10 @@ Preview receipt 記載 SHA-256、大小、來源及 smoke 結果；未簽章，�
 PKG-003 fixed 36d2e75a943a54ae64d27bc309a1f0246e89cdee：[Windows CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/50718882240)，package [receipt](../../client/docs/nonchat-pkg003-receipt.json)，原始及內層雜湊/CRC、17 assets PASS；ACC-001-A fixed 4fa6088aabf211c6ded21d67573a58cbddd598f1：[real Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) 1/1、664 Python、22 JS；[Preview](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) 40/40。歷史 Windows 路徑/鎖/字詞索引失敗與成功一併保留；[Windows 人工驗收](../acceptance/NONCHAT_WINDOWS_CHECKLIST.md) NOT_RUN（歷史狀態）。
 
 ACC-001-B：使用者人工 Windows 非聊天室 33/34 PASS，C04 FAIL；MySQL 8.4.13 手動初始化與最小權限通過；[逐項紀錄](../acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。僅使用者回報，非獨立自動化；本機 ZIP 雜湊、乾淨機器、教師電腦未驗。BUG-001 修復候選待 CI 與實機複驗。
+
+
+### BUG-001 修復限定驗收（2026-12-21）
+
+固定修復 SHA `d27a24a9c1252714b160d0157e277e6e8230e51d`，狀態 **PASS_LIMITED_CI / Windows C04 RETEST_PENDING**。[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873456) SUCCESS（664 Python、22 JS，實際 E2E 1/1）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873402) 4 jobs SUCCESS；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339) SUCCESS。實際瀏覽器驗證 GCM/CBC 繁中往返、切換帶入完整 JSON、缺口令、錯口令、無效 JSON、MAC 篡改拒絕、離頁清除。未弱化驗證，未變更同儕後端、MySQL 或共同協定。原 33/34 人工結果及失敗保留；尚未在使用者 Windows 重現原症狀，不能宣稱唯一根因已確認。
+
+修正版封裝 [artifact 17406303685](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339/artifacts/17406303685)，私有保存 `TCPIP-Workbench-BUG001-windows-x64.zip`，21,485,082 bytes，SHA-256 `29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f`，外層 digest、內層 CRC、1122 檔、PE 與修復 JS 已核對。未簽章；需 MySQL 外部服務。此包仍為 seed-v2，非後續知識內容候選。

@@ -44,3 +44,17 @@ PKG-003-B：Windows 前置策略已通過 R1，2 個 peer wheel 鎖產物獨立�
 ## ACC-001-B / BUG-001（2026-12-21）
 
 使用者 Windows 上固定候選 36d2e75a943a54ae64d27bc309a1f0246e89cdee 實際啟動 MySQL 8.4.13／TCP/TLS／HTTP，人工 33/34 PASS，C04 CBC 解密無反應，知識庫內容偏少；[完整回報及限制](../docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。本輪 UI 候選：切換 AES 解密帶入同次完整加密 JSON、清除口令並要求重新輸入、工具內顯示 required/失敗/成功回饋；保留服務端驗證、離頁清除，不改後端同學程式。舊版失敗證據保留；CI、重封裝及 Windows C04 複驗未完成。下一步 KB 內容、部署精靈、聊天室（等待交接）。
+
+
+### BUG-001 修復限定驗收（2026-12-21）
+
+固定修復 SHA `d27a24a9c1252714b160d0157e277e6e8230e51d`，狀態 **PASS_LIMITED_CI / Windows C04 RETEST_PENDING**。[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873456) SUCCESS（664 Python、22 JS，實際 E2E 1/1）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873402) 4 jobs SUCCESS；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339) SUCCESS。實際瀏覽器驗證 GCM/CBC 繁中往返、切換帶入完整 JSON、缺口令、錯口令、無效 JSON、MAC 篡改拒絕、離頁清除。未弱化驗證，未變更同儕後端、MySQL 或共同協定。原 33/34 人工結果及失敗保留；尚未在使用者 Windows 重現原症狀，不能宣稱唯一根因已確認。
+
+修正版封裝 [artifact 17406303685](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339/artifacts/17406303685)，私有保存 `TCPIP-Workbench-BUG001-windows-x64.zip`，21,485,082 bytes，SHA-256 `29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f`，外層 digest、內層 CRC、1122 檔、PE 與修復 JS 已核對。未簽章；需 MySQL 外部服務。此包仍為 seed-v2，非後續知識內容候選。
+
+
+## KB-ENH-001-A｜第一批內容深化（2026-12-21）
+
+新版 [seed-v3.json](knowledge/seed-v3.json) 為完整獨立版本，沿用24筆原 ID、分類、索引、reviewed 狀態與資料庫 schema，不與 v1/v2 合併；原檔不修改。深化 TCP、framing、port、UDP、TLS、三向交握、Python recv/send 共8篇（344–394字），分段說明原理、運作、實例與限制；其餘16篇維持原內容，後續再擴充。對照 RFC 9293、RFC 768、RFC 8446、Python 3.13 socket 官方內容；reviewed 僅內容維護者核對。Builder、Preview 與真實非聊天室共用此預設來源，凍結資產清單更新。離線 29/29 測試、CLI check PASS；CI、Windows 新包與人工內容驗收待辦。種子 SHA-256：748fd3654d5c5ac04c1b36450429e053982ec450eb6a07dbf2d33bbf4c14bfa5。
+
+可在倉庫根目錄以 `python -m client.knowledge_builder build --output client/knowledge/knowledge-v3.sqlite3` 建立持久唯讀檢視用資料庫（須新路徑），再以 `python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v3.sqlite3 --id tcpip-tcp-001` 查看全文。正式啟動器執行時由種子建立專用暫存 SQLite；會員資料仍留在 MySQL。

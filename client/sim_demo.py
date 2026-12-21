@@ -37,7 +37,7 @@ def simulation_environment(web_port=5001, *, developer_token=None, developer_lim
     if type(web_port) is not int or not 0 <= web_port <= 65535:
         raise ValueError("invalid demonstration HTTP port")
     with tempfile.TemporaryDirectory(prefix="tcpip-sim-") as directory:
-        seed = Path(__file__).resolve().parent / "knowledge" / "seed-v2.json"
+        seed = Path(__file__).resolve().parent / "knowledge" / "seed-v3.json"
         knowledge_path = Path(directory) / "knowledge.sqlite3"
         build_store(knowledge_path, json.loads(seed.read_text(encoding="utf-8")))
         ca, cert, key = generate(Path(directory) / "certs")

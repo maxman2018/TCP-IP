@@ -878,3 +878,13 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 ## 2026-12-21｜ACC-001-B / BUG-001
 - 使用者 Windows 實機候選 36d2e75，MySQL 8.4.13 手動初始化、最小 SELECT/INSERT、應用帳號登入，A 8/8、B 7/7、C 8/9（C04 CBC 解密無反應 FAIL）、D 10/10，合計 33/34 PASS（使用者回報）；知識庫內容偏少。詳見 docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md；不將完整正式驗收標記通過。
 - BUG-001 修復候選：client/static/js/sim_ui.mjs 轉解密時僅帶入最近成功加密的完整 JSON，清空口令；原生 invalid、API 拒絕及成功於工具內回饋。password.html 新增 aria-live 狀態；actual browser E2E 增加 GCM/CBC 中文往返、缺口令、錯口令、無效 JSON、MAC 篡改及離頁清除。無 server/協定/加密核心修改。本機 node 22/22、Python 實際 peer crypto CBC/GCM 各三組往返與錯口令拒絕通過；本機 Chromium 安裝缺少程式本體，真實 E2E 待 CI，Windows C04 待複驗。
+
+
+### BUG-001 修復限定驗收（2026-12-21）
+
+固定修復 SHA `d27a24a9c1252714b160d0157e277e6e8230e51d`，狀態 **PASS_LIMITED_CI / Windows C04 RETEST_PENDING**。[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873456) SUCCESS（664 Python、22 JS，實際 E2E 1/1）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873402) 4 jobs SUCCESS；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339) SUCCESS。實際瀏覽器驗證 GCM/CBC 繁中往返、切換帶入完整 JSON、缺口令、錯口令、無效 JSON、MAC 篡改拒絕、離頁清除。未弱化驗證，未變更同儕後端、MySQL 或共同協定。原 33/34 人工結果及失敗保留；尚未在使用者 Windows 重現原症狀，不能宣稱唯一根因已確認。
+
+修正版封裝 [artifact 17406303685](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339/artifacts/17406303685)，私有保存 `TCPIP-Workbench-BUG001-windows-x64.zip`，21,485,082 bytes，SHA-256 `29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f`，外層 digest、內層 CRC、1122 檔、PE 與修復 JS 已核對。未簽章；需 MySQL 外部服務。此包仍為 seed-v2，非後續知識內容候選。
+
+## KB-ENH-001-A
+- seed-v3 24筆固定 ID，深化8篇、原16篇不改，SQLite schema 與共同協定不變；更新來源與 frozen asset list。29/29 本機測試及 CLI check PASS；新版本 CI、Windows 封裝待驗；保留 v2 及 BUG-001 獨立封裝。

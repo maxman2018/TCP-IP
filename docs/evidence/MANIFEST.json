@@ -222,5 +222,25 @@
         "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
       }
     ]
+  },
+  "bug_001": {
+    "source_sha": "d27a24a9c1252714b160d0157e277e6e8230e51d",
+    "status": "PASS_LIMITED_CI_WINDOWS_RETEST_PENDING",
+    "runs": [
+      50726873456,
+      50726873402,
+      50726873339
+    ],
+    "original_windows_result": "33_PASS_1_FAIL_C04",
+    "artifact": {
+      "id": 17406303685,
+      "outer_sha256": "3628fac9dc5561a914647f76a917aff52960248184098a6a9cde5f95253cca9c",
+      "private_filename": "TCPIP-Workbench-BUG001-windows-x64.zip",
+      "bytes": 21485082,
+      "sha256": "29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f",
+      "verification": "DOWNLOADED_HASH_CRC_PE_AND_PATCHED_JS_PASS",
+      "signed": false
+    },
+    "logs_archive": "NOT_SAVED_AS_CI_ARCHIVE"
   }
 }

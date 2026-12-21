@@ -46,7 +46,7 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual(receipt["draft"], 0)
         self.assertEqual(receipt["categories"], {"tcpip": 9, "python": 15})
         self.assertEqual(receipt["sources"][0]["sha256"],
-                         hashlib.sha256(self.source_path.with_name("seed-v2.json").read_bytes()).hexdigest())
+                         hashlib.sha256(self.source_path.with_name("seed-v3.json").read_bytes()).hexdigest())
         self.assertFalse(self.db.exists())
 
     def test_multiple_shards_retain_draft_without_publishing_it(self):

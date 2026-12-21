@@ -15,14 +15,26 @@ class PreviewKnowledgeTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "data.sqlite3"
-        self.rows = json.loads((ROOT / "seed-v2.json").read_text(encoding="utf-8"))
+        self.rows = json.loads((ROOT / "seed-v3.json").read_text(encoding="utf-8"))
         draft = dict(self.rows[0], id="draft-only", question="unpublished-only",
                      review_status="draft")
         build_store(self.path, [*self.rows, draft])
 
     def test_release_is_additive_and_reviewed(self):
         old = json.loads((ROOT / "seed-v1.json").read_text(encoding="utf-8"))
-        self.assertEqual(self.rows[:len(old)], old)
+        previous = json.loads((ROOT / "seed-v2.json").read_text(encoding="utf-8"))
+        self.assertEqual(previous[:len(old)], old)
+        self.assertEqual([row["id"] for row in self.rows], [row["id"] for row in previous])
+        deepened = 0
+        for row, prior in zip(self.rows, previous):
+            self.assertEqual({k: v for k, v in row.items() if k not in {"answer", "sources"}},
+                             {k: v for k, v in prior.items() if k not in {"answer", "sources"}})
+            self.assertTrue(set(prior["sources"]).issubset(row["sources"]))
+            if row["answer"] != prior["answer"]:
+                deepened += 1
+                self.assertGreaterEqual(len(row["answer"]), 250)
+                self.assertIn("\n\n", row["answer"])
+        self.assertEqual(deepened, 8)
         self.assertEqual(validate_records(self.rows), {
             "records": 24, "reviewed": 24, "draft": 0,
             "categories": {"tcpip": 9, "python": 15}})

@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | W01 | 核對 SHA-256、完整解壓，啟動 TCPIP-Workbench.exe | GUI 出現，標示真實非聊天室 | PARTIAL_PASS（GUI 已開；本機 ZIP 雜湊未核對） |
 | W02 | 使用錯誤 MySQL 應用密碼，啟動 | 固定診斷，沒有 READY／沒有 Preview fallback | PARTIAL_PASS（D09 已拒絕；未取得固定診斷碼） |
-| W03 | 輸入正確非 root 帳密及 DB 設定，啟動 | MySQL、TCP/TLS、HTTP 探測就緒；本機網址可開啟、複製 | PASS（實機啟動與開網頁；複製網址未單獨驗證） |
+| W03 | 輸入正確非 root 帳密及 DB 設定，啟動 | MySQL、TCP/TLS、HTTP 探測就緒；本機網址可開啟、複製 | PARTIAL_PASS（實機啟動與開網頁；複製網址未單獨驗證） |
 | W04 | 註冊新的測試帳號、錯密碼登入、正確登入、重新整理 | 註冊成功；錯密碼拒絕；正確登入；Session 保留 | PASS（A01–A08） |
 | W05 | 搜尋 TCP、點知識卡片、開百科、TCP/IP 分類、字詞索引 UDP | 查詢有結果、百科可瀏覽、分類/索引可用 | PASS_WITH_FINDINGS（B01–B07；內容偏少） |
 | W06 | 產生密碼、GCM/CBC 加解密、SHA-256/512、Base64 編解碼、規則檢查 | 結果正確，切離工具清空敏感輸入及輸出 | FAIL（C04 CBC 解密無反應；其餘 8/9 PASS） |
@@ -34,3 +34,12 @@
 - D01–D10 PASS：無痕登入、第二帳號、單方登出、聊天室停用、停止後不可連線、重啟、舊會員登入、MySQL 持續 Running、錯 DB 密碼拒絕、正確密碼恢復。
 - 總計 33 PASS / 1 FAIL（97.06%）；PASS_LIMITED_WITH_FINDINGS，不是整體專案完成度。
 - BUG-001 P0：介面切換會丟棄當次密文，原生 required 驗證無工具內訊息，已判定為可修的 UI 缺陷；尚未證明這是使用者 C04 唯一根因。修復候選需保留 MAC 驗證、錯誤拒絕、離頁清除；待 CI 與 Windows C04 複驗。KB-ENH-001、DEP-002、PKG-004 待辦。
+
+
+### BUG-001 修復限定驗收（2026-12-21）
+
+固定修復 SHA `d27a24a9c1252714b160d0157e277e6e8230e51d`，狀態 **PASS_LIMITED_CI / Windows C04 RETEST_PENDING**。[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873456) SUCCESS（664 Python、22 JS，實際 E2E 1/1）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873402) 4 jobs SUCCESS；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339) SUCCESS。實際瀏覽器驗證 GCM/CBC 繁中往返、切換帶入完整 JSON、缺口令、錯口令、無效 JSON、MAC 篡改拒絕、離頁清除。未弱化驗證，未變更同儕後端、MySQL 或共同協定。原 33/34 人工結果及失敗保留；尚未在使用者 Windows 重現原症狀，不能宣稱唯一根因已確認。
+
+修正版封裝 [artifact 17406303685](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339/artifacts/17406303685)，私有保存 `TCPIP-Workbench-BUG001-windows-x64.zip`，21,485,082 bytes，SHA-256 `29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f`，外層 digest、內層 CRC、1122 檔、PE 與修復 JS 已核對。未簽章；需 MySQL 外部服務。此包仍為 seed-v2，非後續知識內容候選。
+
+複驗：停止舊 Launcher，完整解壓新版至新目錄，沿用相容 MySQL 與既有帳號、不重新匯入 schema。C04 使用測試文字及自訂測試口令，CBC 加密→切換解密，確認完整密文自動帶入、重新輸入口令、解密還原；錯口令應見錯誤且正確口令可重試。順道確認 GCM 及離頁清除。記錄結果但不貼口令或密文。
