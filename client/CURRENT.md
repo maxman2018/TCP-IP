@@ -31,3 +31,5 @@ EVID-CI-001：7 次關鍵 CI、15 API 解碼 job 日誌（含首次失敗）、3
 DEP-001 / PKG-002：新 [部署及啟動器候選](NONCHAT_LAUNCHER.md) 已實作；固定 SHA 131b5e84ab77047dbd06bd2226b8a98fd663a39f 已限定通過：660 Python、22 JS、40 Preview 瀏覽器、5/5 CI jobs；見啟動器驗收。本機使用 [新版快速開始](../docs/QUICKSTART.md)，不以主機管理員帳號執行；Windows 封裝、正式實機尚未完成。
 
 PKG-003-A Windows 封裝：新增非聊天室專用 onedir 構建及凍結資產 preflight，首先由 Windows CI 收集新 peer wheel 鎖與收據，尚未 build/發布；[封裝操作指南](../docs/WORKBENCH_OPERATOR.md) 為候選。MySQL 外部必要服務，不隨包內建。
+
+PKG-003-B：Windows 前置策略已通過 R1，2 個 peer wheel 鎖產物獨立下載核驗；正式候選建置待 CI。ACC-001-A 已新增 Chromium 真實非聊天室瀏覽器驗收，待 CI，未取代老師電腦 GUI 測試。

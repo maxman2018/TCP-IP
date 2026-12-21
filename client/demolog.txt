@@ -862,3 +862,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜PKG-003-A-R1
 - Windows CI 50718102866 在封裝政策測試中合法資產被判為 missing asset；尚未下載 peer wheels。推定是 Windows 暫存路徑別名與 canonical 路徑比對差異，修正可信封裝根目錄正規化，保留資產相對路徑、symlink 與 SHA-256 檢查；新增含 .. 根別名回歸。本機 3/3 PASS，待 Windows 複驗。保留失敗紀錄。
+
+## 2026-12-21｜PKG-003-B / ACC-001-A 候選
+- Windows R1 固定 b0cb6ca55b1a6cea69ce17bae91e223f2fc1dbe5、CI 50718270864：封裝策略 3/3 PASS，peer wheel lock 候選產物 17403143158 已下載核對外層 digest、內部 peer.lock SHA-256 與收據一致。固定 aiomysql 0.3.2、pymysql 1.2.4 新鎖，啟動 hash-locked windows package；未宣稱 build 成功。同時新增實際 Chromium＋本機 MySQL/TLS/HTTP/SQLite 測試（獨立會員 Session、知識搜尋/百科、Type4 六項、生成器及聊天室停用），不變更原 Preview 流程；待 CI。
