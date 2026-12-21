@@ -29,3 +29,15 @@ ACC-001-B：使用者人工 Windows 非聊天室 33/34 PASS，C04 FAIL；MySQL 8
 固定修復 SHA `d27a24a9c1252714b160d0157e277e6e8230e51d`，狀態 **PASS_LIMITED_CI / Windows C04 RETEST_PENDING**。[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873456) SUCCESS（664 Python、22 JS，實際 E2E 1/1）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873402) 4 jobs SUCCESS；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339) SUCCESS。實際瀏覽器驗證 GCM/CBC 繁中往返、切換帶入完整 JSON、缺口令、錯口令、無效 JSON、MAC 篡改拒絕、離頁清除。未弱化驗證，未變更同儕後端、MySQL 或共同協定。原 33/34 人工結果及失敗保留；尚未在使用者 Windows 重現原症狀，不能宣稱唯一根因已確認。
 
 修正版封裝 [artifact 17406303685](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339/artifacts/17406303685)，私有保存 `TCPIP-Workbench-BUG001-windows-x64.zip`，21,485,082 bytes，SHA-256 `29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f`，外層 digest、內層 CRC、1122 檔、PE 與修復 JS 已核對。未簽章；需 MySQL 外部服務。此包仍為 seed-v2，非後續知識內容候選。
+
+
+### BUG-001 人工複驗結案（2026-12-21）
+
+使用者回報修正版 Windows EXE 成功啟動並完成 AES-CBC 往返（當日對話及截圖，非獨立自動化觀察）；沿用原 MySQL，無需重做 SQL。C04 複驗 PASS，與原 33 項 PASS 合計 34/34 不同操作項目已通過（跨兩版本；未在修正版完整重跑34項）。原 C04 FAIL 紀錄保留；錯口令、GCM、離頁清除等修正版實機回歸未另行回報，CI 已覆蓋。狀態 PASS_LIMITED_USER_RETEST；教師電腦、乾淨 Windows、正式最終驗收及聊天室仍待辦。
+
+KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項工作流結論 SUCCESS：[真實整合](https://github.com/NLight41/TCP-IP_homework/actions/runs/50727749215)、[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50727749245)、[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50727751028)。本次核對 workflow 結論，未另行下載 v3 artifact 或完整日誌。
+
+
+## KB-ENH-002-A｜章節式文章候選（2026-12-21）
+
+維持 SQLite schema v1 與同儕 Type2 等協定、既有24個 ID。新版 seed-v4 保留 v3 內容，另深化 asyncio drain、asyncio streams、socket accept 三篇；合計11篇具多章節、3篇具 Python 範例。來源核對 Python 3.13 socket/asyncio streams 文件；範例 AST 語法測試，不聲稱所有範例實機執行。以受限純文字格式 `【章節標題】` 與成對 fenced code 解析成章節及區塊；Jinja 自動跳脫，不支援任意 HTML，不執行範例程式碼。目錄使用內部錨點；單段舊條目仍可閱讀。相關條目不以 Python 等通用類別字詞作為唯一關聯；仍為關鍵字規則而非語意模型。尚有13篇簡短條目及大量內容待深化。v4 SHA-256 `35a1e4b85dd7e36d272af8407724115fb007bc4d8a1459320894f0e0d3dfc235`。本機34/34 SQLite/Builder/章節/關聯測試通過、CLI check 及 compileall 通過；本機缺 Flask/Jinja，新增 HTML 與實際瀏覽器測試尚待 CI，Windows v4 包待驗。

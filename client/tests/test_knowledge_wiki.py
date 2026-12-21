@@ -19,7 +19,10 @@ class WikiWebTests(unittest.TestCase):
         draft = dict(rows[0], id="secret-draft", question="DRAFT ONLY", review_status="draft")
         malicious = dict(rows[0], id="escaped-test", question="Escape test",
                          answer="<script>alert('x')</script>", keywords=["escape"])
-        build_store(self.path, [*rows, draft, malicious])
+        structured = dict(rows[0], id="structured-test", question="Structured test",
+                          answer="【概述】文字\n\n【範例】\n```python\nprint('<script>')\n```",
+                          keywords=["structure"])
+        build_store(self.path, [*rows, draft, malicious, structured])
         self.app = create_sim_app(SimulationState(), knowledge_path=self.path)
         self.web = self.app.test_client()
 
@@ -75,6 +78,17 @@ class WikiWebTests(unittest.TestCase):
         self.assertNotIn("<script>alert", body)
         self.assertEqual(result.headers["Cache-Control"], "no-store")
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_structured_toc_and_code_are_escaped(self):
+        self.login()
+        response = self.web.get("/ui/knowledge/structured-test")
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        self.assertIn('href="#wiki-chapter-2"', html)
+        self.assertIn('id="wiki-chapter-2"', html)
+        self.assertIn('<pre class="wiki-code"><code>', html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertNotIn("<script>')", html)
 
     def test_missing_snapshot_is_fixed_unavailable_response(self):
         self.login()

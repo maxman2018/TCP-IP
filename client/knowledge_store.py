@@ -262,7 +262,9 @@ def related_entries(path, ident, *, limit=6):
         article = _read_entry(db, ident)
         if article is None:
             return None
-        terms = {_normalize(k) for k in article["keywords"]}
+        # Language/category labels alone are not evidence of a technical relation.
+        generic = {"python", "程式設計", "網路技術"}
+        terms = {_normalize(k) for k in article["keywords"]} - generic
         matches = []
         for row in _catalog_rows(db):
             if row["id"] != ident:

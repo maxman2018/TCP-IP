@@ -36,8 +36,26 @@
       <div class="wiki-tags" aria-label="關鍵字">
         {% for term in article.keywords %}<a href="{{ url_for('knowledge_catalog', keyword=term) }}">{{ term }}</a>{% endfor %}
       </div>
-      <h2>技術內容</h2>
-      <p class="wiki-body">{{ article.answer }}</p>
+      {% if sections|length > 1 %}
+      <nav class="wiki-toc" aria-label="文章目錄">
+        <h2>文章目錄</h2>
+        <ul>{% for chapter in sections %}<li><a href="#{{ chapter.anchor }}">{{ chapter.title }}</a></li>{% endfor %}</ul>
+      </nav>
+      {% endif %}
+      <div class="wiki-body">
+        {% for chapter in sections %}
+        <section class="wiki-chapter" aria-labelledby="{{ chapter.anchor }}">
+          <h2 id="{{ chapter.anchor }}">{{ chapter.title }}</h2>
+          {% for block in chapter.blocks %}
+          {% if block.kind == 'code' %}
+          <pre class="wiki-code"><code>{{ block.value }}</code></pre>
+          {% else %}
+          <p>{{ block.value }}</p>
+          {% endif %}
+          {% endfor %}
+        </section>
+        {% endfor %}
+      </div>
       <section class="wiki-section" aria-labelledby="wiki-related">
         <h2 id="wiki-related">相關條目</h2>
         {% if related %}<ul class="wiki-links">{% for entry in related %}<li><a href="{{ url_for('knowledge_article', ident=entry.id) }}">{{ entry.question }}</a></li>{% endfor %}</ul>{% else %}<p class="muted">目前沒有相關條目。</p>{% endif %}

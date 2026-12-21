@@ -43,3 +43,8 @@
 修正版封裝 [artifact 17406303685](https://github.com/NLight41/TCP-IP_homework/actions/runs/50726873339/artifacts/17406303685)，私有保存 `TCPIP-Workbench-BUG001-windows-x64.zip`，21,485,082 bytes，SHA-256 `29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f`，外層 digest、內層 CRC、1122 檔、PE 與修復 JS 已核對。未簽章；需 MySQL 外部服務。此包仍為 seed-v2，非後續知識內容候選。
 
 複驗：停止舊 Launcher，完整解壓新版至新目錄，沿用相容 MySQL 與既有帳號、不重新匯入 schema。C04 使用測試文字及自訂測試口令，CBC 加密→切換解密，確認完整密文自動帶入、重新輸入口令、解密還原；錯口令應見錯誤且正確口令可重試。順道確認 GCM 及離頁清除。記錄結果但不貼口令或密文。
+
+
+### BUG-001 人工複驗結案（2026-12-21）
+
+使用者回報修正版 Windows EXE 成功啟動並完成 AES-CBC 往返（當日對話及截圖，非獨立自動化觀察）；沿用原 MySQL，無需重做 SQL。C04 複驗 PASS，與原 33 項 PASS 合計 34/34 不同操作項目已通過（跨兩版本；未在修正版完整重跑34項）。原 C04 FAIL 紀錄保留；錯口令、GCM、離頁清除等修正版實機回歸未另行回報，CI 已覆蓋。狀態 PASS_LIMITED_USER_RETEST；教師電腦、乾淨 Windows、正式最終驗收及聊天室仍待辦。

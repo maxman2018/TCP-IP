@@ -70,6 +70,15 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("python-sqlite-001", [r["id"] for r in related])
         self.assertIsNone(kb.related_entries(self.path, "private-draft"))
 
+    def test_generic_language_does_not_create_false_relations(self):
+        seed = Path(__file__).resolve().parents[1] / "knowledge" / "seed-v4.json"
+        rows = json.loads(seed.read_text(encoding="utf-8"))
+        another = self.path.with_name("current.sqlite3")
+        kb.build_store(another, rows)
+        result = kb.related_entries(another, "python-asyncio-drain-001")
+        self.assertEqual([r["id"] for r in result], ["python-asyncio-stream-001"])
+        self.assertEqual(kb.related_entries(another, "python-json-001"), [])
+
     def test_invalid_filters_and_ids_rejected(self):
         self.assertTrue(hasattr(kb, "browse_catalog"))
         for kwargs in ({"offset": -1}, {"offset": True}, {"offset": 10001},

@@ -22,3 +22,8 @@
 非聊天室候選已有 Linux 真實 Chromium/MySQL 與 Windows frozen assets CI 限定驗收，固定來源與證據見 [現行狀態](../../client/CURRENT.md)。正式 Windows W01-W10 [人工清單](NONCHAT_WINDOWS_CHECKLIST.md) 已有使用者回報 33/34 PASS（C04 FAIL），W01/W02/W08 限定、W10 NOT_RUN；不更新上表正式門檻，不宣稱 Type3 整合或已發布。
 
 BUG-001 固定修復 CI 及重封裝均通過，Windows C04 複驗待辦；詳見上述人工清單，正式最終驗收門檻不變。
+
+
+### BUG-001 人工複驗結案（2026-12-21）
+
+使用者回報修正版 Windows EXE 成功啟動並完成 AES-CBC 往返（當日對話及截圖，非獨立自動化觀察）；沿用原 MySQL，無需重做 SQL。C04 複驗 PASS，與原 33 項 PASS 合計 34/34 不同操作項目已通過（跨兩版本；未在修正版完整重跑34項）。原 C04 FAIL 紀錄保留；錯口令、GCM、離頁清除等修正版實機回歸未另行回報，CI 已覆蓋。狀態 PASS_LIMITED_USER_RETEST；教師電腦、乾淨 Windows、正式最終驗收及聊天室仍待辦。

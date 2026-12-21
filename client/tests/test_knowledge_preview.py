@@ -15,7 +15,7 @@ class PreviewKnowledgeTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "data.sqlite3"
-        self.rows = json.loads((ROOT / "seed-v3.json").read_text(encoding="utf-8"))
+        self.rows = json.loads((ROOT / "seed-v4.json").read_text(encoding="utf-8"))
         draft = dict(self.rows[0], id="draft-only", question="unpublished-only",
                      review_status="draft")
         build_store(self.path, [*self.rows, draft])
@@ -34,7 +34,7 @@ class PreviewKnowledgeTests(unittest.TestCase):
                 deepened += 1
                 self.assertGreaterEqual(len(row["answer"]), 250)
                 self.assertIn("\n\n", row["answer"])
-        self.assertEqual(deepened, 8)
+        self.assertEqual(deepened, 11)
         self.assertEqual(validate_records(self.rows), {
             "records": 24, "reviewed": 24, "draft": 0,
             "categories": {"tcpip": 9, "python": 15}})

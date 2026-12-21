@@ -3,6 +3,7 @@ import sqlite3
 
 from flask import abort, redirect, render_template, request, url_for
 
+from ..knowledge_article import article_sections
 from ..knowledge_store import browse_catalog, get_entry, keyword_index, related_entries
 
 CATEGORIES = {"tcpip": "TCP/IP 網路技術", "python": "Python 程式設計"}
@@ -75,4 +76,5 @@ def register_knowledge_wiki(app, path, authenticated):
             abort(404)
         return render_template("knowledge_wiki.html", categories=CATEGORIES,
                                active_category=article["category"], article=article,
-                               query=None, keyword=None, view="topics", related=related)
+                               query=None, keyword=None, view="topics", related=related,
+                               sections=article_sections(article["answer"]))

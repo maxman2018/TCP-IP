@@ -1,6 +1,6 @@
 # KB-001｜SQLite 知識資料資產
 
-**現行來源候選：seed-v3.json（KB-ENH-001-A，24 筆 reviewed）。** A～E 為歷史紀錄，最新使用方式見最末段落。
+**現行來源候選：seed-v4.json（KB-ENH-002-A，24 筆 reviewed）。** A～E 為歷史紀錄，最新使用方式見最末段落。
 
 責任分離（2026-12-17）：會員資料留在後端 MySQL；我方知識內容使用 SQLite，獨立於會員資料庫。KB-001-A 原為獨立資產；KB-001-B 新增本機合成 Preview 的唯讀百科頁，不接入正式 HTTP 或 TCP Type2。SQLite 為 Python 標準函式庫 sqlite3; 無獨立 DB server 依賴。
 
@@ -108,3 +108,12 @@ python -m client.knowledge_builder inspect --database client/knowledge/knowledge
 新版 [seed-v3.json](seed-v3.json) 為完整獨立版本，沿用24筆原 ID、分類、索引、reviewed 狀態與資料庫 schema，不與 v1/v2 合併；原檔不修改。深化 TCP、framing、port、UDP、TLS、三向交握、Python recv/send 共8篇（344–394字），分段說明原理、運作、實例與限制；其餘16篇維持原內容，後續再擴充。對照 RFC 9293、RFC 768、RFC 8446、Python 3.13 socket 官方內容；reviewed 僅內容維護者核對。Builder、Preview 與真實非聊天室共用此預設來源，凍結資產清單更新。離線 29/29 測試、CLI check PASS；CI、Windows 新包與人工內容驗收待辦。種子 SHA-256：748fd3654d5c5ac04c1b36450429e053982ec450eb6a07dbf2d33bbf4c14bfa5。
 
 可在倉庫根目錄以 `python -m client.knowledge_builder build --output client/knowledge/knowledge-v3.sqlite3` 建立持久唯讀檢視用資料庫（須新路徑），再以 `python -m client.knowledge_builder inspect --database client/knowledge/knowledge-v3.sqlite3 --id tcpip-tcp-001` 查看全文。正式啟動器執行時由種子建立專用暫存 SQLite；會員資料仍留在 MySQL。
+
+KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項工作流結論 SUCCESS：[真實整合](https://github.com/NLight41/TCP-IP_homework/actions/runs/50727749215)、[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50727749245)、[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50727751028)。本次核對 workflow 結論，未另行下載 v3 artifact 或完整日誌。
+
+
+## KB-ENH-002-A｜章節式文章候選（2026-12-21）
+
+維持 SQLite schema v1 與同儕 Type2 等協定、既有24個 ID。新版 seed-v4 保留 v3 內容，另深化 asyncio drain、asyncio streams、socket accept 三篇；合計11篇具多章節、3篇具 Python 範例。來源核對 Python 3.13 socket/asyncio streams 文件；範例 AST 語法測試，不聲稱所有範例實機執行。以受限純文字格式 `【章節標題】` 與成對 fenced code 解析成章節及區塊；Jinja 自動跳脫，不支援任意 HTML，不執行範例程式碼。目錄使用內部錨點；單段舊條目仍可閱讀。相關條目不以 Python 等通用類別字詞作為唯一關聯；仍為關鍵字規則而非語意模型。尚有13篇簡短條目及大量內容待深化。v4 SHA-256 `35a1e4b85dd7e36d272af8407724115fb007bc4d8a1459320894f0e0d3dfc235`。本機34/34 SQLite/Builder/章節/關聯測試通過、CLI check 及 compileall 通過；本機缺 Flask/Jinja，新增 HTML 與實際瀏覽器測試尚待 CI，Windows v4 包待驗。
+
+建立可持久檢視版：`python -m client.knowledge_builder build --output client/knowledge/knowledge-v4.sqlite3`（新路徑）。歷史種子可用 `--source` 明確指定，不合併各版本。

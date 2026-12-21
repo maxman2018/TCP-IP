@@ -152,7 +152,15 @@ footer { text-align: center; padding: 1rem; border-top: 1px solid var(--border);
 .wiki-article { overflow-wrap: anywhere; }
 .wiki-crumb { margin-bottom: 1rem; }
 .wiki-article .wiki-tags { margin-bottom: 1.5rem; }
-.wiki-body { white-space: pre-wrap; line-height: 1.85; }
+.wiki-body { line-height: 1.85; max-width: 86ch; }
+.wiki-toc { border: 1px solid var(--border); background: var(--surface); padding: .9rem 1.15rem; border-radius: .45rem; max-width: 86ch; margin-bottom: 1.5rem; }
+.wiki-toc h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.wiki-toc ul { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding-left: 1.2rem; margin: 0; }
+.wiki-chapter { margin-bottom: 1.5rem; min-width: 0; }
+.wiki-chapter h2 { border-bottom: 1px solid var(--border); padding-bottom: .35rem; scroll-margin-top: 1rem; }
+.wiki-chapter p { white-space: pre-wrap; margin: .7rem 0; }
+.wiki-code { overflow: auto; max-width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: .4rem; padding: 1rem; white-space: pre; overflow-wrap: normal; line-height: 1.55; }
+.wiki-code code { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
 .wiki-section { border-top: 1px solid var(--border); margin-top: 1.5rem; padding-top: 1rem; }
 .wiki-links { padding-left: 1.2rem; }
 .wiki-links li { margin-bottom: .5rem; overflow-wrap: anywhere; }
