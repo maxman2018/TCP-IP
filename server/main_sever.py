@@ -46,8 +46,6 @@ async def route_request(
         return{"type":1,**res}
     if session.get("uuid") is None:
         return {"type": req_type or 0, "ok": False, "msg": "Not logged in, access denied"}
-    if req_type == 2:
-        return {"type":2,"ok":False,"msg":"TCP/IP knowledge base is developing"}
     if req_type == 3 :
         res = await chatroom.handle_request(payload,writer,session)
         return {"type":3,**res}
