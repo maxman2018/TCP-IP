@@ -104,3 +104,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 - DEP-002-B candidate: user-approved direct MySQL official acquisition or offline ZIP import, pinned R4 archive trust anchor, first-run VC++ loader probe and official download entry, updated operator guide. 29 local PASS / 3 Windows-only SKIP; actual Windows/EXE/regression and explicitly gated application-only prerelease pending. No full offline vendor redistribution or clean-PC claim.
 
 - DEP-002-B R1: initial Windows 32/32, frozen import+restart both 0 and frontend E2E PASS; ADR-001 peer failure correctly blocked release. Shared ZIP code moved into production module, local 29 PASS / 3 Windows SKIP and changed-module ADR-001 check PASS. New exact-commit CI/release queued.
+
+- DEP-002-B R1 `9b985ee2be10`: **PASS_LIMITED_NATIVE_CI**, pre-release published. All three CI workflows SUCCESS; Windows 32/32, frozen import and restart exit 0, peer 704 PASS / 3 SKIP, four-browser E2E PASS. [Release](https://github.com/NLight41/TCP-IP_homework/releases/tag/dep002b-test-9b985ee2be10); clean standard-user Windows GUI/VC++ install NOT_RUN, application-only distribution, EXE unsigned. See MANAGED_MYSQL.md.
