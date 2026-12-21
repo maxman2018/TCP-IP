@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from client.managed_mysql import ManagedMySQL, ManagedError, CREDENTIALS, PENDING, BOOTSTRAP, child_environment
+from client.managed_mysql import ManagedMySQL, ManagedError, CREDENTIALS, PENDING, BOOTSTRAP, child_environment, mysql_path
 from client.managed_launcher import run_managed
 from client.tests.test_nonchat_launcher import BrowserHTTP
 
@@ -24,7 +24,7 @@ RUNTIME = os.environ.get("TCPIP_MANAGED_MYSQL_TEST_RUNTIME")
 @unittest.skipUnless(sys.platform == "win32" and RUNTIME, "verified Windows runtime explicitly required")
 class ManagedWindowsTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(prefix="TCPIP 內建資料庫 ")
+        temp = tempfile.TemporaryDirectory(prefix="TCPIP managed ")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "managed"
         self.active = []
@@ -177,6 +177,30 @@ class ManagedWindowsTests(unittest.TestCase):
         self.assertEqual(c.post("auth/login", {"account": accounts[0], "password": password})[0], 200)
         self.assertTrue(c.session())
         self.stop(second, ready2)
+
+    def test_unicode_path_alias_or_clean_refusal(self):
+        with tempfile.TemporaryDirectory(prefix="TCPIP 資料庫 ") as tmp:
+            parent = Path(tmp)
+            self.root = parent / "managed"
+            try:
+                alias = mysql_path(parent)
+            except ManagedError as exc:
+                self.assertEqual(str(exc), "MANAGED_ASCII_PATH_REQUIRED")
+                owner = ManagedMySQL(Path(RUNTIME), self.root)
+                try:
+                    with self.assertRaisesRegex(ManagedError, "MANAGED_ASCII_PATH_REQUIRED"):
+                        owner.start(Event(), lambda event: None)
+                finally:
+                    owner.close()
+                self.assertFalse(self.root.exists())
+                print("MANAGED_UNICODE_PATH_SAFE_REFUSAL", flush=True)
+            else:
+                self.assertTrue(str(alias).isascii())
+                self.assertTrue(alias.samefile(parent))
+                handle = self.start()
+                ready, _ = self.ready(handle)
+                self.stop(handle, ready)
+                print("MANAGED_UNICODE_PATH_ALIAS_PASS", flush=True)
 
     def test_cancel_before_initialization_does_not_create_database(self):
         stop = Event()

@@ -94,3 +94,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 - DEP-002-A-R1: first candidate frontend E2E and peer CI PASS; Windows managed CI blocked at GPG path handling (50823891847). Fixed relative paths/stdin and kept signature checks mandatory. Local targeted tests 15 PASS / 2 Windows-only SKIP. No managed distribution approval yet.
 
 - DEP-002-A-R2: real official archive signature/staging PASS on Windows (R1 50825077164); first setup still failed; one cross-platform fixture error. Fixed fixture and final-code diagnostic, added disposable native probe on failure only. Native acceptance pending.
+
+- DEP-002-A-R3: R2 native diagnostic confirmed ASCII MySQL init PASS, Unicode init FAIL. Added verified Windows short-name compatibility and pre-initialization safe refusal if no alias; 16 local PASS / 3 native SKIP. Native full lifecycle still gated.

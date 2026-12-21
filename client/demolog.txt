@@ -924,3 +924,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 [DEP-002-A-R1] 2026-12-21: 809f43e candidate frontend E2E/peer integration PASS; Windows CI 50823891847 failed at MSYS GPG homedir setup after ordinary artifact upload. Relative home/stdin fix; pinned verification unchanged. Local 15 PASS, 2 native Windows SKIP. New native CI required.
 
 [DEP-002-A-R2] 2026-12-21: 6639b75 Windows vendor stage PASS (SHA-256 b96b13299bd0e74deaf543ae77d7aea5dac57bfae24ae30902d8899912a43382); native test 15 PASS, 1 FAIL first setup, 1 ERROR POSIX fixture on Windows. R2 fixes fixture and adds fixed-code native failure probe; no release approval.
+
+[DEP-002-A-R3] 2026-12-21: e194f37 native 16 PASS, 1 FAIL; same vendor initialize ASCII exit 0, Unicode exit 1. R3 Windows short-path alias checks samefile or rejects before data creation; independent ASCII lifecycle and Unicode safe-refusal/alias test. Local 16 PASS / 3 native SKIP.

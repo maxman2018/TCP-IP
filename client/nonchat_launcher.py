@@ -22,6 +22,7 @@ LABELS = {
     "MANAGED_RUNTIME_INTEGRITY": "內建 MySQL 執行環境完整性不符；請重新準備",
     "MANAGED_WINDOWS_REQUIRED": "內建 MySQL 模式限 Windows",
     "MANAGED_PATH_UNSAFE": "資料或執行環境路徑不安全",
+    "MANAGED_ASCII_PATH_REQUIRED": "此 MySQL 版本無法使用目前的中文路徑，且系統沒有可用短路徑。原資料未更動。請使用英數路徑或聯絡技術組。",
     "MANAGED_ALREADY_RUNNING": "另一個 Launcher 正管理此資料庫",
     "MANAGED_PARTIAL": "先前配置未完成或資料不符；已保留原資料，請交由技術組員檢查",
     "MANAGED_CREDENTIALS": "無法解開目前 Windows 帳號的資料庫設定",

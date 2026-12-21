@@ -97,6 +97,40 @@ def verify_runtime(root):
         raise ManagedError("MANAGED_RUNTIME_INTEGRITY") from None
 
 
+def _short_path(path):
+    if sys.platform != "win32":
+        raise ManagedError("MANAGED_ASCII_PATH_REQUIRED")
+    from ctypes import wintypes as w
+    fn = ctypes.WinDLL("kernel32", use_last_error=True).GetShortPathNameW
+    fn.argtypes = [w.LPCWSTR, w.LPWSTR, w.DWORD]
+    fn.restype = w.DWORD
+    needed = fn(str(path), None, 0)
+    if not 0 < needed <= 32768:
+        raise ManagedError("MANAGED_ASCII_PATH_REQUIRED")
+    result = ctypes.create_unicode_buffer(needed)
+    written = fn(str(path), result, needed)
+    if not 0 < written < needed:
+        raise ManagedError("MANAGED_ASCII_PATH_REQUIRED")
+    return Path(result.value)
+
+
+def mysql_path(path):
+    """MySQL 8.4 Windows init is not Unicode-path-safe on the tested locale.
+    Admit only an existing ASCII path or an OS-provided equivalent short name.
+    Never relocate data or create a junction to bypass this limitation.
+    """
+    actual = Path(path).resolve(strict=True)
+    if str(actual).isascii():
+        return actual
+    alias = _short_path(actual)
+    try:
+        if alias.is_absolute() and str(alias).isascii() and alias.samefile(actual):
+            return alias
+    except OSError:
+        pass
+    raise ManagedError("MANAGED_ASCII_PATH_REQUIRED")
+
+
 def default_runtime():
     base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
     return base / "runtime" / "mysql"
@@ -460,9 +494,14 @@ class ManagedMySQL:
             raise ManagedError("MANAGED_WINDOWS_REQUIRED")
         try:
             emit(LaunchEvent("MANAGED_VERIFY"))
-            self.runtime = verify_runtime(self.runtime)
+            self.runtime = mysql_path(verify_runtime(self.runtime))
             _cancel(stop)
             self.root = Path(self.root) if self.root is not None else default_state()
+            # Resolve an existing parent before creating the state directory.
+            # Existing state is never relocated or overwritten.
+            if not self.root.name.isascii():
+                raise ManagedError("MANAGED_ASCII_PATH_REQUIRED")
+            self.root = mysql_path(self.root.parent) / self.root.name
             self._lock_state()
             clean_interrupted_bootstrap(self.root)
             fresh = state_kind(self.root) == "fresh"

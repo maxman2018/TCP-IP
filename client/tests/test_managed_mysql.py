@@ -72,6 +72,18 @@ class ManagedStateTests(unittest.TestCase):
         self.assertNotIn("foreign", env["PATH"])
         self.assertIn(str(system / "System32"), env["PATH"])
 
+    def test_ascii_path_and_unavailable_or_wrong_alias(self):
+        self.assertEqual(m.mysql_path(self.root), self.root.resolve())
+        unicode = self.root / "資料庫"
+        unicode.mkdir()
+        with patch.object(m, "_short_path", return_value=unicode):
+            with self.assertRaisesRegex(m.ManagedError, "MANAGED_ASCII_PATH_REQUIRED"):
+                m.mysql_path(unicode)
+        with patch.object(m, "_short_path", return_value=self.root):
+            with self.assertRaisesRegex(m.ManagedError, "MANAGED_ASCII_PATH_REQUIRED"):
+                m.mysql_path(unicode)
+        self.assertTrue(unicode.is_dir())
+
     def test_options_do_not_use_global_configs_or_x_protocol(self):
         args = m.server_args(Path("C:/runtime"), self.root / "data", 44551)
         self.assertEqual(args[1], "--no-defaults")
