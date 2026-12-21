@@ -874,3 +874,7 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜PKG-003／ACC-001-A／EVID-CI-002 限定結案
 - Windows 36d2e75a943a54ae64d27bc309a1f0246e89cdee CI 50718882240 成功，固定 peer/runtime/builder 鎖與漏洞稽核，凍結退出碼 0／2／4，1122 檔／17 資產 SHA-256；原始 artifact 17402997862 與內層 ZIP 下載核對一致，私有保存。先前 Windows 兩次失敗保留（路徑與鎖讀取）；R1 與 byte/LF 治理後通過。Linux 4fa6088aabf211c6ded21d67573a58cbddd598f1 CI 50719070801 真實 Chromium/MySQL 1/1，664 Python、22 JS；50719070817 Preview 40/40；兩次實際瀏覽器索引失敗保留。兩受測版本間僅 E2E 測試與 LOG。EVID-CI-002 私有封存 10 run/16 log/2 artifact，30 檔核驗，SHA256 301e6c0c06b0d744dd9f0e6b59f55cea82f7d2e1bc31ec3cc2ec584c7d60257d。下一步 Windows 凍結 MySQL/GUI/乾淨機器及老師電腦人工驗收、公開審查、Type3；未建立正式 Release、未改 main/dev/frontend。
+
+## 2026-12-21｜ACC-001-B / BUG-001
+- 使用者 Windows 實機候選 36d2e75，MySQL 8.4.13 手動初始化、最小 SELECT/INSERT、應用帳號登入，A 8/8、B 7/7、C 8/9（C04 CBC 解密無反應 FAIL）、D 10/10，合計 33/34 PASS（使用者回報）；知識庫內容偏少。詳見 docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md；不將完整正式驗收標記通過。
+- BUG-001 修復候選：client/static/js/sim_ui.mjs 轉解密時僅帶入最近成功加密的完整 JSON，清空口令；原生 invalid、API 拒絕及成功於工具內回饋。password.html 新增 aria-live 狀態；actual browser E2E 增加 GCM/CBC 中文往返、缺口令、錯口令、無效 JSON、MAC 篡改及離頁清除。無 server/協定/加密核心修改。本機 node 22/22、Python 實際 peer crypto CBC/GCM 各三組往返與錯口令拒絕通過；本機 Chromium 安裝缺少程式本體，真實 E2E 待 CI，Windows C04 待複驗。

@@ -103,7 +103,7 @@ class ActualNonChatBrowser(unittest.TestCase):
                     expect(a.locator("#workspace-view")).to_be_visible()
 
                     module(a, "password-tools")
-                    plain, secret = "TCP/IP fixture", "Synthetic-1!"
+                    plain, secret = "TCP/IP 測試 fixture", "Synthetic-1!"
                     result = a.locator("#crypto-result")
 
                     def action(op, text=None, key=None, mode=None, algo=None):
@@ -123,8 +123,36 @@ class ActualNonChatBrowser(unittest.TestCase):
                         action("encrypt", plain, secret, mode=mode)
                         encrypted = result.input_value()
                         self.assertEqual(json.loads(encrypted)["mode"], mode)
+                        a.locator("#crypto-action").select_option("decrypt")
+                        expect(a.locator("#crypto-text")).to_have_value(encrypted)
+                        expect(a.locator("#crypto-secret")).to_have_value("")
+                        expect(a.locator("#crypto-status")).to_contain_text("已帶入完整密文")
+                        a.locator("#crypto-form button").click()
+                        expect(a.locator("#crypto-status")).to_have_text("請輸入測試口令。")
+                        a.locator("#crypto-secret").fill("incorrect-fixture")
+                        a.locator("#crypto-form button").click()
+                        expect(a.locator("#crypto-status")).to_contain_text("解密或驗證失敗")
+                        expect(result).to_have_value("")
                         action("decrypt", encrypted, secret)
                         expect(result).to_have_value(plain)
+                        expect(a.locator("#crypto-status")).to_have_text("密碼學操作完成")
+                    # Manually pasted malformed and authenticated-but-tampered CBC
+                    # data must produce visible local feedback, not a silent click.
+                    a.locator("#crypto-text").fill("{invalid")
+                    a.locator("#crypto-secret").fill(secret)
+                    a.locator("#crypto-form button").click()
+                    expect(a.locator("#crypto-status")).to_contain_text("密文格式")
+                    expect(result).to_have_value("")
+                    tampered = json.loads(encrypted)
+                    tag = tampered["mac_tag"]
+                    tampered["mac_tag"] = ("0" if tag[0] != "0" else "1") + tag[1:]
+                    a.locator("#crypto-text").fill(json.dumps(tampered))
+                    a.locator("#crypto-secret").fill(secret)
+                    a.locator("#crypto-form button").click()
+                    expect(a.locator("#crypto-status")).to_contain_text("解密或驗證失敗")
+                    expect(result).to_have_value("")
+                    action("decrypt", encrypted, secret)
+                    expect(result).to_have_value(plain)
                     for algo in ("sha256", "sha512"):
                         action("hash", plain, algo=algo)
                         expect(result).to_have_value(hashlib.new(algo, plain.encode()).hexdigest())
@@ -144,6 +172,8 @@ class ActualNonChatBrowser(unittest.TestCase):
                     expect(a.locator("#chat-form")).to_be_hidden()
                     expect(a.locator("#poll-start")).to_be_hidden()
                     expect(a.locator("#crypto-result")).to_have_value("")
+                    expect(a.locator("#crypto-text")).to_have_value("")
+                    expect(a.locator("#crypto-status")).to_have_text("")
 
                     old = a_ctx.cookies()
                     a.locator("#logout").click()

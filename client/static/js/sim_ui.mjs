@@ -19,6 +19,8 @@ let generation = 0;
 let receiving = false;
 let reconnectReason = "";
 let cryptoVersion = 0;
+let lastEncrypted = "";
+const cryptoStatus = text => { el("crypto-status").textContent = text; };
 const current = epoch => active && generation === epoch;
 
 function setAuthMode(mode) {
@@ -105,7 +107,7 @@ async function initialize(reason = "") {
   refreshControls();
 }
 
-async function run(operation, args, onSuccess) {
+async function run(operation, args, onSuccess, onError = () => {}) {
   if (!active || busy || !ready) return;
   const epoch = generation;
   busy = true;
@@ -115,6 +117,7 @@ async function run(operation, args, onSuccess) {
     const result = await api.invoke(operation, args);
     if (current(epoch)) onSuccess(result);
   } catch (err) {
+    if (current(epoch)) onError(err);
     showError(err, epoch, true);
   } finally {
     if (current(epoch)) {
@@ -247,7 +250,7 @@ function refreshCryptoFields() {
   el("crypto-text-label").textContent = action === "decrypt" ? "加密結果 JSON" : action === "base64_decode" ? "Base64 資料" : "文字";
   el("crypto-hint").textContent = {
     encrypt: "AES-GCM 預設，亦支援 CBC + HMAC。",
-    decrypt: "貼上先前產生的完整 JSON，使用原本口令。",
+    decrypt: "輸入完整加密 JSON（含 IV／驗證碼等欄位），並重新輸入原本口令。",
     hash: "SHA-256 或 SHA-512 摘要；不提供反向解碼。",
     base64_encode: "Base64 是編碼，不是加密。",
     base64_decode: "解碼 UTF-8 文字；Base64 不提供機密性。",
@@ -257,6 +260,8 @@ function refreshCryptoFields() {
 
 function clearCrypto() {
   cryptoVersion++;
+  lastEncrypted = "";
+  cryptoStatus("");
   el("crypto-form").reset();
   el("crypto-text").value = "";
   el("crypto-secret").value = "";
@@ -267,15 +272,26 @@ function clearCrypto() {
 
 el("crypto-action").addEventListener("change", () => {
   cryptoVersion++;
+  const carry = el("crypto-action").value === "decrypt" ? lastEncrypted : "";
+  lastEncrypted = "";
   el("crypto-secret").value = "";
-  el("crypto-text").value = "";
   el("crypto-result").value = "";
   refreshCryptoFields();
+  el("crypto-text").value = carry;
+  cryptoStatus(carry ? "已帶入完整密文；請重新輸入原本口令，再按執行。" : "");
 });
+// Native required-field validation prevents the submit event from firing.
+// Mirror it beside the form so that an invalid click is never silent.
+el("crypto-form").addEventListener("invalid", event => {
+  cryptoStatus(event.target.id === "crypto-secret" ? "請輸入測試口令。" :
+    el("crypto-action").value === "decrypt" ? "請輸入完整加密 JSON。" : "請輸入文字。");
+}, true);
 el("crypto-form").addEventListener("submit", event => {
   event.preventDefault();
   if (!active || !ready || busy || !authenticated) return;
   const action = el("crypto-action").value;
+  lastEncrypted = "";
+  cryptoStatus("處理中，請稍候");
   const plaintext = el("crypto-text").value;
   const password = el("crypto-secret").value;
   el("crypto-secret").value = "";
@@ -297,7 +313,15 @@ el("crypto-form").addEventListener("submit", event => {
 ` +
         Object.entries({uppercase:"大寫", lowercase:"小寫", length_8:"至少 8 字元", digit:"數字"})
           .map(([key, label]) => label + "：" + (result.details[key] ? "符合" : "未符合")).join("\n") : result.result;
+    if (action === "encrypt") lastEncrypted = el("crypto-result").value;
+    cryptoStatus("密碼學操作完成");
     status("密碼學操作完成");
+  }, err => {
+    if (version !== cryptoVersion || navigation.current() !== "password-tools") return;
+    const code = err?.code || "UI_ERROR";
+    cryptoStatus(code === "SIM_CRYPTO_DENIED" ? "解密或驗證失敗；請確認口令及資料。" :
+      code === "SIM_INPUT" ? (action === "decrypt" ? "密文格式或口令不符；請輸入完整加密 JSON。" : "輸入格式或長度不符。") :
+      "操作未完成：" + code);
   });
 });
 window.addEventListener("pagehide", () => {

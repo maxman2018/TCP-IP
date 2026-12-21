@@ -119,6 +119,27 @@
       ],
       "raw_logs": "EXPORTED_PRIVATE_EVID_CI_002",
       "manual_acceptance": "NOT_RUN_WINDOWS_GUI_FROZEN_MYSQL_CLEAN_MACHINE_ADMIN_PROVISION"
+    },
+    {
+      "id": "ACC-001-B",
+      "source_sha": "36d2e75a943a54ae64d27bc309a1f0246e89cdee",
+      "scope": "user_reported_windows_nonchat_candidate_manual",
+      "result": "PASS_LIMITED_WITH_FINDINGS",
+      "counts": {
+        "pass": 33,
+        "fail": 1,
+        "total": 34
+      },
+      "mysql": "8.4.13",
+      "findings": [
+        "C04_AES_CBC_DECRYPT_NO_RESPONSE",
+        "KB_CONTENT_TOO_SPARSE"
+      ],
+      "repository_evidence": [
+        "docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md"
+      ],
+      "raw_logs": "USER_CHAT_REPORT_REDACTED_SUMMARY_ONLY",
+      "manual_acceptance": "USER_REPORTED_NOT_INDEPENDENTLY_REPLAYED; ZIP_HASH_AND_CLEAN_MACHINE_NOT_RUN"
     }
   ],
   "archive": {

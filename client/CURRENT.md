@@ -40,3 +40,7 @@ PKG-003-B：Windows 前置策略已通過 R1，2 個 peer wheel 鎖產物獨立�
 - 真實 Chromium → HTTP → TCP/TLS → MySQL/SQLite 固定 `4fa6088aabf211c6ded21d67573a58cbddd598f1`，[CI 50719070801](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) **PASS_LIMITED_REAL_BROWSER**：實際 DOM 雙使用者、知識查詢/百科/字詞索引、GCM/CBC 加解密、SHA-256/512、Base64、規則檢查、密碼生成、登出及 Cookie replay 拒絕、聊天室停用，1/1。完整 664 Python、22 JS；[Preview E2E 50719070817](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) 40/40，5/5 CI jobs。兩固定 SHA 之間僅 E2E 測試與 LOG 差異，不變更 Runtime。
 - 已保存候選 Windows ZIP 於私有檔案空間；[收據](docs/nonchat-pkg003-receipt.json)，[操作指南](../docs/WORKBENCH_OPERATOR.md)，[Windows 人工清單](../docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。外部 MySQL 必須先由管理員建立及啟動。EVID-CI-002 封存 10 次選定 CI、16 份 job 日誌（含 4 失敗）與 2 原始 ZIP，見 [證據中心](../docs/evidence/README.md)。
 - 下一步 ACC-001-B：使用者 Windows 凍結版實機、老師電腦（含 MySQL 實際初始化），依人工清單回傳結果。SEC-PUB-001、完整 Git 備份、Type3 及正式發布未完成。未變更 main/dev/frontend/共同協定。
+
+## ACC-001-B / BUG-001（2026-12-21）
+
+使用者 Windows 上固定候選 36d2e75a943a54ae64d27bc309a1f0246e89cdee 實際啟動 MySQL 8.4.13／TCP/TLS／HTTP，人工 33/34 PASS，C04 CBC 解密無反應，知識庫內容偏少；[完整回報及限制](../docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。本輪 UI 候選：切換 AES 解密帶入同次完整加密 JSON、清除口令並要求重新輸入、工具內顯示 required/失敗/成功回饋；保留服務端驗證、離頁清除，不改後端同學程式。舊版失敗證據保留；CI、重封裝及 Windows C04 複驗未完成。下一步 KB 內容、部署精靈、聊天室（等待交接）。

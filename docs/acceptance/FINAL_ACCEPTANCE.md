@@ -19,4 +19,4 @@
 
 結論：NOT_RUN / NOT_RELEASED。失敗須保留原始結果與後續修正，不得覆寫。
 
-非聊天室候選已有 Linux 真實 Chromium/MySQL 與 Windows frozen assets CI 限定驗收，固定來源與證據見 [現行狀態](../../client/CURRENT.md)。正式 Windows W01-W10 [人工清單](NONCHAT_WINDOWS_CHECKLIST.md) 仍 NOT_RUN；不更新上表正式門檻，不宣稱 Type3 整合或已發布。
+非聊天室候選已有 Linux 真實 Chromium/MySQL 與 Windows frozen assets CI 限定驗收，固定來源與證據見 [現行狀態](../../client/CURRENT.md)。正式 Windows W01-W10 [人工清單](NONCHAT_WINDOWS_CHECKLIST.md) 已有使用者回報 33/34 PASS（C04 FAIL），W01/W02/W08 限定、W10 NOT_RUN；不更新上表正式門檻，不宣稱 Type3 整合或已發布。
