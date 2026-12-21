@@ -8,8 +8,32 @@ from threading import Event, Thread
 
 from server.deployment import CI_DB, DeploymentError, RuntimeDatabase
 from .nonchat_runtime import LaunchSettings, RuntimeFailure, run_service
+from .managed_launcher import run_managed
+from .managed_mysql import default_runtime, MANIFEST
 
 LABELS = {
+    "MANAGED_VERIFY": "核對內建 MySQL 執行環境",
+    "MANAGED_INITIALIZE": "首次配置資料庫，請稍候",
+    "MANAGED_DB_START": "啟動本機專用 MySQL 並驗證權限",
+    "MANAGED_DB_READY": "內建 MySQL 已就緒",
+    "MANAGED_DB_STOP": "正在安全停止內建 MySQL",
+    "MANAGED_STOPPED": "服務與內建 MySQL 已停止；資料保留",
+    "MANAGED_RUNTIME_MISSING": "內建 MySQL 執行環境缺少；請使用完整部署包",
+    "MANAGED_RUNTIME_INTEGRITY": "內建 MySQL 執行環境完整性不符；請重新準備",
+    "MANAGED_WINDOWS_REQUIRED": "內建 MySQL 模式限 Windows",
+    "MANAGED_PATH_UNSAFE": "資料或執行環境路徑不安全",
+    "MANAGED_ALREADY_RUNNING": "另一個 Launcher 正管理此資料庫",
+    "MANAGED_PARTIAL": "先前配置未完成或資料不符；已保留原資料，請交由技術組員檢查",
+    "MANAGED_CREDENTIALS": "無法解開目前 Windows 帳號的資料庫設定",
+    "MANAGED_PROCESS_CONTAINMENT": "無法安全管理 MySQL 程序",
+    "MANAGED_INITIALIZE_TIMEOUT": "MySQL 初始化逾時；原資料保留",
+    "MANAGED_INITIALIZE_FAILED": "MySQL 初始化失敗；請檢查執行環境",
+    "MANAGED_SCHEMA_SOURCE": "內建資料表契約不符",
+    "MANAGED_START_FAILED": "內建 MySQL 啟動失敗",
+    "MANAGED_READY_TIMEOUT": "內建 MySQL 未通過資料庫或權限驗證",
+    "MANAGED_IDENTITY": "MySQL 實例身分或管理帳號權限不符",
+    "MANAGED_FORCED_STOP": "MySQL 未能正常關閉；已終止本次擁有的程序，資料保留",
+    "MANAGED_CLEANUP_INCOMPLETE": "MySQL 程序回收未確認；請勿再次啟動",
     "PREPARE": "準備 SQLite 知識庫與臨時資料",
     "DATABASE_TCP": "檢查 MySQL 權限並啟動 TCP/TLS",
     "HTTP": "啟動本機 HTTP 並檢查回應",
@@ -82,7 +106,7 @@ def show_gui():
 
     root = tk.Tk()
     root.title("TCP/IP Workbench｜本機整合")
-    root.minsize(570, 450)
+    root.minsize(620, 510)
     root.columnconfigure(0, weight=1)
     body = ttk.Frame(root, padding=20)
     body.grid(sticky="nsew")
@@ -93,39 +117,49 @@ def show_gui():
               "knowledge": tk.StringVar()}
     ttk.Label(body, text="TCP/IP Workbench", font=("TkDefaultFont", 16, "bold")).grid(
         row=0, column=0, columnspan=3, sticky="w")
-    ttk.Label(body, text="本機真實 Server／MySQL · Type 1、2、4；可選聊天室候選").grid(
+    ttk.Label(body, text="本機 TCP/TLS、MySQL、SQLite · 四大功能").grid(
         row=1, column=0, columnspan=3, sticky="w", pady=(2, 16))
+    available = (default_runtime() / MANIFEST).is_file()
+    db_mode = tk.StringVar(value="managed" if available else "external")
+    modes = ttk.Frame(body)
+    modes.grid(row=2, column=0, columnspan=3, sticky="w", pady=(0, 8))
+    managed_radio = ttk.Radiobutton(modes, text="內建 MySQL（一鍵配置）", value="managed",
+                                    variable=db_mode, command=lambda: mode_changed())
+    external_radio = ttk.Radiobutton(modes, text="外部 MySQL（進階）", value="external",
+                                     variable=db_mode, command=lambda: mode_changed())
+    managed_radio.pack(side="left", padx=(0, 15))
+    external_radio.pack(side="left")
     entries = []
     for row, (key, label) in enumerate((("database", "MySQL 資料庫"), ("user", "MySQL 應用帳號"),
                                         ("password", "MySQL 應用密碼"), ("db_port", "MySQL 連接埠"),
-                                        ("knowledge", "SQLite 知識庫（選用）")), start=2):
+                                        ("knowledge", "SQLite 知識庫（選用）")), start=3):
         ttk.Label(body, text=label).grid(row=row, column=0, sticky="w", pady=4)
         entry = ttk.Entry(body, textvariable=fields[key], show="*" if key == "password" else "")
         entry.grid(row=row, column=1, sticky="ew", pady=4, padx=(10, 0))
-        entries.append(entry)
+        entries.append((key, entry))
     def browse():
         path = filedialog.askopenfilename(title="選擇現有的唯讀知識庫",
                                          filetypes=[("SQLite snapshot", "*.sqlite3")])
         if path:
             fields["knowledge"].set(path)
     pick = ttk.Button(body, text="選擇", command=browse)
-    pick.grid(row=6, column=2, padx=(6, 0))
+    pick.grid(row=7, column=2, padx=(6, 0))
 
     ttk.Label(body, text="MySQL 固定使用 127.0.0.1。空白知識庫路徑使用內建資料。").grid(
-        row=7, column=0, columnspan=3, sticky="w", pady=(3, 12))
-    chat_enabled = tk.BooleanVar(value=False)
+        row=8, column=0, columnspan=3, sticky="w", pady=(3, 12))
+    chat_enabled = tk.BooleanVar(value=available)
     chat_toggle = ttk.Checkbutton(body, text="啟用 Type 3 聊天室（整合候選）", variable=chat_enabled)
-    chat_toggle.grid(row=13, column=0, columnspan=3, sticky="w", pady=(10, 0))
+    chat_toggle.grid(row=14, column=0, columnspan=3, sticky="w", pady=(10, 0))
     status = tk.StringVar(value="尚未啟動")
-    detail = tk.StringVar(value="請先由管理員建立最小權限資料庫；不會儲存密碼。")
+    detail = tk.StringVar(value="")
     url = tk.StringVar(value="")
-    ttk.Separator(body).grid(row=8, column=0, columnspan=3, sticky="ew", pady=(0, 10))
+    ttk.Separator(body).grid(row=9, column=0, columnspan=3, sticky="ew", pady=(0, 10))
     ttk.Label(body, textvariable=status, font=("TkDefaultFont", 12, "bold"), wraplength=500).grid(
-        row=9, column=0, columnspan=3, sticky="w")
-    ttk.Label(body, textvariable=detail, wraplength=500).grid(row=10, column=0, columnspan=3, sticky="w", pady=5)
-    ttk.Entry(body, textvariable=url, state="readonly").grid(row=11, column=0, columnspan=3, sticky="ew", pady=6)
+        row=10, column=0, columnspan=3, sticky="w")
+    ttk.Label(body, textvariable=detail, wraplength=500).grid(row=11, column=0, columnspan=3, sticky="w", pady=5)
+    ttk.Entry(body, textvariable=url, state="readonly").grid(row=12, column=0, columnspan=3, sticky="ew", pady=6)
     actions = ttk.Frame(body)
-    actions.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(5, 0))
+    actions.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(5, 0))
     events = Queue()
     worker = None
     stop = None
@@ -133,8 +167,11 @@ def show_gui():
     blocked = False
 
     def activate(active):
-        for entry in entries:
-            entry.configure(state="disabled" if active else "normal")
+        for key, entry in entries:
+            disabled = active or db_mode.get() == "managed" and key != "knowledge"
+            entry.configure(state="disabled" if disabled else "normal")
+        for radio in (managed_radio, external_radio):
+            radio.configure(state="disabled" if active else "normal")
         pick.configure(state="disabled" if active else "normal")
         chat_toggle.configure(state="disabled" if active else "normal")
         start.configure(state="disabled" if active or blocked or closing else "normal")
@@ -143,16 +180,30 @@ def show_gui():
             open_button.configure(state="disabled")
             copy_button.configure(state="disabled")
 
+    def mode_changed():
+        managed = db_mode.get() == "managed"
+        if managed:
+            chat_enabled.set(True)
+            detail.set("首次啟動自動建立獨立資料庫，不修改既有 MySQL。" if available else
+                       "此包尚未含已驗證的 MySQL runtime；請由技術組員準備完整包。")
+        else:
+            detail.set("使用既有 MySQL；請輸入原有應用帳號設定。不儲存外部密碼。")
+        start.configure(text="一鍵啟動（含配置）" if managed else "啟動服務")
+        activate(False)
+
     def launch():
         nonlocal worker, stop
         if blocked or worker is not None and worker.is_alive():
             return
         try:
-            db = RuntimeDatabase(fields["database"].get(), fields["user"].get(),
-                                 fields["password"].get(), int(fields["db_port"].get()))
+            managed = db_mode.get() == "managed"
             selected = fields["knowledge"].get()
-            settings = LaunchSettings(db, Path(selected) if selected else None,
-                                      chat_enabled=chat_enabled.get())
+            knowledge = Path(selected) if selected else None
+            use_chat = chat_enabled.get()
+            if not managed:
+                db = RuntimeDatabase(fields["database"].get(), fields["user"].get(),
+                                     fields["password"].get(), int(fields["db_port"].get()))
+                settings = LaunchSettings(db, knowledge, chat_enabled=use_chat)
         except (DeploymentError, RuntimeFailure, ValueError) as exc:
             code = str(exc) if isinstance(exc, (DeploymentError, RuntimeFailure)) else "DB_CONFIG_INVALID"
             status.set(LABELS.get(code, LABELS["DB_CONFIG_INVALID"]))
@@ -163,7 +214,11 @@ def show_gui():
         detail.set("請稍候；不會連線至公開網路，也不會自動切換 Preview。")
         activate(True)
         stop = Event()
-        worker = Thread(target=run_service, args=(settings, stop, events.put), name="nonchat-launch-owner")
+        if managed:
+            worker = Thread(target=run_managed, args=(knowledge, use_chat, stop, events.put),
+                            name="managed-launch-owner")
+        else:
+            worker = Thread(target=run_service, args=(settings, stop, events.put), name="nonchat-launch-owner")
         worker.start()
 
     def stop_now():
@@ -194,6 +249,9 @@ def show_gui():
     copy_button = ttk.Button(actions, text="複製網址", command=copy_url, state="disabled")
     for button in (start, stop_button, open_button, copy_button):
         button.pack(side="left", padx=(0, 6))
+    mode_changed()
+    # mode_changed does not overwrite a future explicit choice of chat mode.
+
 
     def poll():
         nonlocal worker, blocked
@@ -208,7 +266,13 @@ def show_gui():
                 detail.set(f"TCP {event.tcp_port}；HTTP {event.http_port}。MySQL 啟動檢查與 TLS/HTTP 探測通過。")
                 open_button.configure(state="normal")
                 copy_button.configure(state="normal")
-            elif event.code not in {"PREPARE", "DATABASE_TCP", "HTTP"}:
+            elif event.code in {"MANAGED_STOPPED", "STOPPED"}:
+                url.set("")
+                open_button.configure(state="disabled")
+                copy_button.configure(state="disabled")
+                detail.set("資料庫資料已保留；可再次啟動。")
+            elif event.code not in {"PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_VERIFY",
+                                    "MANAGED_INITIALIZE", "MANAGED_DB_START", "MANAGED_DB_READY"}:
                 url.set("")
                 open_button.configure(state="disabled")
                 copy_button.configure(state="disabled")
@@ -248,6 +312,7 @@ def main(argv=None):
     mode.add_argument("--check-only", action="store_true",
                       help="explicitly use TCPIP_DB_* env; start and stop actual services")
     mode.add_argument("--check-assets", action="store_true", help="offline package smoke, no DB connection")
+    mode.add_argument("--check-managed", action="store_true", help="explicit managed DB and complete service start/stop")
     parser.add_argument("--disposable-ci", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.disposable_ci and (not args.check_only or os.environ.get("TCPIP_TEST_MYSQL") != "1"
@@ -262,6 +327,8 @@ def main(argv=None):
         except Exception:
             _console("ASSET_CHECK_FAILED")
             return 4
+    if args.check_managed:
+        return run_managed(None, True, Event(), lambda event: _console(event.code), check_only=True)
     if args.check_only:
         try:
             settings = LaunchSettings(RuntimeDatabase.from_env())

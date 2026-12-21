@@ -910,3 +910,13 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ### INT-002-A CI 驗收更新（2026-12-21）
 
 固定 Runtime `75df8f1b1c7b141f35bb0dc20957c377f09ad057` 三 CI workflow、六 jobs 全部 SUCCESS；675 Python、23 JS、2/2 真實後端 Chromium、40 Preview 瀏覽器案例，Windows 候選凍結資產通過。封裝與 6 job 日誌已獨立核對、私有保存。狀態 PASS_LIMITED_CI / WINDOWS_USER_RETEST_PENDING；Windows GUI／凍結 MySQL／老師電腦尚未執行，未合併 main 或正式發布。詳見 [CHAT_INTEGRATION.md](CHAT_INTEGRATION.md)。
+
+
+### ACC-002｜INT-002-A Windows 使用者驗收（2026-12-21）
+
+固定受測 `75df8f1b1c7b141f35bb0dc20957c377f09ad057`；使用者明確回報 E01–E12 全部 PASS：Launcher/兩帳號登入加入、雙向中文/Emoji 推播、在線名單、切換知識/密碼工具、獨立離開/登出、F5 重入、重啟會員持久化及非聊天室備援。狀態 **PASS_LIMITED_USER_ACCEPTANCE**（使用者回報，非獨立自動化觀察；舊證據不覆寫）。教師／同學另一台乾淨 Windows 仍待驗。
+
+
+### DEP-002｜一鍵資料庫配置候選（2026-12-21）
+
+依使用者要求開始 Launcher 自主管理 MySQL，而非要求非技術人員執行 SQL；詳見 [MANAGED_MYSQL.md](MANAGED_MYSQL.md)。新模組採官方 ZIP 簽章與完整檔案雜湊驗證、專用資料目錄、DPAPI、最小權限、實例核對、Job Object 回收，原有外部模式與 server/peer/schema 保持不變。14 個跨平台候選測試 PASS、2 原生 Windows 測試本機跳過；23 JS PASS。另有部分 checkout 完整 discovery 缺歷史檔與套件，CI 待驗。標準包不含 MySQL vendor binary；真正離線散布、VC++ 前置套件與乾淨機器驗收尚未完成。

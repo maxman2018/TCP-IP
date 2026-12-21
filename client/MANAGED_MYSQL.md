@@ -1,0 +1,37 @@
+# DEP-002 — Launcher managed MySQL candidate
+
+2026-12-21 · base `c8a3dcef470e432a84bf7f1a41c95bb25063243b`; original full runtime `75df8f1b1c7b141f35bb0dc20957c377f09ad057`. E01–E12 all PASS per user's Windows manual report (not an independently observed run). Managed deployment is a new candidate; do not transfer the earlier PASS to it.
+
+## Scope
+
+- Windows x64 only, portable MySQL Community 8.4.13.1 ZIP, no system service, no installer or administrator shell. Technical preparation verifies the official ZIP, published MD5, detached GPG signature and pinned full signer fingerprint, then records SHA-256 for every staged file. Launcher verifies the complete staged directory before executing it. The manifest is an integrity receipt, not independently signed application authenticity. Never stage unverified executables.
+- Launcher looks for `runtime/mysql/mysql-runtime.json` beside EXE. If staged runtime exists, selects built-in mode and enables chat by default; otherwise defaults to explicit external mode (does not silently fall back on managed failure). Ordinary user needs no SQL, admin password, Python or command line once the verified runtime is prepared.
+- Data is per Windows user under `%LOCALAPPDATA%/TCPIP-Workbench/managed-mysql-v1`, not in the program folder; external MySQL and data are not accessed or migrated. A byte-range file lock prevents competing owners. Fresh setup uses secure `--initialize`; the one-time startup init-file resets the root password, applies the same peer schema, creates the app account with SELECT/INSERT and a distinct local SHUTDOWN-only account. Random credentials are protected by user-scope Windows DPAPI; no credentials on command line, environment, browser or GUI logs. The init SQL file is temporarily plaintext inside the user's profile, removed after successful startup or normal failure; a crash can leave it until the next owner removes it. Root is not used in service runtime.
+- Server starts explicitly on 127.0.0.1 on a dynamically selected port. X protocol, named pipe, shared memory, local infile, general/slow query log and binlog disabled; raw MySQL process output suppressed. Port selection is best effort; bind failure fails closed. Startup verifies instance UUID, data directory, shutdown account grants and existing app schema/grants before HTTP/TCP services. Job Object owns only launched child processes; on normal exit shutdown uses the instance identity and restricted account. Forced termination is explicitly reported; no global taskkill or service manipulation. Recovery never deletes database files or automatically reinitializes a partial instance.
+- DPAPI cannot be decrypted by a different Windows user merely by copying data; moving/upgrading the database is a separate task. A failed/partial setup is retained and blocked for technical review rather than automatically overwriting anything.
+
+## Preparation (technical group; not ordinary testers)
+
+The release currently does **not** include or redistribute Oracle's MySQL ZIP, source distribution or VC++ runtime. Technical preparation takes the vendor's ZIP, detached signature and verified public key; see official references below. With GnuPG available, run the following from repository source using the actual verified inputs:
+
+```
+python -m client.qa.managed_mysql_stage --archive mysql-8.4.13.1-winx64.zip --signature mysql-8.4.13.1-winx64.zip.asc --key mysql-signing-key.gpg --output <Workbench>/runtime/mysql
+```
+
+The output directory must not exist; parent runtime directory must exist. No unverified bypass. This is a staging tool for maintainers, not an end-user requirement. When distributing a fully offline combined package, separately resolve source/license obligations, package integrity, VC++ 2019 prerequisite and clean-machine testing. Do not call the base EXE alone a standalone package.
+
+## Tests and evidence
+
+- Portable state/SQL/manifest/archive/coordination/entry tests: 14 PASS; 2 native Windows cases explicitly skipped locally. JS 23 PASS. Local partial checkout full discovery cannot complete (missing historical modules and dependencies); authoritative full suite in GitHub CI.
+- Windows CI added: official ZIP GPG admission, real Windows managed MySQL source tests (first setup, both accounts, Type 2/3/4, restart persistence, exclusive owner, foreign listener collision, cancellation), then frozen EXE startup twice under disposable LocalAppData in foreign cwd. Vendor runtime is not uploaded. Existing external-only package artifact remains separate and backwards-compatible.
+- P0 gates: actual Windows runner results, clean Windows on a second PC without installed MySQL, VC++ prerequisite admission and release/license review. Until these pass, use INT-002-A for reliable demonstration or a technically staged candidate explicitly labeled as such.
+
+Official references (checked 2026-12-21):
+- https://dev.mysql.com/doc/refman/8.4/en/windows-choosing-package.html
+- https://dev.mysql.com/doc/refman/8.4/en/data-directory-initialization.html
+- https://dev.mysql.com/doc/refman/8.4/en/resetting-permissions.html
+- https://dev.mysql.com/doc/refman/8.4/en/windows-installation.html
+- https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html
+- https://dev.mysql.com/downloads/mysql/8.4.html?os=3
+- https://www.mysql.com/products/community/ and https://www.mysql.com/about/legal/licensing/oem/
+- https://pyinstaller.org/en/latest/common-issues-and-pitfalls.html

@@ -14,7 +14,7 @@ def execute(args):
             except Exception:
                 pass
         return 4
-    if args not in ([], ["--check-assets"], ["--check-only"], ["--check-only", "--disposable-ci"]):
+    if args not in ([], ["--check-assets"], ["--check-only"], ["--check-only", "--disposable-ci"], ["--check-managed"]):
         return 2
     from client.nonchat_launcher import main
     return main(args)

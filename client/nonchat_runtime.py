@@ -214,7 +214,7 @@ def _http_server(gateway, knowledge, port):
         raise RuntimeFailure("HTTP_START_FAILED") from None
 
 
-def run_service(settings, stop, emit, *, check_only=False, disposable_ci=False):
+def run_service(settings, stop, emit, *, check_only=False, disposable_ci=False, database_alive=None):
     """One run, one owned resource set; fixed events, no credentials or raw exception text."""
     if disposable_ci and settings.database.database != CI_DB:
         emit(LaunchEvent("DB_CONFIG_INVALID"))
@@ -264,7 +264,8 @@ def run_service(settings, stop, emit, *, check_only=False, disposable_ci=False):
                 emit(LaunchEvent("READY", tcp_port, http.server_port))
                 if not check_only:
                     while not stop.wait(PROBE_INTERVAL):
-                        if (backend.done.is_set() or http_failed.is_set() or not worker.is_alive()
+                        if (database_alive is not None and not database_alive()
+                                or backend.done.is_set() or http_failed.is_set() or not worker.is_alive()
                                 or not http_probe(http.server_port) or not tls_probe(tcp_port, ca)):
                             raise RuntimeFailure("LIVE_PROBE_FAILED")
                 code = "STOPPED"

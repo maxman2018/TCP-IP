@@ -51,3 +51,13 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## INT-002-A CI 限定驗收（2026-12-21）
 
 固定受測 SHA `75df8f1b1c7b141f35bb0dc20957c377f09ad057`，**PASS_LIMITED_CI / WINDOWS_USER_RETEST_PENDING**。三 workflow、六 jobs 全部 SUCCESS：[真實 MySQL/HTTP/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122897)（675 Python、23 JS，真實後端 Chromium 2/2，含雙帳號 Type3）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122926)（4 jobs、40 瀏覽器案例）；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122862)（PASS_LIMITED_FROZEN_ASSETS）。原 main、dev/frontend、同學 ChatRoom blob 均核對不變；原非聊天室回歸通過。Windows artifact 17415366691 外層 SHA-256 `8ec451a5151c7bc049f2b1d7e7ec4cc990e5c36e581e241903fe172c9a4982b4` 已獨立下載核對。內層 `TCPIP-Workbench-INT002A-windows-x64.zip` 21,519,638 bytes，SHA-256 `dbf5522ea4e5027c56a5e5462c0f56a8f73507f14dd914b9e527927c4804cb87`，1122 檔 CRC 與 17 個資產 SHA-256 通過，UI 與提交原始碼換行正規化後一致；EXE 內 PYZ TOC 確認含 client.full_gateway、client.multiplexed_transport、server.chat_integration、server.cogs.chat.chatroom。收據 scope 沿用舊 nonchat_real_backend_candidate 命名，未表示正式全功能封裝驗收；預設非聊天室模式，完整模式選用。未簽章、不內建 MySQL；Windows GUI、真實凍結 MySQL、老師／乾淨機器待驗。私有保存 6 個 API 解碼 job logs、封裝收據、manifest：`TCPIP-EVID-INT002A-20261221.zip` SHA-256 `03bec804180b6645dd2dd907334fac2b210ba79248c9abb9b29d59c09c4b8c17`；非原始 runner log archive。
+
+
+### ACC-002｜INT-002-A Windows 使用者驗收（2026-12-21）
+
+固定受測 `75df8f1b1c7b141f35bb0dc20957c377f09ad057`；使用者明確回報 E01–E12 全部 PASS：Launcher/兩帳號登入加入、雙向中文/Emoji 推播、在線名單、切換知識/密碼工具、獨立離開/登出、F5 重入、重啟會員持久化及非聊天室備援。狀態 **PASS_LIMITED_USER_ACCEPTANCE**（使用者回報，非獨立自動化觀察；舊證據不覆寫）。教師／同學另一台乾淨 Windows 仍待驗。
+
+
+### DEP-002｜一鍵資料庫配置候選（2026-12-21）
+
+依使用者要求開始 Launcher 自主管理 MySQL，而非要求非技術人員執行 SQL；詳見 [MANAGED_MYSQL.md](../../client/MANAGED_MYSQL.md)。新模組採官方 ZIP 簽章與完整檔案雜湊驗證、專用資料目錄、DPAPI、最小權限、實例核對、Job Object 回收，原有外部模式與 server/peer/schema 保持不變。14 個跨平台候選測試 PASS、2 原生 Windows 測試本機跳過；23 JS PASS。另有部分 checkout 完整 discovery 缺歷史檔與套件，CI 待驗。標準包不含 MySQL vendor binary；真正離線散布、VC++ 前置套件與乾淨機器驗收尚未完成。

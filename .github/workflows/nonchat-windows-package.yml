@@ -4,6 +4,9 @@ on:
     branches: [dev/integration-nonchat]
     paths:
       - 'client/nonchat_*.py'
+      - 'client/managed_*.py'
+      - 'client/qa/managed_mysql_stage.py'
+      - 'client/tests/test_managed_mysql*.py'
       - 'client/full_gateway.py'
       - 'client/multiplexed_transport.py'
       - 'client/chat_protocol.py'
@@ -27,7 +30,7 @@ permissions:
 jobs:
   package:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -74,3 +77,72 @@ jobs:
           path: ${{ runner.temp }}/tcpip-nonchat-package/
           retention-days: 14
           if-no-files-found: error
+
+      # Official runtime is downloaded and signature-checked only on the disposable
+      # runner. Do not redistribute it or change the external-MySQL artifact.
+      - name: Verify and stage official MySQL runtime for managed acceptance
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        timeout-minutes: 12
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Stage = Join-Path $env:RUNNER_TEMP 'mysql-managed-ci'
+          New-Item -ItemType Directory -Path $Stage | Out-Null
+          $Archive = Join-Path $Stage 'mysql-8.4.13.1-winx64.zip'
+          $Sig = "$Archive.asc"
+          $GpgHome = Join-Path $Stage 'gnupg'
+          New-Item -ItemType Directory -Path $GpgHome | Out-Null
+          $Key = Join-Path $Stage 'mysql-signing-key.gpg'
+          $Fingerprint = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+          curl.exe --fail --location --retry 2 --max-time 300 --output $Archive 'https://dev.mysql.com/get/Downloads/MySQL-8.4/mysql-8.4.13.1-winx64.zip'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          curl.exe --fail --location --retry 2 --max-time 60 --output $Sig 'https://dev.mysql.com/downloads/gpg/?file=mysql-8.4.13.1-winx64.zip&p=23'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gpg --homedir $GpgHome --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys $Fingerprint
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gpg --homedir $GpgHome --batch --output $Key --export $Fingerprint
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $Runtime = Join-Path $Stage 'mysql'
+          python -m client.qa.managed_mysql_stage --archive $Archive --signature $Sig --key $Key --output $Runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "TCPIP_MANAGED_MYSQL_TEST_RUNTIME=$Runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Real Windows managed MySQL lifecycle and all-Type integration
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --only-binary=:all: --require-hashes -r client/locks/d3-crypto-r1/windows/test.lock -r client/locks/nonchat-peer/windows-x64/peer.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path (Join-Path $env:TCPIP_MANAGED_MYSQL_TEST_RUNTIME 'mysql-runtime.json'))) { exit 2 }
+          python -m unittest discover -s client/tests -p 'test_managed_mysql*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real frozen managed startup and restart (private disposable profile)
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Frozen = Join-Path $env:RUNNER_TEMP 'managed-frozen'
+          $Bundle = Join-Path $Frozen 'TCPIP-Workbench'
+          $Package = Join-Path $env:RUNNER_TEMP 'tcpip-nonchat-package/TCPIP-Workbench-windows-x64.zip'
+          Expand-Archive -LiteralPath $Package -DestinationPath $Frozen
+          $RuntimeParent = Join-Path $Bundle 'runtime'
+          New-Item -ItemType Directory -Path $RuntimeParent | Out-Null
+          Copy-Item -LiteralPath $env:TCPIP_MANAGED_MYSQL_TEST_RUNTIME -Destination (Join-Path $RuntimeParent 'mysql') -Recurse
+          $Profile = Join-Path $Frozen 'disposable-profile'
+          New-Item -ItemType Directory -Path $Profile | Out-Null
+          $env:LOCALAPPDATA = $Profile
+          $Exe = Join-Path $Bundle 'TCPIP-Workbench.exe'
+          $Cwd = Join-Path $Frozen 'foreign cwd'
+          New-Item -ItemType Directory -Path $Cwd | Out-Null
+          foreach ($Round in 1..2) {
+            $Process = Start-Process -FilePath $Exe -ArgumentList '--check-managed' -WorkingDirectory $Cwd -Wait -PassThru
+            Write-Output "MANAGED_FROZEN_EXIT $Round $($Process.ExitCode)"
+            if ($Process.ExitCode -ne 0) { exit $Process.ExitCode }
+          }
+          $State = Join-Path $Profile 'TCPIP-Workbench/managed-mysql-v1'
+          if (-not (Test-Path (Join-Path $State 'credentials.dpapi'))) { exit 3 }
+          if ((Test-Path (Join-Path $State 'setup.pending')) -or (Test-Path (Join-Path $State 'bootstrap.sql'))) { exit 4 }
