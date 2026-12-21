@@ -98,3 +98,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 - DEP-002-A-R3: R2 native diagnostic confirmed ASCII MySQL init PASS, Unicode init FAIL. Added verified Windows short-name compatibility and pre-initialization safe refusal if no alias; 16 local PASS / 3 native SKIP. Native full lifecycle still gated.
 
 - DEP-002-A-R4: R3 native 18/19 PASS (Unicode alias lifecycle PASS; first setup/Type1–4/first stop reached in remaining test). Foreign occupied-port assertion failed; R4 preflight rejects known occupied ports before spawn/connect and tests original listener remains available. 17 local PASS / 3 native SKIP.
+
+- DEP-002-A-R4 `0b1b1d34fb612a1809ef965965d6dd0864b7ea18`: **PASS_LIMITED_NATIVE_CI**; Windows target 20/20, real Unicode alias lifecycle, frozen startup/restart 2/2 exit zero; peer CI and four-browser E2E SUCCESS. Vendor staging verified; standard artifact excludes MySQL. Offline release, VC++ prerequisite and clean-machine manual acceptance not completed. See MANAGED_MYSQL.md for fixed logs and limits.
