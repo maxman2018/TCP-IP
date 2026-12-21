@@ -25,6 +25,8 @@ class PackagePolicyTests(unittest.TestCase):
             root = Path(directory)
             manifest = self.fixture(root)
             verify_assets(root, manifest)
+            (root / "alias").mkdir()
+            verify_assets(root / "alias" / "..", manifest)
             (root / "server/schema.sql").write_bytes(b"tampered")
             with self.assertRaisesRegex(ValueError, "asset drift"):
                 verify_assets(root, manifest)

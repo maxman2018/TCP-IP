@@ -859,3 +859,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜DEP-001 / PKG-002 限定結案、PKG-003-A
 - 固定 131b5e84ab77047dbd06bd2226b8a98fd663a39f；CI 50717372966 真實 MySQL、HTTP/TLS、服務啟停及重啟資料保存：peer 4/4、部署 7/7、launcher 5/5，完整 Python 660/660、JS 22/22；Preview E2E 50717373816 四環境 40/40，5/5 jobs。管理員實際 provisioning、Windows GUI 與正式實機尚未驗收。進入封裝鎖候選：aiomysql 0.3.2 與 PyMySQL 1.2.4（兩次真實 MySQL CI 已安裝版本）、單獨 Windows workflow、資產驗證、operator 指南；未完成凍結 build。
+
+## 2026-12-21｜PKG-003-A-R1
+- Windows CI 50718102866 在封裝政策測試中合法資產被判為 missing asset；尚未下載 peer wheels。推定是 Windows 暫存路徑別名與 canonical 路徑比對差異，修正可信封裝根目錄正規化，保留資產相對路徑、symlink 與 SHA-256 檢查；新增含 .. 根別名回歸。本機 3/3 PASS，待 Windows 複驗。保留失敗紀錄。

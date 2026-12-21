@@ -1,6 +1,7 @@
 """PKG-003: frozen integration bundle integrity, not a signature or DB readiness."""
 import hashlib
 from importlib import metadata
+from pathlib import Path
 import re
 
 from security_transport.strict_json import parse_json
@@ -34,12 +35,23 @@ def validate_manifest(data):
     return data
 
 
+def canonical_root(root):
+    # Windows TEMP can use an 8.3 alias; compare canonical paths without
+    # accepting symlink assets or escaping the trusted bundle directory.
+    root = Path(root)
+    if root.is_symlink():
+        raise ValueError("linked bundle root")
+    return root.resolve(strict=True)
+
+
 def read_manifest(root):
+    root = canonical_root(root)
     return validate_manifest(parse_json(_read_asset(root, MANIFEST, MAX_MANIFEST),
                                         max_bytes=MAX_MANIFEST, max_depth=8, max_number_chars=16))
 
 
 def verify_assets(root, manifest):
+    root = canonical_root(root)
     validate_manifest(manifest)
     for name, expected in manifest["assets"].items():
         if hashlib.sha256(_read_asset(root, name, MAX_ASSET)).hexdigest() != expected:
