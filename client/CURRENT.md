@@ -102,3 +102,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 - DEP-002-A-R4 `0b1b1d34fb612a1809ef965965d6dd0864b7ea18`: **PASS_LIMITED_NATIVE_CI**; Windows target 20/20, real Unicode alias lifecycle, frozen startup/restart 2/2 exit zero; peer CI and four-browser E2E SUCCESS. Vendor staging verified; standard artifact excludes MySQL. Offline release, VC++ prerequisite and clean-machine manual acceptance not completed. See MANAGED_MYSQL.md for fixed logs and limits.
 
 - DEP-002-B candidate: user-approved direct MySQL official acquisition or offline ZIP import, pinned R4 archive trust anchor, first-run VC++ loader probe and official download entry, updated operator guide. 29 local PASS / 3 Windows-only SKIP; actual Windows/EXE/regression and explicitly gated application-only prerelease pending. No full offline vendor redistribution or clean-PC claim.
+
+- DEP-002-B R1: initial Windows 32/32, frozen import+restart both 0 and frontend E2E PASS; ADR-001 peer failure correctly blocked release. Shared ZIP code moved into production module, local 29 PASS / 3 Windows SKIP and changed-module ADR-001 check PASS. New exact-commit CI/release queued.

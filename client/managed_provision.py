@@ -21,7 +21,7 @@ from zipfile import ZipFile
 from .managed_mysql import (ManagedError, ManagedMySQL, MANIFEST, VERSION,
                             _plain, _cancel, default_state, verify_runtime,
                             child_environment, mysql_path)
-from .qa.managed_mysql_stage import ARCHIVE, archive_entries, extract_archive, write_manifest
+from .managed_archive import ARCHIVE, archive_entries, extract_archive, write_manifest
 
 # R4 official MD5 + detached GPG signature, pinned full Oracle fingerprint,
 # run 50827563399 / job 156866063049. NOT a hash obtained from the download request.
