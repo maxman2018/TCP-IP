@@ -46,3 +46,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## INT-002-A 候選測試（2026-12-21）
 
 見 [測試範圍及變更明細](../../client/CHAT_INTEGRATION.md)。本機 TCP/TLS 4/4（DB 函式替身）、既有選定 Python 51/51、JS 23/23、compileall PASS；session_connections 缺歷史測試依賴，未執行。CI 新增真實 MySQL + HTTP 雙工作階段、雙 Chromium Type 3 測試；完整 CI、Windows 實機、教師電腦尚無新驗收證據。
+
+
+## INT-002-A CI 限定驗收（2026-12-21）
+
+固定受測 SHA `75df8f1b1c7b141f35bb0dc20957c377f09ad057`，**PASS_LIMITED_CI / WINDOWS_USER_RETEST_PENDING**。三 workflow、六 jobs 全部 SUCCESS：[真實 MySQL/HTTP/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122897)（675 Python、23 JS，真實後端 Chromium 2/2，含雙帳號 Type3）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122926)（4 jobs、40 瀏覽器案例）；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122862)（PASS_LIMITED_FROZEN_ASSETS）。原 main、dev/frontend、同學 ChatRoom blob 均核對不變；原非聊天室回歸通過。Windows artifact 17415366691 外層 SHA-256 `8ec451a5151c7bc049f2b1d7e7ec4cc990e5c36e581e241903fe172c9a4982b4` 已獨立下載核對。內層 `TCPIP-Workbench-INT002A-windows-x64.zip` 21,519,638 bytes，SHA-256 `dbf5522ea4e5027c56a5e5462c0f56a8f73507f14dd914b9e527927c4804cb87`，1122 檔 CRC 與 17 個資產 SHA-256 通過，UI 與提交原始碼換行正規化後一致；EXE 內 PYZ TOC 確認含 client.full_gateway、client.multiplexed_transport、server.chat_integration、server.cogs.chat.chatroom。收據 scope 沿用舊 nonchat_real_backend_candidate 命名，未表示正式全功能封裝驗收；預設非聊天室模式，完整模式選用。未簽章、不內建 MySQL；Windows GUI、真實凍結 MySQL、老師／乾淨機器待驗。私有保存 6 個 API 解碼 job logs、封裝收據、manifest：`TCPIP-EVID-INT002A-20261221.zip` SHA-256 `03bec804180b6645dd2dd907334fac2b210ba79248c9abb9b29d59c09c4b8c17`；非原始 runner log archive。

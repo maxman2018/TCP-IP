@@ -75,3 +75,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## INT-002-A｜Type 3 最終交接整合候選（2026-12-21）
 
 使用者批准 `main` `7b23cd84fc4c635343ed288d95010512885621c8` 為同學最後交接。基於 `dd07a2bb7b063d48b92a19f911956c95714919ee` 整合 [Type 3 候選](CHAT_INTEGRATION.md)，原 ChatRoom blob 完整保留；TLS 單一讀取者、訊息推播與 RPC 分流、加入離開、使用者隔離、有限快取。啟動器預設維持非聊天室模式，可勾選完整候選。原 MySQL/SQLite schema 不變。本機真實 TLS 4/4（DB 替身）、選定回歸 51/51、JS 23/23；完整 CI、Windows 與實機驗收待辦，未合併 main。
+
+
+### INT-002-A CI 驗收更新（2026-12-21）
+
+固定 Runtime `75df8f1b1c7b141f35bb0dc20957c377f09ad057` 三 CI workflow、六 jobs 全部 SUCCESS；675 Python、23 JS、2/2 真實後端 Chromium、40 Preview 瀏覽器案例，Windows 候選凍結資產通過。封裝與 6 job 日誌已獨立核對、私有保存。狀態 PASS_LIMITED_CI / WINDOWS_USER_RETEST_PENDING；Windows GUI／凍結 MySQL／老師電腦尚未執行，未合併 main 或正式發布。詳見 [CHAT_INTEGRATION.md](CHAT_INTEGRATION.md)。

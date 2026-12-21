@@ -32,3 +32,8 @@ BUG-001 固定修復 CI 及重封裝均通過，Windows C04 複驗待辦；詳�
 ### INT-002-A 候選（2026-12-21）
 
 使用者確認最後後端交接，已開始 Type 3 全功能整合實作；詳見 [交接及驗收界線](../../client/CHAT_INTEGRATION.md)。完整模式選用且保留非聊天室備援；本機限定 TLS 測試通過不等於 MySQL 全套／Windows 實機／正式最終驗收。原 34/34 跨版本非聊天室人工結果仍為歷史紀錄。
+
+
+### INT-002-A CI 驗收更新（2026-12-21）
+
+固定 Runtime `75df8f1b1c7b141f35bb0dc20957c377f09ad057` 三 CI workflow、六 jobs 全部 SUCCESS；675 Python、23 JS、2/2 真實後端 Chromium、40 Preview 瀏覽器案例，Windows 候選凍結資產通過。封裝與 6 job 日誌已獨立核對、私有保存。狀態 PASS_LIMITED_CI / WINDOWS_USER_RETEST_PENDING；Windows GUI／凍結 MySQL／老師電腦尚未執行，未合併 main 或正式發布。詳見 [CHAT_INTEGRATION.md](../../client/CHAT_INTEGRATION.md)。
