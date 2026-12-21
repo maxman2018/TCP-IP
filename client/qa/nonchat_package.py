@@ -147,8 +147,11 @@ def archive_bundle(bundle, output):
 def build(output, source_sha):
     emit("HOST")
     actual = fixed_source(source_sha)
+    emit("BUILDER_LOCK")
     builder_lock = read_builder_lock()
+    emit("PEER_LOCK")
     peer = peer_receipt()
+    emit("RUNTIME_LOCK")
     runtime_receipt = json.loads(RUNTIME_RECEIPT.read_text(encoding="utf-8"))
     if (runtime_receipt["status"] != "PASS_LIMITED_REBUILD"
             or runtime_receipt["platforms"]["windows"]["profiles"]["test"]["sha256"] != sha256(RUNTIME)):

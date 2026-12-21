@@ -1,5 +1,6 @@
 """Offline package integrity and fail-closed entry tests."""
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -42,6 +43,16 @@ class PackagePolicyTests(unittest.TestCase):
                 validate_manifest(manifest | {"dependencies": deps})
             with self.assertRaises(ValueError):
                 validate_manifest(manifest | {"assets": {**manifest["assets"], "../extra": "a" * 64}})
+
+    def test_fixed_peer_lock_bytes_when_present(self):
+        directory = Path(__file__).resolve().parents[2] / "client/locks/nonchat-peer/windows-x64"
+        lock = directory / "peer.lock"
+        if not lock.exists():
+            self.skipTest("initial wheel collection; no fixed peer lock")
+        receipt = json.loads((directory / "receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(hashlib.sha256(lock.read_bytes()).hexdigest(), receipt["lock_sha256"])
+        self.assertEqual({k: v["version"] for k, v in receipt["wheels"].items()},
+                         {"aiomysql": "0.3.2", "pymysql": "1.2.4"})
 
     def test_frozen_failure_precedes_cli_or_gui_entry(self):
         with patch("client.nonchat_frozen.check_frozen_nonchat", return_value=False):
