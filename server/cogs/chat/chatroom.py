@@ -91,10 +91,10 @@ class ChatRoom:
                 "timestamp":self._timestamp(),
                 "system":True,
             }
-            self._next_id,
+            self._next_id += 1
             self.history.append(notice)
             await self.broadcast({"type":3,"event":"system","data":notice})
-        return self.broadcast({"ok":True,"action":"leave","msg":f"{account} left the chatroom"})
+        return {"ok":True,"action":"leave","msg":f"{account} left the chatroom"}
     async def send_message(
         self,
         writer:asyncio.StreamWriter,
@@ -107,11 +107,12 @@ class ChatRoom:
         if not cleaned:
             return {"ok": False, "action": "send", "msg": "Message text cannot be empty"}
         if len(cleaned) > 500:
-            return {"ok":False,"action":"send","msg":"Message exceeds 500 charaters"}
+            return {"ok":False,"action":"send","msg":"Message exceeds 500 characters"}
         
         message ={
             "id":self._next_id,
             "sender":session["account"],
+            "text":cleaned,
             "timestamp":self._timestamp(),
             "system":False,
         }
@@ -123,6 +124,7 @@ class ChatRoom:
             exclude = writer,
         )
         return {
+            "delivered":recipients,
             "ok":True,
             "action":"send",
             "msg":"Message sent",
@@ -137,7 +139,7 @@ class ChatRoom:
         action =(payload.get("action") or "").strip().lower()
         if action == "join":
             return await self.join(writer,session)
-        if action == " leave":
+        if action == "leave":
             return await self.leave(writer)
         
         if action in ("send","message","chat"):
@@ -150,7 +152,7 @@ class ChatRoom:
         
         if action == "history":
             raw_limit = payload.get("limit",20)
-            limit = raw_limit if isinstance(raw_limit,int) and not isinstance(raw_limit,bool) and 1 <= 50 else 20 
+            limit = raw_limit if isinstance(raw_limit,int) and not isinstance(raw_limit,bool) and 1 <= raw_limit <= 50 else 20 
             raw_since = payload.get("since_id",0)
             since_id = raw_since if isinstance(raw_since,int) and not isinstance(raw_since,bool) and raw_since >= 0 else 0
             items = [m for m in self.history if m["id"]> since_id ]

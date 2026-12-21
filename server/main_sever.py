@@ -9,7 +9,7 @@ for path in (str(PROJECT_ROOT),str(SERVER_DIR)):
     if path not in sys.path:
         sys.path.insert(0,path)
 import aiomysql
-from common.my_utils import async_recv_json,async_send_json
+from common.my_utils import async_recv_json
 from cogs.database.db_manager import create_db_pool
 from cogs.login_signup.authr import sign_in,sign_up
 from cogs.crypto.crypto import handle_crypto_request
@@ -21,10 +21,10 @@ async def route_request(
     pool:aiomysql.Pool,
     session:dict,
     writer:asyncio.StreamWriter,
-    chatroom,ChatRoom)->dict:
+    chatroom:ChatRoom,)->dict:
     """根據JSON三層信封的type 與action分派請求給對應模組"""
     if not isinstance(payload,dict):
-        return {"type":0,"ok":False,"msg":"package reject，must be JSON fromat!!!"}
+        return {"type":0,"ok":False,"msg":"package reject,must be JSON fromat!!!"}
     
     req_type = payload.get("type")
     
@@ -49,7 +49,8 @@ async def route_request(
     if req_type == 2:
         return {"type":2,"ok":False,"msg":"TCP/IP knowledge base is developing"}
     if req_type == 3 :
-        return {"type":3,"ok":False,"msg":" is developing"}
+        res = await chatroom.handle_request(payload,writer,session)
+        return {"type":3,**res}
     if req_type == 4 :
         res = await handle_crypto_request(payload)
         return {"type":4,**res}
@@ -59,6 +60,7 @@ async def handle_client(
     reader:asyncio.StreamReader,
     writer:asyncio.StreamWriter,
     pool:aiomysql.Pool,
+    chatroom: ChatRoom,
 )-> None:
     addr = writer.get_extra_info("peername")
     session ={"uuid":None,"account":None}
@@ -69,13 +71,14 @@ async def handle_client(
             if payload is None:
                 break
             print(f"[catch package]{addr}->{payload}")
-            reply = await route_request(payload,pool,session)
-            await async_send_json(writer,reply)
+            reply = await route_request(payload,pool,session,writer,chatroom)
+            await chatroom.send_to(writer,reply)
     except asyncio.CancelledError:
         pass
     except Exception as e:
         print(f"[connection error]{addr}:{e}")
     finally:
+        await chatroom.leave(writer)
         writer.close()
         await writer.wait_closed()
         print(f"[connection closed]{addr}")
@@ -88,11 +91,12 @@ async def main()->None:
     args = parser.parse_args()
     
     pool = await create_db_pool()
+    chatroom = ChatRoom(max_history=50)
     print("=== MySQL async connection pool is ready ===")
     
     try:
         server = await asyncio.start_server(
-            lambda r, w: handle_client(r,w,pool),
+            lambda r, w: handle_client(r,w,pool,chatroom),
             args.host,
             args.port,
         )
