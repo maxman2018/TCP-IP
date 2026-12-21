@@ -1,6 +1,7 @@
 """DEP-002: lifecycle/state and runtime-integrity regression tests."""
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 from threading import Event
@@ -139,6 +140,36 @@ class RuntimeTests(unittest.TestCase):
             stage.extract_archive(zpath, dest)
         self.assertFalse((self.root.parent / "escape.exe").exists())
         self.assertFalse(dest.exists())
+
+
+class SignatureTests(unittest.TestCase):
+    def test_gpg_uses_relative_paths_and_rejects_unpinned_signature(self):
+        # Boundary test; actual vendor signature is verified on Windows CI.
+        with tempfile.TemporaryDirectory(prefix="gpg fixture ") as tmp:
+            root = Path(tmp)
+            content = b"synthetic archive"
+            archive = root / stage.ARCHIVE
+            archive.write_bytes(content)
+            key = root / "key.asc"
+            signature = root / "signature.asc"
+            key.write_bytes(b"key fixture")
+            signature.write_bytes(b"signature fixture")
+            def run(args, **kw):
+                self.assertEqual(args[:3], ["gpg", "--homedir", "."])
+                self.assertTrue(Path(kw["cwd"]).is_dir())
+                if "--import" in args:
+                    self.assertEqual(kw["stdin"].read(), b"key fixture")
+                    return subprocess.CompletedProcess(args, 0)
+                self.assertEqual(args[-2:], ["signature.asc", "-"])
+                self.assertEqual((Path(kw["cwd"]) / "signature.asc").read_bytes(), b"signature fixture")
+                self.assertEqual(kw["stdin"].read(), content)
+                return subprocess.CompletedProcess(args, 0, stdout=f"[GNUPG:] VALIDSIG {stage.FINGERPRINT} 0")
+            with patch.object(stage, "OFFICIAL_MD5", hashlib.md5(content).hexdigest()), patch.object(stage.subprocess, "run", side_effect=run):
+                self.assertEqual(stage.verify_signature(archive, signature, key), hashlib.sha256(content).hexdigest())
+            for status in ("[GNUPG:] VALIDSIG " + "0" * 40, "[GNUPG:] VALIDSIG " + stage.FINGERPRINT + "\n[GNUPG:] EXPKEYSIG"):
+                with patch.object(stage, "OFFICIAL_MD5", hashlib.md5(content).hexdigest()), patch.object(stage.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=status)):
+                    with self.assertRaisesRegex(ValueError, "signature verification failed"):
+                        stage.verify_signature(archive, signature, key)
 
 
 class CoordinatorTests(unittest.TestCase):

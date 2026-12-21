@@ -61,3 +61,7 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ### DEP-002｜一鍵資料庫配置候選（2026-12-21）
 
 依使用者要求開始 Launcher 自主管理 MySQL，而非要求非技術人員執行 SQL；詳見 [MANAGED_MYSQL.md](../../client/MANAGED_MYSQL.md)。新模組採官方 ZIP 簽章與完整檔案雜湊驗證、專用資料目錄、DPAPI、最小權限、實例核對、Job Object 回收，原有外部模式與 server/peer/schema 保持不變。14 個跨平台候選測試 PASS、2 原生 Windows 測試本機跳過；23 JS PASS。另有部分 checkout 完整 discovery 缺歷史檔與套件，CI 待驗。標準包不含 MySQL vendor binary；真正離線散布、VC++ 前置套件與乾淨機器驗收尚未完成。
+
+### DEP-002-A first candidate and R1 recovery
+
+- Fixed candidate `809f43e93b0d367c77a3a0eb4b5ef21afad11a6a`: [frontend E2E SUCCESS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891922), [peer integration SUCCESS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891956), [Windows package FAILURE](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891847) at new official runtime GPG setup after ordinary EXE artifact upload. Not native managed acceptance. R1 fixes MSYS absolute path handling; signature boundary test and 15 local PASS / 2 native SKIP. R1 native outcomes must be evaluated independently.

@@ -35,3 +35,7 @@ Official references (checked 2026-12-21):
 - https://dev.mysql.com/downloads/mysql/8.4.html?os=3
 - https://www.mysql.com/products/community/ and https://www.mysql.com/about/legal/licensing/oem/
 - https://pyinstaller.org/en/latest/common-issues-and-pitfalls.html
+
+### DEP-002-A-R1 signature preparation
+
+Initial candidate `809f43e93b0d367c77a3a0eb4b5ef21afad11a6a`: frontend Browser E2E [PASS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891922), peer integration [PASS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891956), Windows packaging [FAIL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50823891847) after standard package upload, at the mandatory GnuPG setup step. Git for Windows GPG interpreted a Windows absolute homedir as an MSYS relative path. R1 uses relative homedir, stdin for key/archive and a local signature file; key retrieval is HTTPS with the same pinned full fingerprint, MD5 and verified detached signature. No bypass. Local boundary regression tests: 15 passed, 2 Windows-only skipped; actual vendor verification and Windows lifecycle still gated.

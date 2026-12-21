@@ -90,17 +90,13 @@ jobs:
           New-Item -ItemType Directory -Path $Stage | Out-Null
           $Archive = Join-Path $Stage 'mysql-8.4.13.1-winx64.zip'
           $Sig = "$Archive.asc"
-          $GpgHome = Join-Path $Stage 'gnupg'
-          New-Item -ItemType Directory -Path $GpgHome | Out-Null
           $Key = Join-Path $Stage 'mysql-signing-key.gpg'
           $Fingerprint = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
           curl.exe --fail --location --retry 2 --max-time 300 --output $Archive 'https://dev.mysql.com/get/Downloads/MySQL-8.4/mysql-8.4.13.1-winx64.zip'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           curl.exe --fail --location --retry 2 --max-time 60 --output $Sig 'https://dev.mysql.com/downloads/gpg/?file=mysql-8.4.13.1-winx64.zip&p=23'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gpg --homedir $GpgHome --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys $Fingerprint
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gpg --homedir $GpgHome --batch --output $Key --export $Fingerprint
+          curl.exe --fail --location --retry 2 --max-time 60 --output $Key "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$Fingerprint"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $Runtime = Join-Path $Stage 'mysql'
           python -m client.qa.managed_mysql_stage --archive $Archive --signature $Sig --key $Key --output $Runtime
