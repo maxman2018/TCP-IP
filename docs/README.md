@@ -6,7 +6,7 @@
 
 | 類別 | 文件 |
 | --- | --- |
-| 使用與環境 | [快速開始](QUICKSTART.md)、[展示指南](DEMO_GUIDE.md) |
+| 使用與環境 | [快速開始](QUICKSTART.md)、[展示指南](DEMO_GUIDE.md)、[Windows 候選操作](WORKBENCH_OPERATOR.md) |
 | 架構 | [首頁架構圖](../README.md#系統架構)、[後端模組](../server/README.md)、[前端指南](../client/README.md) |
 | 整合 | [現行整合證據及逐檔修正](../client/NONCHAT_INTEGRATION.md) |
 | 知識庫 | [SQLite 與 Builder](../client/knowledge/README.md) |
@@ -15,7 +15,7 @@
 | 發布 | [發布規格與待辦](RELEASE_PLAN.md)、[版本紀錄](../CHANGELOG.md) |
 | 工程歷程 | [開發歷程、LOG 與證據](engineering/README.md) |
 | 文件治理 | [治理中心](governance/README.md) |
-| 教授驗收 | [需求追溯與驗收](acceptance/README.md) |
+| 教授驗收 | [需求追溯與驗收](acceptance/README.md)、[Windows 人工驗收](acceptance/NONCHAT_WINDOWS_CHECKLIST.md) |
 | 證據保存 | [證據中心](evidence/README.md) |
 | 安全 | [安全政策草案](../SECURITY.md) |
 

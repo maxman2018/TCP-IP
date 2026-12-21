@@ -299,6 +299,12 @@
       "public_review": "NOT_RUN"
     },
     {
+      "path": "client/docs/nonchat-pkg003-receipt.json",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
       "path": "client/docs/preview-c2-r1-receipt.json",
       "lifecycle": "HISTORICAL",
       "classification": "INTERNAL_REVIEW",
@@ -343,6 +349,12 @@
     {
       "path": "client/locks/d3-crypto-r1/receipt.json",
       "lifecycle": "HISTORICAL",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "client/locks/nonchat-peer/windows-x64/receipt.json",
+      "lifecycle": "ACTIVE",
       "classification": "INTERNAL_REVIEW",
       "public_review": "NOT_RUN"
     },
@@ -404,6 +416,12 @@
       "path": "docs/acceptance/FINAL_ACCEPTANCE.md",
       "lifecycle": "DRAFT",
       "classification": "ACADEMIC_CANDIDATE",
+      "public_review": "NOT_RUN"
+    },
+    {
+      "path": "docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
       "public_review": "NOT_RUN"
     },
     {

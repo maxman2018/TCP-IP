@@ -31,3 +31,11 @@ MySQL 是外部必要服務，不隨 Launcher 內建；會員資料在 MySQL 保
 ## DEP-001 / PKG-002｜限定 Linux CI 驗收（2026-12-21）
 
 固定受測 SHA `131b5e84ab77047dbd06bd2226b8a98fd663a39f`，**PASS_LIMITED_SOURCE_LIFECYCLE**。[真實 MySQL/HTTP/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50717372966)：既有 peer 4/4，部署 7/7（管理員建立流程為 mock），Launcher 5/5（實際 MySQL、HTTP/TLS、跨次會員資料保存、舊 Session 拒絕、錯誤 DB 密碼、HTTP 埠衝突及外部 listener 保留、offline asset/CI 守衛）。CLI 與真實 listener 啟停 READY → STOPPED。完整 Python 660/660（含上述測試），JS 22/22；[Preview 跨瀏覽器](https://github.com/NLight41/TCP-IP_homework/actions/runs/50717373816) 40/40，5/5 CI jobs SUCCESS。不是 MySQL 圖形瀏覽器或 Windows 凍結版驗收。實際管理員 provision、Windows GUI、乾淨電腦、Type3 與公開部署未執行。
+
+
+## PKG-003 / ACC-001-A 限定結案（2026-12-21）
+
+- Windows 真實非聊天室 onedir 封裝固定 `36d2e75a943a54ae64d27bc309a1f0246e89cdee`，[CI 50718882240](https://github.com/NLight41/TCP-IP_homework/actions/runs/50718882240) **PASS_LIMITED_FROZEN_ASSETS**，PyInstaller 6.22.3／Python 3.13.17，固定 client、peer 與 builder wheel 雜湊，漏洞稽核未報已知漏洞；Windows 凍結資產、相依匯入、非原工作目錄、Unicode 路徑、缺少 DB 設定及資產篡改拒絕均通過。原始 artifact 17402997862 與內層 ZIP/收據已獨立下載重算一致；1122 檔、17 資產 hash，未簽章。Windows 真實後端 GUI/MySQL/乾淨機器仍 NOT_RUN。
+- 真實 Chromium → HTTP → TCP/TLS → MySQL/SQLite 固定 `4fa6088aabf211c6ded21d67573a58cbddd598f1`，[CI 50719070801](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) **PASS_LIMITED_REAL_BROWSER**：實際 DOM 雙使用者、知識查詢/百科/字詞索引、GCM/CBC 加解密、SHA-256/512、Base64、規則檢查、密碼生成、登出及 Cookie replay 拒絕、聊天室停用，1/1。完整 664 Python、22 JS；[Preview E2E 50719070817](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) 40/40，5/5 CI jobs。兩固定 SHA 之間僅 E2E 測試與 LOG 差異，不變更 Runtime。
+- 已保存候選 Windows ZIP 於私有檔案空間；[收據](docs/nonchat-pkg003-receipt.json)，[操作指南](../docs/WORKBENCH_OPERATOR.md)，[Windows 人工清單](../docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。外部 MySQL 必須先由管理員建立及啟動。EVID-CI-002 封存 10 次選定 CI、16 份 job 日誌（含 4 失敗）與 2 原始 ZIP，見 [證據中心](../docs/evidence/README.md)。
+- 下一步 ACC-001-B：使用者 Windows 凍結版實機、老師電腦（含 MySQL 實際初始化），依人工清單回傳結果。SEC-PUB-001、完整 Git 備份、Type3 及正式發布未完成。未變更 main/dev/frontend/共同協定。

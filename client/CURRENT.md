@@ -7,29 +7,36 @@
 - 同學交接來源 `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`，本機整合工作站已接 Type1/2/4；Type3 保留並明確暫停；不以合成聊天室替代。
 - [逐檔修正、啟動方式與驗收](NONCHAT_INTEGRATION.md)；首次整合提交 `e813cd75014c20fc1e8777cc77bd6413529f3839`。固定受測 `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`，**PASS_LIMITED_NONCHAT_INTEGRATION**：真實 MySQL＋TLS＋SQLite＋Type4＋Flask 路徑、648 Python、22 JS、40 Preview 瀏覽器測試，5/5 CI jobs SUCCESS；尚未正式部署准入。
 - 知識庫 [SQLite 資產/Builder](knowledge/README.md)，持續保留百科與辭典瀏覽。
-- 穩定 Preview 固定 `4048e1e5dd1d35b16337ee186156131daaf0c8e7`（9/9 jobs）；新版非聊天室正式 EXE 尚未封裝。
+- 穩定 Preview 固定 `4048e1e5dd1d35b16337ee186156131daaf0c8e7`（9/9 jobs）；新版非聊天室 Windows EXE 候選已建置（限凍結資產驗收），未正式發布。
 
 ## 展示前順序
 
 1. 已通過 MySQL＋真實 TLS＋HTTP＋SQLite＋Type4 整合及舊 Preview 回歸。
-2. Preview 瀏覽器 E2E 通過；下一步真實後端版老師電腦瀏覽器驗收，測試 MySQL schema/權限、憑證、啟動/停止與 Session。
-3. 正式 EXE 或交付包，保留 Preview 作獨立合成備援，不將其冒稱正式服務。
+2. 真實 Chromium 後端 E2E、Preview E2E 及 Windows EXE 候選凍結資產通過。
+3. 下一步 Windows 實機（使用者、老師電腦）依清單驗收 MySQL、Session、操作與回收；保留獨立合成 Preview 備援。
 4. 聊天室由同儕接續；本輪不納入通過門檻。
 
 main 禁止寫入、共同 protocol.json 不變；server/common 只允許獨立整合分支的具體缺陷修正或精確來源交接。未部署至公開網路。舊 DB 憑證需換發。
 
 ## 公開文件準備
 
-DOC-001-A：新版 [根 README](../README.md)、[文件中心](../docs/README.md)、[發布計畫](../docs/RELEASE_PLAN.md) 已建立候選；尚未發布或變更 runtime。舊首頁以固定歷史 SHA 保留。DOC-001-B：雙語首頁、SVG 視覺資產與 [展示指南](../docs/DEMO_GUIDE.md) 已準備；下一步 DEP-001 / PKG-002，正式下載與截圖待實機驗收。
+DOC-001-A：新版 [根 README](../README.md)、[文件中心](../docs/README.md)、[發布計畫](../docs/RELEASE_PLAN.md) 已建立候選；尚未發布或變更 runtime。舊首頁以固定歷史 SHA 保留。DOC-001-B：雙語首頁、SVG 視覺資產與 [展示指南](../docs/DEMO_GUIDE.md) 已準備；其後 DEP-001 / PKG-002 已限定結案（見下文），正式下載與截圖待實機驗收。
 
 DOC-HISTORY-001：前端 58 份原始文件／LOG／收據盤點完成，54 blob 相同、4 更新，LOG 前綴一致；[工程歷程](../docs/engineering/README.md)。公開安全審查待辦；選定外部 CI 證據已依 EVID-CI-001 私有封存。
 
-DOC-GOV-001～006：文件治理基礎限定結案，見 [治理中心](../docs/governance/README.md)；自動稽核、離線備份、公開審查與實機驗收仍待辦。接續 DEP-001 / PKG-002。
+DOC-GOV-001～006：文件治理基礎限定結案，見 [治理中心](../docs/governance/README.md)；自動稽核、離線備份、公開審查與實機驗收仍待辦。其後接續 DEP-001 / PKG-002（見下文）。
 
 EVID-CI-001：7 次關鍵 CI、15 API 解碼 job 日誌（含首次失敗）、3 原始 artifact ZIP 已私有封存；外層及 Preview 內層 SHA-256/CRC 通過。見 [證據中心](../docs/evidence/README.md)；完整 Git 備份、公開審查與正式實機驗收仍未完成。
 
-DEP-001 / PKG-002：新 [部署及啟動器候選](NONCHAT_LAUNCHER.md) 已實作；固定 SHA 131b5e84ab77047dbd06bd2226b8a98fd663a39f 已限定通過：660 Python、22 JS、40 Preview 瀏覽器、5/5 CI jobs；見啟動器驗收。本機使用 [新版快速開始](../docs/QUICKSTART.md)，不以主機管理員帳號執行；Windows 封裝、正式實機尚未完成。
+DEP-001 / PKG-002：新 [部署及啟動器候選](NONCHAT_LAUNCHER.md) 已實作；固定 SHA 131b5e84ab77047dbd06bd2226b8a98fd663a39f 已限定通過：660 Python、22 JS、40 Preview 瀏覽器、5/5 CI jobs；見啟動器驗收。本機使用 [新版快速開始](../docs/QUICKSTART.md)，不以主機管理員帳號執行；當時 Windows 封裝、正式實機尚未完成。
 
-PKG-003-A Windows 封裝：新增非聊天室專用 onedir 構建及凍結資產 preflight，首先由 Windows CI 收集新 peer wheel 鎖與收據，尚未 build/發布；[封裝操作指南](../docs/WORKBENCH_OPERATOR.md) 為候選。MySQL 外部必要服務，不隨包內建。
+PKG-003-A Windows 封裝：新增非聊天室專用 onedir 構建及凍結資產 preflight，首先由 Windows CI 收集新 peer wheel 鎖與收據，該階段尚未 build/發布；[封裝操作指南](../docs/WORKBENCH_OPERATOR.md) 為候選。MySQL 外部必要服務，不隨包內建。
 
-PKG-003-B：Windows 前置策略已通過 R1，2 個 peer wheel 鎖產物獨立下載核驗；正式候選建置待 CI。ACC-001-A 已新增 Chromium 真實非聊天室瀏覽器驗收，待 CI，未取代老師電腦 GUI 測試。
+PKG-003-B：Windows 前置策略已通過 R1，2 個 peer wheel 鎖產物獨立下載核驗；該批正式候選建置與 Chromium 驗收曾失敗，後續修正驗收見下文，未取代實機 GUI 測試。
+
+## PKG-003 / ACC-001-A 限定結案（2026-12-21）
+
+- Windows 真實非聊天室 onedir 封裝固定 `36d2e75a943a54ae64d27bc309a1f0246e89cdee`，[CI 50718882240](https://github.com/NLight41/TCP-IP_homework/actions/runs/50718882240) **PASS_LIMITED_FROZEN_ASSETS**，PyInstaller 6.22.3／Python 3.13.17，固定 client、peer 與 builder wheel 雜湊，漏洞稽核未報已知漏洞；Windows 凍結資產、相依匯入、非原工作目錄、Unicode 路徑、缺少 DB 設定及資產篡改拒絕均通過。原始 artifact 17402997862 與內層 ZIP/收據已獨立下載重算一致；1122 檔、17 資產 hash，未簽章。Windows 真實後端 GUI/MySQL/乾淨機器仍 NOT_RUN。
+- 真實 Chromium → HTTP → TCP/TLS → MySQL/SQLite 固定 `4fa6088aabf211c6ded21d67573a58cbddd598f1`，[CI 50719070801](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) **PASS_LIMITED_REAL_BROWSER**：實際 DOM 雙使用者、知識查詢/百科/字詞索引、GCM/CBC 加解密、SHA-256/512、Base64、規則檢查、密碼生成、登出及 Cookie replay 拒絕、聊天室停用，1/1。完整 664 Python、22 JS；[Preview E2E 50719070817](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) 40/40，5/5 CI jobs。兩固定 SHA 之間僅 E2E 測試與 LOG 差異，不變更 Runtime。
+- 已保存候選 Windows ZIP 於私有檔案空間；[收據](docs/nonchat-pkg003-receipt.json)，[操作指南](../docs/WORKBENCH_OPERATOR.md)，[Windows 人工清單](../docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。外部 MySQL 必須先由管理員建立及啟動。EVID-CI-002 封存 10 次選定 CI、16 份 job 日誌（含 4 失敗）與 2 原始 ZIP，見 [證據中心](../docs/evidence/README.md)。
+- 下一步 ACC-001-B：使用者 Windows 凍結版實機、老師電腦（含 MySQL 實際初始化），依人工清單回傳結果。SEC-PUB-001、完整 Git 備份、Type3 及正式發布未完成。未變更 main/dev/frontend/共同協定。

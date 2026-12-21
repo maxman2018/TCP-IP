@@ -2,7 +2,7 @@
 
 [返回文件中心](README.md) · [啟動器契約與驗收](../client/NONCHAT_LAUNCHER.md)
 
-只供本機展示驗收。此階段使用原始碼；正式 Windows EXE 尚未發布。**MySQL 必須另行安裝及啟動**，啟動器不會自動下載、啟停或修改 MySQL 服務。
+只供本機展示驗收。本頁為原始碼流程；另有 [Windows 凍結候選操作指南](WORKBENCH_OPERATOR.md)，已通過有限凍結資產檢查，正式 Release 與實機驗收仍待完成。**MySQL 必須另行安裝及啟動**，啟動器不會自動下載、啟停或修改 MySQL 服務。
 
 ## 1. 準備環境
 
@@ -51,4 +51,4 @@ MySQL 應用密碼只保留在本次程式記憶體，不寫入設定檔；每�
 
 原始兩程序操作見 [原整合紀錄](../client/NONCHAT_INTEGRATION.md)；保留給工程診斷，展示優先使用上述啟動器。透過 TCPIP_DB_* 環境變數供自動化測試，勿將真實帳密寫入命令歷史、`.env`、日誌或版本庫。勿停止不屬於本專案的 MySQL 服務。
 
-目前正式 Windows 實機、完整瀏覽器與乾淨機器驗收仍未完成；本文件會依實機結果補充。
+Linux 真實 Chromium 非聊天室整合已通過；正式 Windows 凍結版 MySQL/GUI、乾淨機器與老師電腦驗收仍未完成。請依 [Windows 人工清單](acceptance/NONCHAT_WINDOWS_CHECKLIST.md) 回報。

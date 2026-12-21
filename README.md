@@ -10,7 +10,7 @@
 
 以 Python TCP Socket、TLS 與 JSON 封包建立多功能網路服務，透過 Flask 網頁介面提供會員管理、知識查詢、即時通訊與密碼學工具。
 
-> 開發中：Type 1、2、4 已通過限定本機整合驗收；Type 3 尚待聯合整合。正式 Windows 發布包尚未完成。
+> 開發中：Type 1、2、4 已通過限定本機整合驗收；Type 3 尚待聯合整合。Windows EXE 候選已建置、真實 Chromium 非聊天室流程已通過；實機及正式 Release 待完成。
 
 [快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/NLight41/TCP-IP_homework/releases)
 
@@ -18,13 +18,13 @@
 
 | 版本 | 說明 | 狀態 |
 | --- | --- | --- |
-| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite | 尚未發布 |
+| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；獨立安裝 MySQL | CI 候選已建置，尚未發布 |
 | Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據，正式 Release 待建立 |
 | 原始碼 | 自行建置與研究 | 本分支可供限定本機驗收 |
 
 **[查看 Release 頁面](https://github.com/NLight41/TCP-IP_homework/releases)**（正式資產待發布） · **[原始碼建置指南](docs/QUICKSTART.md)** · **[展示操作指南](docs/DEMO_GUIDE.md)**
 
-正式下載按鈕將於 Release 資產完成驗收後加入；目前請使用原始碼啟動指南，不將 Preview 視為真實後端。
+正式下載按鈕將於 Release 資產完成驗收後加入；目前請依 [Windows 候選操作指南](docs/WORKBENCH_OPERATOR.md) 或原始碼指南，不將 Preview 視為真實後端。
 
 ## 功能介紹
 
@@ -82,19 +82,21 @@ flowchart LR
 
 ## 測試與品質
 
-固定受測版本：`ff11a1ccdb37040af4839ae11ffe22746f0f2cac`。
+固定真實瀏覽器受測版本：`4fa6088aabf211c6ded21d67573a58cbddd598f1`；Windows EXE 固定 `36d2e75a943a54ae64d27bc309a1f0246e89cdee`（僅測試與 LOG 差異）。
 
 | 驗收 | 結果 |
 | --- | --- |
 | 真實 MySQL、TLS、SQLite、密碼學及 Flask 路由 | 4/4 |
-| Python 回歸（含上述 4 項） | 648/648 |
+| Python 回歸（含既有整合、部署與 Launcher） | 664/664 |
+| 真實 Chromium/MySQL 非聊天室 DOM 整合 | 1/1 |
+| Windows EXE 凍結資產檢查 | PASS_LIMITED |
 | JavaScript | 22/22 |
 | Preview 跨瀏覽器 E2E | 40/40 |
 | CI jobs | 5/5 SUCCESS |
 
-[後端整合證據](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819637) · [瀏覽器證據](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819776)
+[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) · [Preview 瀏覽器](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) · [Windows 封裝收據](client/docs/nonchat-pkg003-receipt.json)
 
-上述為限定驗收，不代表真實後端瀏覽器 E2E、乾淨 Windows 實機、聊天室或公開部署已通過。
+上述為限定驗收（Linux 真實 Chromium），不代表 Windows 凍結版真實 DB/GUI、乾淨機器、聊天室或公開部署已通過。
 
 ## 課程驗收
 

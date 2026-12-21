@@ -1,6 +1,6 @@
 # 發布規格與驗收清單
 
-狀態：DRAFT / NOT_RELEASED。以下是規劃，未建立 tag、Release 或下載資產。
+狀態：DRAFT / NOT_RELEASED。以下是規劃，未建立 tag 或正式 Release；CI Windows 候選已建置並私有保存。
 
 ## 發布資產
 
@@ -10,7 +10,7 @@
 - TCP-IP-Workbench-v<VERSION>-Preview-x64.zip
 - SHA256SUMS.txt
 
-整合版使用真實後端；Preview 明確標示合成服務，不作正式功能證據。採 ZIP 內 Launcher.exe 的 onedir 形式作為候選，實際格式待封裝驗收。
+整合版使用真實後端；Preview 明確標示合成服務，不作正式功能證據。採 ZIP 內 TCPIP-Workbench.exe + _internal 的 Windows x64 onedir 形式為現行候選。
 
 ## 發布門檻
 
@@ -32,4 +32,6 @@
 
 不移動既有工程文件；以 [文件中心](README.md) 建立邏輯分類。英文版、暫定 Banner 與本機 SVG 技術徽章已建立；正式版本徽章、授權及名稱待確認。
 
-PKG-003-A：非聊天室專用封裝 workflow 先收集 peer wheel 鎖，固定鎖經查核後才離線安裝與構建；[候選操作說明](WORKBENCH_OPERATOR.md)。MySQL Server 不內建，不代表已授權正式 Release。
+PKG-003：非聊天室專用封裝 workflow 已固定 peer wheel 鎖，離線安裝、Windows 凍結資產、獨立下載核對已通過；[候選操作說明](WORKBENCH_OPERATOR.md)。MySQL Server 不內建，不代表已授權正式 Release。
+
+候選證據：[封裝收據](../client/docs/nonchat-pkg003-receipt.json) · [真實瀏覽器及進度](../client/CURRENT.md) · [Windows 實測清單](acceptance/NONCHAT_WINDOWS_CHECKLIST.md)。以上發布門檻是正式准入，仍須實機及組員批准；不可將限定 CI 一律視為完成。

@@ -10,7 +10,7 @@
 
 A Python TCP socket service with TLS and JSON framing, operated through a Flask web interface.
 
-> In development: Types 1, 2 and 4 passed limited local integration acceptance. Type 3 is pending integration and disabled. No formal Windows release is available yet.
+> In development: Types 1, 2 and 4 passed limited local integration acceptance. Type 3 is pending integration and disabled. A Windows EXE candidate and real Chromium non-chat acceptance are available; clean-machine acceptance and formal release remain pending.
 
 [Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/NLight41/TCP-IP_homework/releases)
 
@@ -18,7 +18,7 @@ A Python TCP socket service with TLS and JSON framing, operated through a Flask 
 
 | Edition | Purpose | Status |
 | --- | --- | --- |
-| Windows integration | Real TCP/TLS, MySQL and SQLite | Not released |
+| Windows integration | Real TCP/TLS, SQLite; separate local MySQL installation | CI candidate built; not released |
 | Windows Preview | Isolated synthetic demonstration, no MySQL | CI packaging evidence exists; release pending |
 | Source | Local development and testing | Available on the integration branch |
 
@@ -65,19 +65,21 @@ Use Python 3.13, local MySQL (8.4 in CI) and a modern browser. The source launch
 
 ## Verification
 
-Fixed tested revision: `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`.
+Real-browser tested revision: `4fa6088aabf211c6ded21d67573a58cbddd598f1`; Windows EXE built from `36d2e75a943a54ae64d27bc309a1f0246e89cdee` (only test and log changes between the two).
 
 | Test | Result |
 | --- | --- |
 | Real MySQL/TLS/SQLite/crypto/Flask integration | 4/4 |
-| Python regression (includes those four tests) | 648/648 |
+| Python regression (includes integration and launcher tests) | 664/664 |
+| Real Chromium/MySQL non-chat DOM scenario | 1/1 |
+| Windows frozen asset/import smoke | PASS_LIMITED |
 | JavaScript | 22/22 |
 | Preview browser E2E | 40/40 |
 | CI jobs | 5/5 successful |
 
-[Integration evidence](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819637) · [Browser evidence](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659819776)
+[Real Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) · [Preview browser evidence](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) · [Windows package receipt](client/docs/nonchat-pkg003-receipt.json)
 
-These results do not establish real-backend browser E2E, clean Windows acceptance, chat integration or public deployment readiness.
+The real-browser test ran on Linux only. These results do not establish real MySQL in the frozen Windows app, native GUI/clean-machine acceptance, chat integration or public deployment readiness.
 
 ## Course acceptance
 
