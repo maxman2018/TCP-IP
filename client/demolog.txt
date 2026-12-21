@@ -850,3 +850,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜DOC-GOV-001～006
 - 文件政策、全範圍登錄（Markdown/LOG/receipt/課程 PDF/治理 JSON）、更新矩陣、候選 RTM、證據索引及分級規範建立。原始 CI 日誌未匯出、課程 PDF 未重新全文核對、公開審查及自動化未執行。限定結案，接續 DEP-001 / PKG-002；無 Runtime、CI、協定或其他分支變更。
+
+## 2026-12-21｜EVID-CI-001
+- 7 次關鍵 CI（含首次非聊天室整合失敗）、15 份 API 解碼 UTF-8 job 日誌（14 SUCCESS／1 FAILURE）、3 個原始 artifact ZIP 及 run/job metadata 私有封存。3 個外層 ZIP 與 GitHub digest 一致；Preview 內層與原收據 SHA-256 一致；CRC 與封存內 34 檔 SHA-256 驗證通過。封存 SHA-256 b34847672068d52494970519965be0732d0dc290e75f7146d823533db27ab5bb；未公開原始日誌／產物、未重新執行 CI、未變更 Runtime 或其他分支。完整 Git 備份、公開審查與正式 Windows 驗收仍待辦。

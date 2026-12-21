@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "INDEX_ONLY",
+  "status": "SELECTED_CI_ARCHIVED_PRIVATE",
   "baseline": "712af6168e764129b29da7a61fb9cd5c7d31b902",
   "public_review": "NOT_RUN",
   "entries": [
@@ -20,9 +20,9 @@
       ],
       "environment": "Linux/Windows CI; Python 3.13.17",
       "commands": "See fixed workflow and original records",
-      "raw_logs": "NOT_EXPORTED",
+      "raw_logs": "EXPORTED_PRIVATE_API_DECODED_UTF8_9_JOBS",
       "artifact_sha256": "d2674f095093b36d72fce73f325cf544c5b5ee12dd2693187ec81918f02dcb26",
-      "artifact_hash_verification": "RECEIPT_ONLY",
+      "artifact_hash_verification": "OUTER_GITHUB_SHA256_AND_INNER_RECEIPT_SHA256_AND_CRC_PASS",
       "manual_acceptance": "NOT_RUN_CLEAN_MACHINE_AND_GUI"
     },
     {
@@ -42,8 +42,54 @@
       ],
       "environment": "Linux MySQL 8.4; Python 3.13.17; Preview Linux/Windows browser",
       "commands": "See integration record and fixed workflows",
-      "raw_logs": "NOT_EXPORTED",
-      "manual_acceptance": "NOT_RUN_FORMAL_WINDOWS"
+      "raw_logs": "EXPORTED_PRIVATE_API_DECODED_UTF8_6_JOBS_INCLUDING_PRIOR_FAILURE",
+      "manual_acceptance": "NOT_RUN_FORMAL_WINDOWS",
+      "prior_failed_source_sha": "e813cd75014c20fc1e8777cc77bd6413529f3839"
     }
-  ]
+  ],
+  "archive": {
+    "id": "EVID-CI-001",
+    "date_taipei": "2026-12-21",
+    "file": "TCPIP-EVID-CI-001-20261221.zip",
+    "storage": "PRIVATE_USER_ARCHIVE",
+    "save_status": "SAVED_LIBRARY",
+    "bytes": 21559454,
+    "sha256": "b34847672068d52494970519965be0732d0dc290e75f7146d823533db27ab5bb",
+    "verification": "LOCAL_ZIP_CRC_AND_34_FILE_SHA256_PASS",
+    "run_count": 7,
+    "job_log_count": 15,
+    "successful_jobs": 14,
+    "failed_jobs": 1,
+    "artifact_count": 3,
+    "logs_format": "API_DECODED_UTF8",
+    "public_review": "NOT_RUN",
+    "offline_full_git_backup": "NOT_RUN",
+    "storage_readback": "NOT_RUN",
+    "artifacts": [
+      {
+        "id": 17377908151,
+        "name": "TCPIP-Preview-windows-x64",
+        "bytes": 21175254,
+        "digest": "sha256:7f678627205a3f25f20907b8210ebb4040d6e03e330f4a3990ddd7eabaa6d326",
+        "expires_at": "2027-01-03T17:27:46Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      },
+      {
+        "id": 17378217208,
+        "name": "frontend-quality-audit-ubuntu-24.04",
+        "bytes": 33127,
+        "digest": "sha256:32d584d2e0922ea6b5730652da63137299faf510cf24a7cd306ff4dc5a40a3ba",
+        "expires_at": "2027-01-03T17:27:20Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      },
+      {
+        "id": 17377539091,
+        "name": "frontend-quality-audit-windows-latest",
+        "bytes": 33178,
+        "digest": "sha256:e1a9ab396d2b78df29ea12bcafd0c2494fc8ed653e2400a7a6b015998590ae92",
+        "expires_at": "2027-01-03T17:28:14Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      }
+    ]
+  }
 }

@@ -13,4 +13,4 @@ Preview CI：[QA](https://github.com/NLight41/TCP-IP_homework/actions/runs/50656
 
 保留 UI-006-A/B 瀏覽器失敗、PKG-001-D 人工 P05 FAIL 與首次 MySQL CI [失敗](https://github.com/NLight41/TCP-IP_homework/actions/runs/50659571982)，不以後續成功覆蓋。詳見 [client/CURRENT.md](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md) 與 [整合紀錄](../../client/NONCHAT_INTEGRATION.md)。
 
-Preview receipt 記載 SHA-256、大小、來源及 smoke 結果；未簽章、未獨立下載重算，乾淨機器與 GUI 視覺 NOT_RUN。Actions 原始日誌與 artifact 可能到期；目前僅保存已入庫收據與摘要，尚未另行匯出全部原始日誌。正式發布前應保存經審查的必要證據。
+Preview receipt 記載 SHA-256、大小、來源及 smoke 結果；未簽章，乾淨機器與 GUI 視覺 NOT_RUN。EVID-CI-001 已獨立下載 3 個 Actions artifact ZIP，與 GitHub SHA-256 一致，Preview 內層 ZIP 與收據雜湊一致；15 份選定 job 日誌以 API 解碼 UTF-8 形式私有保存，含首次失敗。見 [證據索引](../evidence/MANIFEST.json)。全倉離線備份、公開審查與正式驗收仍未完成。

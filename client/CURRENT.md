@@ -22,6 +22,8 @@ main 禁止寫入、共同 protocol.json 不變；server/common 只允許獨立�
 
 DOC-001-A：新版 [根 README](../README.md)、[文件中心](../docs/README.md)、[發布計畫](../docs/RELEASE_PLAN.md) 已建立候選；尚未發布或變更 runtime。舊首頁以固定歷史 SHA 保留。DOC-001-B：雙語首頁、SVG 視覺資產與 [展示指南](../docs/DEMO_GUIDE.md) 已準備；下一步 DEP-001 / PKG-002，正式下載與截圖待實機驗收。
 
-DOC-HISTORY-001：前端 58 份原始文件／LOG／收據盤點完成，54 blob 相同、4 更新，LOG 前綴一致；[工程歷程](../docs/engineering/README.md)。公開安全審查、外部 CI 日誌保存待辦。
+DOC-HISTORY-001：前端 58 份原始文件／LOG／收據盤點完成，54 blob 相同、4 更新，LOG 前綴一致；[工程歷程](../docs/engineering/README.md)。公開安全審查待辦；選定外部 CI 證據已依 EVID-CI-001 私有封存。
 
 DOC-GOV-001～006：文件治理基礎限定結案，見 [治理中心](../docs/governance/README.md)；自動稽核、離線備份、公開審查與實機驗收仍待辦。接續 DEP-001 / PKG-002。
+
+EVID-CI-001：7 次關鍵 CI、15 API 解碼 job 日誌（含首次失敗）、3 原始 artifact ZIP 已私有封存；外層及 Preview 內層 SHA-256/CRC 通過。見 [證據中心](../docs/evidence/README.md)；完整 Git 備份、公開審查與正式實機驗收仍未完成。
