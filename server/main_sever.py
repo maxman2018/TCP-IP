@@ -78,7 +78,7 @@ async def handle_client(
                 if isinstance(payload,dict)
                 else payload
             )
-            print(f"[catch package]{addr}->{payload}")
+            print(f"[catch package]{addr}->{safe_payload}")
             reply = await route_request(payload,pool,session,writer,chatroom)
             await chatroom.send_to(writer,reply)
     except asyncio.CancelledError:
