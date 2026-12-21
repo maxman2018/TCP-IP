@@ -94,6 +94,8 @@ class ActualNonChatBrowser(unittest.TestCase):
                     module(a, "knowledge")
                     a.get_by_role("link", name="開啟知識百科").click()
                     expect(a.locator(".wiki-entries article")).to_have_count(12)
+                    a.locator(".wiki-sidebar").get_by_role("link", name="TCP/IP 網路技術").click()
+                    expect(a.locator(".wiki-entries article")).to_have_count(9)
                     a.locator(".wiki-tabs").get_by_role("link", name="字詞索引").click()
                     a.locator(".wiki-index a").filter(has_text="UDP").click()
                     expect(a.locator(".wiki-entries article")).to_have_count(1)

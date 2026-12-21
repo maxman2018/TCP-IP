@@ -868,3 +868,6 @@ main 8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7 相對 c5f688e2185996ff16938bdda41
 
 ## 2026-12-21｜PKG-003-B-R1
 - CI 50718633140 的新固定 wheel 與既有 runtime/builder 漏洞稽核無已知漏洞報告；建置於 HOST 後 ValueError，未產生 EXE。初步懷疑 Windows checkout 新 peer.lock 的 CRLF 改變 SHA-256。沿用既有 .gitattributes LF 規範；增加鎖檔 byte SHA-256 測試與 BUILDER_LOCK/PEER_LOCK/RUNTIME_LOCK 診斷，保留完整性門檻；本機 4/4 通過，待 Windows 重跑。
+
+## 2026-12-21｜ACC-001-A-R1
+- 真實 Chromium/MySQL CI 50718633149 已通過部署、啟動器、完整 Python/JS 及 Chromium 安裝；新增 E2E 在百科字詞索引點擊 UDP 時逾時。原測試未選 TCP/IP 分類而直接查首頁分頁；補上類別切換及 9 條目確認，維持真實 UDP 索引條目驗證。不改產品 UI 或後端；保留首次失敗。
