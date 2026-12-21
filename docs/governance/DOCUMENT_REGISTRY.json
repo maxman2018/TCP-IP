@@ -167,6 +167,12 @@
       "public_review": "NOT_RUN"
     },
     {
+      "path": "client/NONCHAT_LAUNCHER.md",
+      "lifecycle": "ACTIVE",
+      "classification": "INTERNAL_REVIEW",
+      "public_review": "NOT_RUN"
+    },
+    {
       "path": "client/PERFORMANCE.md",
       "lifecycle": "HISTORICAL",
       "classification": "INTERNAL_REVIEW",

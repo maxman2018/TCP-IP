@@ -48,7 +48,7 @@ The browser uses local HTTP; service requests travel through TCP/TLS. Encycloped
 
 ## Quick start
 
-Use Python 3.13, local MySQL (8.4 in CI) and a modern browser. Default ports: HTTP 8080, TCP/TLS 6000, MySQL 3306. Follow the [Windows source setup guide (Traditional Chinese)](docs/QUICKSTART.md). Do not disable TLS verification or use a root database account.
+Use Python 3.13, local MySQL (8.4 in CI) and a modern browser. The source launcher candidate assigns local HTTP and TCP/TLS ports automatically; local MySQL is separately installed and runs on port 3306 by default. Follow the [Windows source setup guide (Traditional Chinese)](docs/QUICKSTART.md). Do not disable TLS verification or use a root database account.
 
 ## Source layout
 

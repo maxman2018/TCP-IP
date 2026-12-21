@@ -1,0 +1,9 @@
+# Local development artifacts; never rely on ignore rules as a security boundary.
+/.venv/
+/.env
+/test-certs/
+/knowledge.sqlite3
+/knowledge.sqlite3-*
+/workbench-data/
+/dist/
+/build/

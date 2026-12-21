@@ -63,7 +63,7 @@ flowchart LR
 
 ## 快速開始
 
-目前為原始碼本機整合模式，建議使用 Python 3.13、MySQL 8.4（CI 驗證版本）及現代瀏覽器。預設本機連接埠：HTTP 8080、TCP/TLS 6000、MySQL 3306。
+目前為原始碼本機整合模式，建議使用 Python 3.13、MySQL 8.4（CI 驗證版本）及現代瀏覽器。原始碼 Launcher 候選自動配置本機 HTTP、TCP/TLS 埠；MySQL 預設 3306 且須另行安裝啟動。
 
 請依照 [Windows 環境與啟動指南](docs/QUICKSTART.md) 完成資料庫初始化、依賴安裝、測試憑證及服務啟動。正式 EXE 尚未發布，不需自行停用防火牆或憑證驗證。
 

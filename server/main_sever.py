@@ -124,10 +124,10 @@ async def handle_client(reader, writer, pool, *, knowledge=None) -> None:
             pass
 
 
-async def start_backend(pool, knowledge, context, *, host="127.0.0.1", port=6000):
+async def start_backend(pool, knowledge, context, *, host="127.0.0.1", port=6000, active_tasks=None):
     if host != "127.0.0.1":
         raise ValueError("LOOPBACK_REQUIRED")
-    active = set()
+    active = set() if active_tasks is None else active_tasks
 
     async def admitted(reader, writer):
         task = asyncio.current_task()

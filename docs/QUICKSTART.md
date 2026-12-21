@@ -1,8 +1,8 @@
-# Windows 本機整合快速開始
+# Windows 本機整合快速開始（DEP-001 / PKG-002 候選）
 
-[返回文件中心](README.md)
+[返回文件中心](README.md) · [啟動器契約與驗收](../client/NONCHAT_LAUNCHER.md)
 
-適用於目前 dev/integration-nonchat 原始碼，僅供本機測試；正式 EXE 尚未發布。
+只供本機展示驗收。此階段使用原始碼；正式 Windows EXE 尚未發布。**MySQL 必須另行安裝及啟動**，啟動器不會自動下載、啟停或修改 MySQL 服務。
 
 ## 1. 準備環境
 
@@ -14,49 +14,41 @@ python -m venv .venv
 & .\.venv\Scripts\python.exe -m pip check
 ```
 
-這是開發環境指引，不是已驗收的免安裝發布包。
+## 2. 管理員一次性初始化（獨立操作）
 
-## 2. MySQL
-
-由資料庫管理員在新的測試資料庫套用 [schema.sql](../server/schema.sql)，建立獨立非 root 應用帳號，只授予 users 表 SELECT、INSERT。不要覆蓋既有資料庫。Server 程序須取得以下環境變數：
-
-| 變數 | 用途 |
-| --- | --- |
-| TCPIP_DB_HOST | 127.0.0.1 |
-| TCPIP_DB_PORT | 3306 |
-| TCPIP_DB_NAME | 測試資料庫名稱 |
-| TCPIP_DB_USER | 非 root 應用帳號 |
-| TCPIP_DB_PASSWORD | 由操作者安全提供，不寫入命令歷史或版本庫 |
-
-## 3. 產生知識庫與測試憑證
-
-使用新的輸出路徑，不覆蓋既有檔案：
+確認 MySQL 已在 127.0.0.1:3306 運行，使用**新的測試資料庫與應用帳號**：
 
 ```powershell
-& .\.venv\Scripts\python.exe -m client.knowledge_builder build --output knowledge.sqlite3
-& .\.venv\Scripts\python.exe -m security_transport.dev_certificates test-certs
+& .\.venv\Scripts\python.exe -m server.deployment provision --database tcpip_workbench --user tcpip_app
 ```
 
-測試 CA 只供本程式使用，不安裝至 Windows 信任庫，不提交私鑰。
+依畫面輸入應用帳號新密碼（至少 16 字元）、確認建立、再次輸入應用密碼及 MySQL 管理員密碼；密碼不在命令列參數內。此命令只建立新資料庫、`users` 資料表與本機帳號，僅授予 SELECT、INSERT。已有資料庫或相同使用者名稱時拒絕覆蓋；不得以刪除舊資料或放寬權限解決。若 DDL 部分成功或連線中斷，由管理員查明實際物件後處理，不會自動重試、刪除、回復或重設密碼。管理員可在確認自己的 MySQL 主機比對政策後選用 `--account-host localhost`；不得使用 `%`。建置指令需要可讀取 mysql.user 並建立資料庫、資料表、帳號及授權的管理員。
 
-## 4. 啟動
-
-第一個 PowerShell（已設定資料庫環境變數）：
+已有相容資料庫時只執行檢查：
 
 ```powershell
-& .\.venv\Scripts\python.exe -m server.main_sever --cert test-certs/server.pem --key test-certs/server.key --knowledge-db knowledge.sqlite3
+& .\.venv\Scripts\python.exe -m server.deployment check --database tcpip_workbench --user tcpip_app
 ```
 
-第二個 PowerShell（同一倉庫根目錄）：
+預期 `DB_READY`。使用非管理員應用密碼。程式檢查 CURRENT_USER、users 欄位、索引及最小權限，不讀取會員列或寫入資料。部署工具僅接受小寫英文字母開頭，後續小寫英數及底線，名稱 1–32 字元。若有自訂連接埠，兩個命令加 `--port <port>`。
+
+## 3. 開啟正式後端啟動器（來源候選）
 
 ```powershell
-& .\.venv\Scripts\python.exe -m client.nonchat_web --ca test-certs/ca.pem --knowledge-db knowledge.sqlite3
+& .\.venv\Scripts\python.exe -m client.nonchat_launcher
 ```
 
-瀏覽 http://127.0.0.1:8080/ui，註冊測試帳號、登入、查詢知識、使用密碼工具、登出。聊天室目前停用。
+- 輸入資料庫、應用帳號、密碼與連接埠（不是網頁會員帳密）。
+- 選擇既有可信的 `.sqlite3` 知識庫（唯讀），或留空由內建 seed 建立本次臨時快照。
+- 點擊「啟動服務」，確認顯示本機真實 Server 就緒，再點「開啟網頁」。
+- TCP、HTTP 使用 OS 分配的 loopback 連接埠；本次建立專用 CA 與伺服器憑證，無需安裝至作業系統信任庫。
+- 在網頁註冊測試帳號、登入、查詢知識、瀏覽百科、使用 Type 4、登出。聊天室未整合。
+- 點「停止服務」或關閉啟動器，回收本次 HTTP、TCP、TLS、MySQL 連線池；保留 MySQL 服務與其中會員資料。未選擇外部快照時，本次臨時 SQLite 一併回收，內建 seed 保留。
 
-## 5. 停止及排錯
+MySQL 應用密碼只保留在本次程式記憶體，不寫入設定檔；每次重新啟動需重新輸入。若健康檢查失敗，請依固定診斷代碼排錯，**不得停用 TLS、改用 root 或自動轉為 Preview**。健康狀態不代表所有會員操作持續成功；MySQL 權限與 schema 在啟動時檢查。 
 
-先登出，於 Web 程序按 Ctrl+C，再停止 TCP Server。不要停止不屬於本專案的 MySQL 服務。若啟動失敗，檢查連接埠占用、MySQL 帳號權限、SQLite 路徑及憑證是否配對；不得以停用 TLS 或改用 root 解決。
+## 4. 進階獨立程序（工程診斷）
 
-詳見 [整合驗收與限制](../client/NONCHAT_INTEGRATION.md)。此流程尚待正式 Windows 實機複驗。
+原始兩程序操作見 [原整合紀錄](../client/NONCHAT_INTEGRATION.md)；保留給工程診斷，展示優先使用上述啟動器。透過 TCPIP_DB_* 環境變數供自動化測試，勿將真實帳密寫入命令歷史、`.env`、日誌或版本庫。勿停止不屬於本專案的 MySQL 服務。
+
+目前正式 Windows 實機、完整瀏覽器與乾淨機器驗收仍未完成；本文件會依實機結果補充。

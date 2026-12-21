@@ -49,6 +49,11 @@ jobs:
       - name: Real MySQL, TLS, SQLite and peer crypto
         run: |
           python -m unittest discover -s client/tests -p test_peer_integration.py -v
+      - name: Deployment and actual launch readiness
+        run: |
+          python -m unittest discover -s client/tests -p test_deployment.py -v
+          python -m unittest discover -s client/tests -p test_nonchat_launcher.py -v
+          python -m client.nonchat_launcher --check-only --disposable-ci
       - name: Existing frontend and Preview regressions
         run: |
           python -m unittest discover -s client/tests -v

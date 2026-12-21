@@ -72,3 +72,7 @@ python -m client.nonchat_web --ca test-certs/ca.pem --knowledge-db knowledge.sql
 - 本機追加：同學 GCM、CBC 加密容器與 Preview 在雙向交互解密 PASS；SQLite store/catalog/builder/preview 29 項 PASS、持續 Session 9 項 PASS、候選測試9項 PASS。
 - 全部 5 個 CI jobs SUCCESS；前次授權設定失敗保留。原始 `main` 與 `dev/frontend` 分支未移動、三個同學交接 blob 完全一致。
 - 未執行：真實後端版老師電腦瀏覽器手動驗收、正式 EXE 封裝/乾淨機器、Type3 共同路由、正式公共部署；原主線 registry 不變。後續先準備正式交付候選與實機指南，再於使用者/同學設備實測。此驗收並非資安或公開部署保證。
+
+## DEP-001 / PKG-002 接續（候選）
+
+新增 [本機啟動器與部署檢查](NONCHAT_LAUNCHER.md)，同學程式僅兩個相容性入口增添選用參數：db_manager 接收私有 env mapping，start_backend 接收 owner 連線 tasks；核心 SQL/hash、密碼學、聊天室、共同工具及 protocol.json 未改。原兩程序啟動方法保留為工程診斷，展示優先新 [快速開始](../docs/QUICKSTART.md)。

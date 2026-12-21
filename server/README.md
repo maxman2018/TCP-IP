@@ -11,6 +11,7 @@
 | cogs/login_signup/authr.py | 註冊與登入 |
 | cogs/crypto/crypto.py | 密碼學核心 |
 | cogs/chat/chatroom.py | 同學交接聊天模組，尚未接入現行路由 |
+| deployment.py | 分離式 create-only 初始化與唯讀 schema／權限檢查 |
 | schema.sql | 新測試資料庫會員表範本 |
 | requirements.txt | 後端 Python 依賴 |
 

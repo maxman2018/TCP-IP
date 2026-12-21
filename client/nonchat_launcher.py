@@ -1,0 +1,272 @@
+"""TCP/IP Workbench – actual non-chat integration launcher (loopback only)."""
+import argparse
+import os
+from pathlib import Path
+from queue import Empty, Queue
+import sys
+from threading import Event, Thread
+
+from server.deployment import CI_DB, DeploymentError, RuntimeDatabase
+from .nonchat_runtime import LaunchSettings, RuntimeFailure, run_service
+
+LABELS = {
+    "PREPARE": "準備 SQLite 知識庫與臨時資料",
+    "DATABASE_TCP": "檢查 MySQL 權限並啟動 TCP/TLS",
+    "HTTP": "啟動本機 HTTP 並檢查回應",
+    "READY": "服務已啟動（本機非聊天室整合）",
+    "STOPPING": "正在回收本次服務資源",
+    "STOPPED": "已停止；MySQL 服務與資料保留",
+    "START_CANCELLED": "已取消啟動",
+    "DB_NAME_INVALID": "資料庫或帳號名稱格式錯誤",
+    "DB_CONFIG_INVALID": "請填入有效的非 root 應用帳號、密碼及連接埠",
+    "DB_ACCOUNT_SCOPE": "MySQL 應用帳號須限制在本機",
+    "DB_GRANTS_MISMATCH": "MySQL 權限不符：僅允許 users 表 SELECT、INSERT",
+    "DB_SCHEMA_MISMATCH": "MySQL users 資料表契約不符",
+    "DB_UNAVAILABLE": "MySQL 無法連線或檢查未完成",
+    "DB_CLEANUP_INCOMPLETE": "MySQL 連線回收未確認",
+    "KB_UNAVAILABLE": "SQLite 知識庫缺失、格式不符或沒有已審閱條目",
+    "TLS_SETUP_FAILED": "臨時 TLS 憑證建立失敗",
+    "TLS_PROBE_FAILED": "TLS 交握或後端驗證失敗",
+    "TCP_START_FAILED": "TCP 啟動失敗，請檢查連接埠",
+    "TCP_RUNTIME_FAILED": "TCP 執行錯誤",
+    "TCP_START_TIMEOUT": "TCP 啟動逾時",
+    "TCP_CLEANUP_INCOMPLETE": "TCP 或 MySQL 回收未確認；請勿再次啟動",
+    "HTTP_START_FAILED": "HTTP 啟動失敗，請檢查連接埠",
+    "HTTP_PROBE_FAILED": "HTTP 健康檢查失敗",
+    "HTTP_RUNTIME_FAILED": "HTTP 執行錯誤",
+    "HTTP_CLEANUP_INCOMPLETE": "HTTP 回收未確認；請勿再次啟動",
+    "LIVE_PROBE_FAILED": "服務健康檢查失敗，已要求停止本次服務",
+    "PREPARE_FAILED": "相依套件或暫存資料準備失敗",
+    "LAUNCH_CONFIG_INVALID": "啟動設定無效",
+    "START_FAILED": "服務啟動失敗",
+}
+
+
+def _console(code):
+    # Windowed frozen build may have no stdout. CI relies on exit status.
+    if sys.stdout is not None:
+        print(code, flush=True)
+
+
+def check_assets():
+    """Offline smoke only: imports, bundled data, generated SQLite and TLS; not DB acceptance."""
+    from tempfile import TemporaryDirectory
+    from server.main_sever import start_backend
+    from security_transport.dev_certificates import generate
+    from security_transport.tls_server import server_context
+    from .nonchat_runtime import prepare_knowledge
+    from .nonchat_web import create_integration_app
+    from .nonchat_gateway import NonChatGateway
+    from flask import Flask
+    from werkzeug.serving import make_server
+    if sys.platform == "win32":
+        from tkinter import Tk  # import only, no display required
+    with TemporaryDirectory(prefix="tcpip-assets-") as directory:
+        root = Path(directory)
+        prepare_knowledge(root)
+        _, cert, key = generate(root / "certs")
+        server_context(cert, key)
+        # Resolve resources the same way the Flask application does.
+        client_root = Path(__file__).resolve().parent
+        for file in ("templates/simulation.html", "templates/knowledge_wiki.html",
+                     "static/css/main.css", "static/js/sim_ui.mjs",
+                     "static/js/ui_api.mjs", "static/js/workspace_nav.mjs"):
+            if not (client_root / file).is_file() or not (client_root / file).stat().st_size:
+                raise RuntimeFailure("ASSET_CHECK_FAILED")
+
+
+def show_gui():
+    import tkinter as tk
+    from tkinter import filedialog, ttk
+    import webbrowser
+
+    root = tk.Tk()
+    root.title("TCP/IP Workbench｜非聊天室整合")
+    root.minsize(570, 410)
+    root.columnconfigure(0, weight=1)
+    body = ttk.Frame(root, padding=20)
+    body.grid(sticky="nsew")
+    body.columnconfigure(1, weight=1)
+    fields = {"database": tk.StringVar(value="tcpip_workbench"),
+              "user": tk.StringVar(value="tcpip_app"),
+              "password": tk.StringVar(), "db_port": tk.StringVar(value="3306"),
+              "knowledge": tk.StringVar()}
+    ttk.Label(body, text="TCP/IP Workbench", font=("TkDefaultFont", 16, "bold")).grid(
+        row=0, column=0, columnspan=3, sticky="w")
+    ttk.Label(body, text="本機真實 Server／MySQL · Type 1、2、4；聊天室未整合").grid(
+        row=1, column=0, columnspan=3, sticky="w", pady=(2, 16))
+    entries = []
+    for row, (key, label) in enumerate((("database", "MySQL 資料庫"), ("user", "MySQL 應用帳號"),
+                                        ("password", "MySQL 應用密碼"), ("db_port", "MySQL 連接埠"),
+                                        ("knowledge", "SQLite 知識庫（選用）")), start=2):
+        ttk.Label(body, text=label).grid(row=row, column=0, sticky="w", pady=4)
+        entry = ttk.Entry(body, textvariable=fields[key], show="*" if key == "password" else "")
+        entry.grid(row=row, column=1, sticky="ew", pady=4, padx=(10, 0))
+        entries.append(entry)
+    def browse():
+        path = filedialog.askopenfilename(title="選擇現有的唯讀知識庫",
+                                         filetypes=[("SQLite snapshot", "*.sqlite3")])
+        if path:
+            fields["knowledge"].set(path)
+    pick = ttk.Button(body, text="選擇", command=browse)
+    pick.grid(row=6, column=2, padx=(6, 0))
+
+    ttk.Label(body, text="MySQL 固定使用 127.0.0.1。空白知識庫路徑使用內建資料。").grid(
+        row=7, column=0, columnspan=3, sticky="w", pady=(3, 12))
+    status = tk.StringVar(value="尚未啟動")
+    detail = tk.StringVar(value="請先由管理員建立最小權限資料庫；不會儲存密碼。")
+    url = tk.StringVar(value="")
+    ttk.Separator(body).grid(row=8, column=0, columnspan=3, sticky="ew", pady=(0, 10))
+    ttk.Label(body, textvariable=status, font=("TkDefaultFont", 12, "bold"), wraplength=500).grid(
+        row=9, column=0, columnspan=3, sticky="w")
+    ttk.Label(body, textvariable=detail, wraplength=500).grid(row=10, column=0, columnspan=3, sticky="w", pady=5)
+    ttk.Entry(body, textvariable=url, state="readonly").grid(row=11, column=0, columnspan=3, sticky="ew", pady=6)
+    actions = ttk.Frame(body)
+    actions.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(5, 0))
+    events = Queue()
+    worker = None
+    stop = None
+    closing = False
+    blocked = False
+
+    def activate(active):
+        for entry in entries:
+            entry.configure(state="disabled" if active else "normal")
+        pick.configure(state="disabled" if active else "normal")
+        start.configure(state="disabled" if active or blocked or closing else "normal")
+        stop_button.configure(state="normal" if active else "disabled")
+        if not active:
+            open_button.configure(state="disabled")
+            copy_button.configure(state="disabled")
+
+    def launch():
+        nonlocal worker, stop
+        if blocked or worker is not None and worker.is_alive():
+            return
+        try:
+            db = RuntimeDatabase(fields["database"].get(), fields["user"].get(),
+                                 fields["password"].get(), int(fields["db_port"].get()))
+            selected = fields["knowledge"].get()
+            settings = LaunchSettings(db, Path(selected) if selected else None)
+        except (DeploymentError, RuntimeFailure, ValueError) as exc:
+            code = str(exc) if isinstance(exc, (DeploymentError, RuntimeFailure)) else "DB_CONFIG_INVALID"
+            status.set(LABELS.get(code, LABELS["DB_CONFIG_INVALID"]))
+            return
+        fields["password"].set("")
+        url.set("")
+        status.set(LABELS["PREPARE"])
+        detail.set("請稍候；不會連線至公開網路，也不會自動切換 Preview。")
+        activate(True)
+        stop = Event()
+        worker = Thread(target=run_service, args=(settings, stop, events.put), name="nonchat-launch-owner")
+        worker.start()
+
+    def stop_now():
+        if stop is not None:
+            stop.set()
+            status.set(LABELS["STOPPING"])
+            open_button.configure(state="disabled")
+            copy_button.configure(state="disabled")
+            stop_button.configure(state="disabled")
+
+    def open_page():
+        if url.get() and worker is not None and worker.is_alive() and not stop.is_set():
+            try:
+                if not webbrowser.open(url.get()):
+                    detail.set("瀏覽器未接受開啟請求，請複製網址。")
+            except Exception:
+                detail.set("瀏覽器未接受開啟請求，請複製網址。")
+
+    def copy_url():
+        if url.get() and worker is not None and worker.is_alive() and not stop.is_set():
+            root.clipboard_clear()
+            root.clipboard_append(url.get())
+            detail.set("已複製本機網址。")
+
+    start = ttk.Button(actions, text="啟動服務", command=launch)
+    stop_button = ttk.Button(actions, text="停止服務", command=stop_now, state="disabled")
+    open_button = ttk.Button(actions, text="開啟網頁", command=open_page, state="disabled")
+    copy_button = ttk.Button(actions, text="複製網址", command=copy_url, state="disabled")
+    for button in (start, stop_button, open_button, copy_button):
+        button.pack(side="left", padx=(0, 6))
+
+    def poll():
+        nonlocal worker, blocked
+        while True:
+            try:
+                event = events.get_nowait()
+            except Empty:
+                break
+            status.set(LABELS.get(event.code, event.code))
+            if event.code == "READY" and stop is not None and not stop.is_set():
+                url.set(event.url)
+                detail.set(f"TCP {event.tcp_port}；HTTP {event.http_port}。MySQL 啟動檢查與 TLS/HTTP 探測通過。")
+                open_button.configure(state="normal")
+                copy_button.configure(state="normal")
+            elif event.code not in {"PREPARE", "DATABASE_TCP", "HTTP"}:
+                url.set("")
+                open_button.configure(state="disabled")
+                copy_button.configure(state="disabled")
+                detail.set(f"診斷：{event.code}（不含帳密或敏感資料）")
+            if "CLEANUP_INCOMPLETE" in event.code:
+                blocked = True
+        if worker is not None and not worker.is_alive():
+            worker.join()
+            # A final event may have arrived after the queue check above; process it first.
+            if not events.empty():
+                root.after(10, poll)
+                return
+            worker = None
+            activate(False)
+        if closing and worker is None:
+            root.destroy()
+            return
+        root.after(100, poll)
+
+    def close_window():
+        nonlocal closing
+        closing = True
+        start.configure(state="disabled")
+        stop_now()
+        if worker is None:
+            root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", close_window)
+    root.after(100, poll)
+    root.mainloop()
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-only", action="store_true",
+                      help="explicitly use TCPIP_DB_* env; start and stop actual services")
+    mode.add_argument("--check-assets", action="store_true", help="offline package smoke, no DB connection")
+    parser.add_argument("--disposable-ci", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.disposable_ci and (not args.check_only or os.environ.get("TCPIP_TEST_MYSQL") != "1"
+                               or os.environ.get("TCPIP_DB_NAME") != CI_DB):
+        _console("DB_CONFIG_INVALID")
+        return 2
+    if args.check_assets:
+        try:
+            check_assets()
+            _console("ASSET_CHECK_PASS_LIMITED")
+            return 0
+        except Exception:
+            _console("ASSET_CHECK_FAILED")
+            return 4
+    if args.check_only:
+        try:
+            settings = LaunchSettings(RuntimeDatabase.from_env())
+        except DeploymentError as exc:
+            _console(str(exc))
+            return 2
+        return run_service(settings, Event(), lambda event: _console(event.code),
+                           check_only=True, disposable_ci=args.disposable_ci)
+    return show_gui()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

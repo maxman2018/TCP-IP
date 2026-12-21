@@ -27,3 +27,5 @@ DOC-HISTORY-001：前端 58 份原始文件／LOG／收據盤點完成，54 blob
 DOC-GOV-001～006：文件治理基礎限定結案，見 [治理中心](../docs/governance/README.md)；自動稽核、離線備份、公開審查與實機驗收仍待辦。接續 DEP-001 / PKG-002。
 
 EVID-CI-001：7 次關鍵 CI、15 API 解碼 job 日誌（含首次失敗）、3 原始 artifact ZIP 已私有封存；外層及 Preview 內層 SHA-256/CRC 通過。見 [證據中心](../docs/evidence/README.md)；完整 Git 備份、公開審查與正式實機驗收仍未完成。
+
+DEP-001 / PKG-002：新 [部署及啟動器候選](NONCHAT_LAUNCHER.md) 已實作；固定 CI 驗收待確認。本機使用 [新版快速開始](../docs/QUICKSTART.md)，不以主機管理員帳號執行；Windows 封裝、正式實機尚未完成。
