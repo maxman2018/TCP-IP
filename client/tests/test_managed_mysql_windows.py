@@ -164,9 +164,19 @@ class ManagedWindowsTests(unittest.TestCase):
                 self.assertFalse(failed[1].is_alive())
                 self.assertEqual(failed[3], [3])
                 self.assertFalse(failed[4].alive())
-            with socket.socket() as probe:
-                probe.settimeout(1)
-                self.assertEqual(probe.connect_ex(("127.0.0.1", port)), 0)
+                codes = []
+                while not failed[2].empty():
+                    codes.append(failed[2].get().code)
+                self.assertEqual(codes[-1], "MANAGED_PORT_UNAVAILABLE")
+                self.assertNotIn("MANAGED_DB_START", codes)
+            # Verify the original owner still accepts new connections, and
+            # that the managed preflight made no connection to this listener.
+            foreign.settimeout(.2)
+            with self.assertRaises(TimeoutError):
+                foreign.accept()
+            with socket.create_connection(("127.0.0.1", port), timeout=2):
+                accepted, _ = foreign.accept()
+                accepted.close()
         second = self.start()
         ready2, seen2 = self.ready(second)
         self.assertNotIn("MANAGED_INITIALIZE", seen2)

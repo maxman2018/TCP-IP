@@ -21,6 +21,7 @@ LABELS = {
     "MANAGED_RUNTIME_MISSING": "內建 MySQL 執行環境缺少；請使用完整部署包",
     "MANAGED_RUNTIME_INTEGRITY": "內建 MySQL 執行環境完整性不符；請重新準備",
     "MANAGED_WINDOWS_REQUIRED": "內建 MySQL 模式限 Windows",
+    "MANAGED_PORT_UNAVAILABLE": "內建 MySQL 連接埠已被占用，未連接其他服務；請重新啟動。",
     "MANAGED_PATH_UNSAFE": "資料或執行環境路徑不安全",
     "MANAGED_ASCII_PATH_REQUIRED": "此 MySQL 版本無法使用目前的中文路徑，且系統沒有可用短路徑。原資料未更動。請使用英數路徑或聯絡技術組。",
     "MANAGED_ALREADY_RUNNING": "另一個 Launcher 正管理此資料庫",

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import subprocess
+import socket
 from pathlib import Path
 import tempfile
 from threading import Event
@@ -83,6 +84,22 @@ class ManagedStateTests(unittest.TestCase):
             with self.assertRaisesRegex(m.ManagedError, "MANAGED_ASCII_PATH_REQUIRED"):
                 m.mysql_path(unicode)
         self.assertTrue(unicode.is_dir())
+
+    def test_occupied_port_preflight_does_not_connect(self):
+        with socket.socket() as foreign:
+            if m.sys.platform == "win32":
+                foreign.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            foreign.bind(("127.0.0.1", 0))
+            foreign.listen(2)
+            port = foreign.getsockname()[1]
+            with self.assertRaisesRegex(m.ManagedError, "MANAGED_PORT_UNAVAILABLE"):
+                m._assert_port_available(port)
+            foreign.settimeout(.1)
+            with self.assertRaises(TimeoutError):
+                foreign.accept()
+            with socket.create_connection(("127.0.0.1", port), timeout=2):
+                accepted, _ = foreign.accept()
+                accepted.close()
 
     def test_options_do_not_use_global_configs_or_x_protocol(self):
         args = m.server_args(Path("C:/runtime"), self.root / "data", 44551)

@@ -359,10 +359,24 @@ def child_environment(bin_dir, environ):
     return env
 
 
-def _free_port():
+def _bind_probe(port):
     with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
+        # On Windows prevent sharing an already-bound listener.
+        if sys.platform == "win32":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        s.bind(("127.0.0.1", port))
         return s.getsockname()[1]
+
+
+def _free_port():
+    return _bind_probe(0)
+
+
+def _assert_port_available(port):
+    try:
+        _bind_probe(port)
+    except OSError:
+        raise ManagedError("MANAGED_PORT_UNAVAILABLE") from None
 
 
 def _cancel(stop):
@@ -520,6 +534,10 @@ class ManagedMySQL:
                 self.identifier = self.values["uuid"]
             _cancel(stop)
             self.port = _free_port()
+            # Fail before attempting authentication if the candidate port
+            # is already occupied. Binding after release is still a race;
+            # the child and instance identity checks remain mandatory.
+            _assert_port_available(self.port)
             emit(LaunchEvent("MANAGED_DB_START"))
             self._spawn(server_args(self.runtime, self.root / DATA, self.port,
                                     self.root / BOOTSTRAP if fresh else None))
