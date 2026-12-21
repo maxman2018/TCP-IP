@@ -930,3 +930,5 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 [DEP-002-A-R4] 2026-12-21: 8885283 native 18/19 PASS incl Unicode short-name lifecycle; ASCII integrated test reached occupied-port fault after successful first setup and Type1–4, failed foreign probe 10035. R4 exclusive bind preflight; foreign no-connect/accept test. 17 local PASS / 3 native SKIP.
 
 [DEP-002-A-R4 ACCEPTANCE] 2026-12-21: 0b1b1d3 all three CI workflows SUCCESS (50827563399/50827563340/50827563521); native targeted 20/20 PASS in 58.272s, Unicode alias PASS, frozen --check-managed two runs exit 0. PASS_LIMITED_NATIVE_CI; offline redistribution/VC++/clean-PC GUI release gates remain. Documentation-only record.
+
+[DEP-002-B] 2026-12-21: user approved application-only prerelease with consent-based official download or local ZIP import. Pinned R4 SHA-256, per-user cache verified against official archive, transactional bounded staging, loader prereq probe, official VC++ link, Python/third-party notices, operator guide, exact-commit release gate. Local 29 PASS / 3 Windows-only SKIP. Native acceptance and actual release pending.

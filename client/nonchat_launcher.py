@@ -8,17 +8,28 @@ from threading import Event, Thread
 
 from server.deployment import CI_DB, DeploymentError, RuntimeDatabase
 from .nonchat_runtime import LaunchSettings, RuntimeFailure, run_service
-from .managed_launcher import run_managed
-from .managed_mysql import default_runtime, MANIFEST
+from .managed_mysql import ManagedError
+from .managed_provision import cache_path, local_vendor_archive, run_prepared_managed, VC_URL
 
 LABELS = {
+    "MANAGED_ACQUIRE_DOWNLOAD": "正在由 MySQL 官方網站下載（約 268 MB）",
+    "MANAGED_ACQUIRE_IMPORT": "正在核對選取的官方 ZIP",
+    "MANAGED_ACQUIRE_EXTRACT": "正在解壓縮已驗證的 MySQL 執行環境",
+    "MANAGED_ACQUIRE_VERIFY": "正在核對官方 ZIP 與完整檔案清單",
+    "MANAGED_RUNTIME_PROBE": "正在檢查 Windows 執行階段相依性",
+    "MANAGED_ARCHIVE_INTEGRITY": "MySQL 官方 ZIP 雜湊不符；未執行任何檔案",
+    "MANAGED_DOWNLOAD_FAILED": "官方下載未完成；可重試或離線匯入",
+    "MANAGED_PROVISION_FAILED": "本機執行環境準備失敗；既有會員資料未更動",
+    "MANAGED_CACHE_EXISTS": "已有其他配置作業；請重新啟動",
+    "MANAGED_RUNTIME_PROBE_FAILED": "MySQL 執行檔自檢失敗；未初始化資料庫",
+    "MANAGED_VC_RUNTIME_REQUIRED": "缺少或不相容的 VC++ x64 執行階段；請按「取得 VC++」安裝後重試",
     "MANAGED_VERIFY": "核對內建 MySQL 執行環境",
     "MANAGED_INITIALIZE": "首次配置資料庫，請稍候",
     "MANAGED_DB_START": "啟動本機專用 MySQL 並驗證權限",
     "MANAGED_DB_READY": "內建 MySQL 已就緒",
     "MANAGED_DB_STOP": "正在安全停止內建 MySQL",
     "MANAGED_STOPPED": "服務與內建 MySQL 已停止；資料保留",
-    "MANAGED_RUNTIME_MISSING": "內建 MySQL 執行環境缺少；請使用完整部署包",
+    "MANAGED_RUNTIME_MISSING": "內建 MySQL 執行環境缺少；請選擇官方下載或離線匯入",
     "MANAGED_RUNTIME_INTEGRITY": "內建 MySQL 執行環境完整性不符；請重新準備",
     "MANAGED_WINDOWS_REQUIRED": "內建 MySQL 模式限 Windows",
     "MANAGED_PORT_UNAVAILABLE": "內建 MySQL 連接埠已被占用，未連接其他服務；請重新啟動。",
@@ -103,12 +114,12 @@ def check_assets():
 
 def show_gui():
     import tkinter as tk
-    from tkinter import filedialog, ttk
+    from tkinter import filedialog, ttk, messagebox
     import webbrowser
 
     root = tk.Tk()
     root.title("TCP/IP Workbench｜本機整合")
-    root.minsize(620, 510)
+    root.minsize(650, 570)
     root.columnconfigure(0, weight=1)
     body = ttk.Frame(root, padding=20)
     body.grid(sticky="nsew")
@@ -121,8 +132,13 @@ def show_gui():
         row=0, column=0, columnspan=3, sticky="w")
     ttk.Label(body, text="本機 TCP/TLS、MySQL、SQLite · 四大功能").grid(
         row=1, column=0, columnspan=3, sticky="w", pady=(2, 16))
-    available = (default_runtime() / MANIFEST).is_file()
-    db_mode = tk.StringVar(value="managed" if available else "external")
+    def available():
+        try:
+            return cache_path().exists() or local_vendor_archive().is_file()
+        except (ManagedError, OSError):
+            return False
+
+    db_mode = tk.StringVar(value="managed")
     modes = ttk.Frame(body)
     modes.grid(row=2, column=0, columnspan=3, sticky="w", pady=(0, 8))
     managed_radio = ttk.Radiobutton(modes, text="內建 MySQL（一鍵配置）", value="managed",
@@ -149,7 +165,7 @@ def show_gui():
 
     ttk.Label(body, text="MySQL 固定使用 127.0.0.1。空白知識庫路徑使用內建資料。").grid(
         row=8, column=0, columnspan=3, sticky="w", pady=(3, 12))
-    chat_enabled = tk.BooleanVar(value=available)
+    chat_enabled = tk.BooleanVar(value=True)
     chat_toggle = ttk.Checkbutton(body, text="啟用 Type 3 聊天室（整合候選）", variable=chat_enabled)
     chat_toggle.grid(row=14, column=0, columnspan=3, sticky="w", pady=(10, 0))
     status = tk.StringVar(value="尚未啟動")
@@ -176,6 +192,8 @@ def show_gui():
             radio.configure(state="disabled" if active else "normal")
         pick.configure(state="disabled" if active else "normal")
         chat_toggle.configure(state="disabled" if active else "normal")
+        offline_button.configure(state="normal" if not active and not blocked and db_mode.get() == "managed" else "disabled")
+        vc_button.configure(state="disabled" if active else "normal")
         start.configure(state="disabled" if active or blocked or closing else "normal")
         stop_button.configure(state="normal" if active else "disabled")
         if not active:
@@ -186,14 +204,14 @@ def show_gui():
         managed = db_mode.get() == "managed"
         if managed:
             chat_enabled.set(True)
-            detail.set("首次啟動自動建立獨立資料庫，不修改既有 MySQL。" if available else
-                       "此包尚未含已驗證的 MySQL runtime；請由技術組員準備完整包。")
+            detail.set("使用已準備的官方 ZIP 與獨立資料庫，不修改既有 MySQL。" if available() else
+                       "首次啟動可由官方下載 MySQL；無網路時可匯入已取得的官方 ZIP。")
         else:
             detail.set("使用既有 MySQL；請輸入原有應用帳號設定。不儲存外部密碼。")
         start.configure(text="一鍵啟動（含配置）" if managed else "啟動服務")
         activate(False)
 
-    def launch():
+    def launch(source=None):
         nonlocal worker, stop
         if blocked or worker is not None and worker.is_alive():
             return
@@ -202,6 +220,15 @@ def show_gui():
             selected = fields["knowledge"].get()
             knowledge = Path(selected) if selected else None
             use_chat = chat_enabled.get()
+            allow_download = False
+            if managed and source is None and not available():
+                allow_download = messagebox.askyesno(
+                    "首次配置 MySQL",
+                    "將從 MySQL 官方網站下載固定版本 ZIP（約 268 MB），核對 SHA-256 後保存至目前 Windows 使用者資料夾。\n"
+                    "不會安裝系統 MySQL 服務，也不會傳送會員資料。是否繼續？",
+                    parent=root)
+                if not allow_download:
+                    return
             if not managed:
                 db = RuntimeDatabase(fields["database"].get(), fields["user"].get(),
                                      fields["password"].get(), int(fields["db_port"].get()))
@@ -213,15 +240,34 @@ def show_gui():
         fields["password"].set("")
         url.set("")
         status.set(LABELS["PREPARE"])
-        detail.set("請稍候；不會連線至公開網路，也不會自動切換 Preview。")
+        detail.set("請稍候；僅在已同意時取得官方 ZIP，不會自動切換 Preview。")
         activate(True)
         stop = Event()
         if managed:
-            worker = Thread(target=run_managed, args=(knowledge, use_chat, stop, events.put),
+            worker = Thread(target=run_prepared_managed, args=(knowledge, use_chat, stop, events.put),
+                            kwargs={"source": source, "allow_download": allow_download},
                             name="managed-launch-owner")
         else:
             worker = Thread(target=run_service, args=(settings, stop, events.put), name="nonchat-launch-owner")
         worker.start()
+
+    def import_offline():
+        if db_mode.get() != "managed" or blocked or worker is not None and worker.is_alive():
+            return
+        chosen = filedialog.askopenfilename(title="選擇 MySQL 官方 8.4.13.1 Windows x64 ZIP",
+                                            filetypes=[("MySQL ZIP", "*.zip")], parent=root)
+        if chosen:
+            launch(Path(chosen))
+
+    def get_vc():
+        if messagebox.askyesno("取得官方 VC++",
+                               "將開啟 Microsoft 官方 x64 VC++ Redistributable 下載。請自行確認安裝提示；可能需要管理員權限。安裝完成後回到 Launcher 重試。",
+                               parent=root):
+            try:
+                if not webbrowser.open(VC_URL):
+                    detail.set("無法開啟官方下載，請洽技術組員。")
+            except Exception:
+                detail.set("無法開啟官方下載，請洽技術組員。")
 
     def stop_now():
         if stop is not None:
@@ -251,6 +297,12 @@ def show_gui():
     copy_button = ttk.Button(actions, text="複製網址", command=copy_url, state="disabled")
     for button in (start, stop_button, open_button, copy_button):
         button.pack(side="left", padx=(0, 6))
+    setup_actions = ttk.Frame(body)
+    setup_actions.grid(row=15, column=0, columnspan=3, sticky="w", pady=(8, 0))
+    offline_button = ttk.Button(setup_actions, text="離線匯入 ZIP 並啟動", command=import_offline)
+    vc_button = ttk.Button(setup_actions, text="取得 VC++（官方）", command=get_vc)
+    offline_button.pack(side="left", padx=(0, 6))
+    vc_button.pack(side="left")
     mode_changed()
     # mode_changed does not overwrite a future explicit choice of chat mode.
 
@@ -274,7 +326,9 @@ def show_gui():
                 copy_button.configure(state="disabled")
                 detail.set("資料庫資料已保留；可再次啟動。")
             elif event.code not in {"PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_VERIFY",
-                                    "MANAGED_INITIALIZE", "MANAGED_DB_START", "MANAGED_DB_READY"}:
+                                    "MANAGED_INITIALIZE", "MANAGED_DB_START", "MANAGED_DB_READY",
+                                    "MANAGED_ACQUIRE_DOWNLOAD", "MANAGED_ACQUIRE_IMPORT",
+                                    "MANAGED_ACQUIRE_EXTRACT", "MANAGED_ACQUIRE_VERIFY", "MANAGED_RUNTIME_PROBE"}:
                 url.set("")
                 open_button.configure(state="disabled")
                 copy_button.configure(state="disabled")
@@ -314,7 +368,8 @@ def main(argv=None):
     mode.add_argument("--check-only", action="store_true",
                       help="explicitly use TCPIP_DB_* env; start and stop actual services")
     mode.add_argument("--check-assets", action="store_true", help="offline package smoke, no DB connection")
-    mode.add_argument("--check-managed", action="store_true", help="explicit managed DB and complete service start/stop")
+    mode.add_argument("--check-managed", action="store_true", help="offline verified cache and complete service start/stop")
+    mode.add_argument("--check-managed-import", type=Path, help="CI: import the pinned official ZIP without network and check all services")
     parser.add_argument("--disposable-ci", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.disposable_ci and (not args.check_only or os.environ.get("TCPIP_TEST_MYSQL") != "1"
@@ -329,8 +384,9 @@ def main(argv=None):
         except Exception:
             _console("ASSET_CHECK_FAILED")
             return 4
-    if args.check_managed:
-        return run_managed(None, True, Event(), lambda event: _console(event.code), check_only=True)
+    if args.check_managed or args.check_managed_import:
+        return run_prepared_managed(None, True, Event(), lambda event: _console(event.code),
+                                    source=args.check_managed_import, check_only=True)
     if args.check_only:
         try:
             settings = LaunchSettings(RuntimeDatabase.from_env())

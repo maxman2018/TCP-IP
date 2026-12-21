@@ -35,50 +35,59 @@ def _safe_component(part):
             and not DEVICE.fullmatch(part) and not any(ord(c) < 32 or c in ':<>"|?*\\' for c in part))
 
 
-def extract_archive(archive, dest):
+def archive_entries(z):
+    """Validate the complete member list before reading or writing any entry."""
+    entries, seen, total = [], set(), 0
+    for info in z.infolist():
+        name = info.filename
+        parts = name.rstrip("/").split("/")
+        mode = stat.S_IFMT(info.external_attr >> 16)
+        if (parts[0] != TOP or any(not _safe_component(p) for p in parts)
+                or mode not in (0, stat.S_IFREG, stat.S_IFDIR)
+                or info.flag_bits & 1 or not info.is_dir() and mode == stat.S_IFDIR):
+            raise ValueError("unsafe archive path")
+        if len(parts) == 1 and info.is_dir():
+            continue
+        if len(parts) < 2:
+            raise ValueError("archive layout")
+        rel = PurePosixPath(*parts[1:])
+        key = rel.as_posix().casefold()
+        if key in seen or key == MANIFEST.casefold():
+            raise ValueError("duplicate archive entry")
+        seen.add(key)
+        total += info.file_size
+        if len(seen) > MAX_FILES or total > MAX_BYTES:
+            raise ValueError("archive bounds")
+        entries.append((info, rel))
+    files = {rel.as_posix().casefold() for info, rel in entries if not info.is_dir()}
+    if any(parent.as_posix().casefold() in files for _, p in entries for parent in p.parents):
+        raise ValueError("archive path conflict")
+    if "bin/mysqld.exe" not in files:
+        raise ValueError("missing server binary")
+    return entries
+
+
+def extract_archive(archive, dest, cancel=lambda: None):
     """Validate all paths before writing; extraction never replaces existing trees."""
     if dest.exists() or dest.is_symlink():
         raise ValueError("destination exists")
     with ZipFile(archive) as z:
-        entries, seen, total = [], set(), 0
-        for info in z.infolist():
-            name = info.filename
-            parts = name.rstrip("/").split("/")
-            mode = stat.S_IFMT(info.external_attr >> 16)
-            if (parts[0] != TOP or any(not _safe_component(p) for p in parts)
-                    or mode not in (0, stat.S_IFREG, stat.S_IFDIR)
-                    or info.flag_bits & 1 or not info.is_dir() and mode == stat.S_IFDIR):
-                raise ValueError("unsafe archive path")
-            if len(parts) == 1 and info.is_dir():
-                continue
-            if len(parts) < 2:
-                raise ValueError("archive layout")
-            rel = PurePosixPath(*parts[1:])
-            key = rel.as_posix().casefold()
-            if key in seen or key == MANIFEST.casefold():
-                raise ValueError("duplicate archive entry")
-            seen.add(key)
-            total += info.file_size
-            if len(seen) > MAX_FILES or total > MAX_BYTES:
-                raise ValueError("archive bounds")
-            entries.append((info, rel))
-        # No path may be a child of a file.
-        files = {rel.as_posix().casefold() for info, rel in entries if not info.is_dir()}
-        if any(parent.as_posix().casefold() in files for _, p in entries for parent in p.parents):
-            raise ValueError("archive path conflict")
-        if "bin/mysqld.exe" not in files:
-            raise ValueError("missing server binary")
+        entries = archive_entries(z)
         with tempfile.TemporaryDirectory(prefix="mysql-stage-", dir=dest.parent) as tmp:
             root = Path(tmp) / "mysql"
             root.mkdir()
             for info, rel in entries:
+                cancel()
                 path = root.joinpath(*rel.parts)
                 if info.is_dir():
                     path.mkdir(parents=True, exist_ok=True)
                 else:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     with z.open(info) as src, path.open("xb") as out:
-                        shutil.copyfileobj(src, out, length=1024*1024)
+                        while chunk := src.read(1024*1024):
+                            cancel()
+                            out.write(chunk)
+            cancel()
             os.rename(root, dest)
 
 

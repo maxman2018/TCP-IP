@@ -220,6 +220,22 @@ def build(output, source_sha):
         bundle = root / "dist" / NAME
         verify_bundle(bundle, manifest)
         shutil.copyfile(ROOT / "docs/WORKBENCH_OPERATOR.md", bundle / "OPERATOR.md")
+        # Preserve CPython's actual installed license (including bundled terms)
+        # in addition to wheel dist-info notices already included above.
+        python_license = Path(sys.base_prefix) / "LICENSE.txt"
+        if not python_license.is_file() or not python_license.stat().st_size:
+            raise ValueError("Python license missing")
+        shutil.copyfile(python_license, bundle / "PYTHON-LICENSE.txt")
+        (bundle / "THIRD-PARTY-NOTICES.md").write_text(
+            "# Third-party components\n\n"
+            "CPython 3.13.17: PYTHON-LICENSE.txt. Python wheel licenses are retained "
+            "in _internal/*.dist-info. Tcl/Tk notices are retained in _internal/_tk_data. "
+            "PyInstaller is used unmodified under its application-bundling exception.\n\n"
+            "The application ZIP does not redistribute the MySQL server archive or the "
+            "Microsoft VC++ Redistributable installer. MySQL is obtained directly from Oracle "
+            "or imported from an independently obtained official ZIP with its licenses intact. "
+            "VC++ installation is by the user via Microsoft's official download.\n",
+            encoding="utf-8", newline="\n")
         emit("FROZEN_SMOKE")
         smoke(bundle, root)
         verify_bundle(bundle, manifest)
