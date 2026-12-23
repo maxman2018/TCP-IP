@@ -25,6 +25,17 @@ VERSION = "8.4.13.1"
 DB, APP, MAINT = "tcpip_workbench", "tcpip_app", "tcpip_shutdown"
 MANIFEST = "mysql-runtime.json"
 DATA, PENDING, CREDENTIALS, BOOTSTRAP = "data", "setup.pending", "credentials.dpapi", "bootstrap.sql"
+MIGRATION = "schema-v2.sql"
+ADD_CREATED = "ALTER TABLE `tcpip_workbench`.`users` ADD COLUMN created_at TIMESTAMP(6) NULL DEFAULT NULL;"
+SET_CREATED = "ALTER TABLE `tcpip_workbench`.`users` MODIFY COLUMN created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6);"
+
+
+def migration_sql(revision):
+    if revision == "legacy":
+        return (ADD_CREATED + "\n" + SET_CREATED + "\n").encode("ascii")
+    if revision == "partial":
+        return (SET_CREATED + "\n").encode("ascii")
+    raise ManagedError("MANAGED_SCHEMA_MIGRATION_FAILED")
 SECRET_PATTERN = re.compile(r"Aa1![a-f0-9]{64}\Z")
 MAX_FILES = 20000
 MAX_BYTES = 3 * 1024**3
@@ -395,6 +406,7 @@ class ManagedMySQL:
     port: int | None = field(default=None, init=False)
     identifier: str | None = field(default=None, init=False, repr=False)
     boot_owned: bool = field(default=False, init=False)
+    migration_owned: bool = field(default=False, init=False)
 
     def _lock_state(self):
         import msvcrt
@@ -493,14 +505,48 @@ class ManagedMySQL:
                 finally:
                     conn.close()
                 config = config_for(self.values, self.port)
-                asyncio.run(asyncio.wait_for(check(config), 12))
+                revision = asyncio.run(asyncio.wait_for(check(config, allow_partial=True), 12))
                 if self.alive():
-                    return config
+                    return config, revision
             except ManagedError:
                 raise
             except Exception:
                 stop.wait(.25)
         raise ManagedError("MANAGED_READY_TIMEOUT")
+
+    def _migrate(self, revision, stop, emit):
+        from .nonchat_runtime import LaunchEvent
+        emit(LaunchEvent("MANAGED_SCHEMA_MIGRATION"))
+        # Only the already authenticated, exclusively owned instance is stopped.
+        conn = self._connect()
+        try:
+            self._identity(conn)
+            with conn.cursor() as cur:
+                try:
+                    cur.execute("SHUTDOWN")
+                except Exception:
+                    pass  # successful SHUTDOWN may close its own connection
+        finally:
+            conn.close()
+        try:
+            self.proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            raise ManagedError("MANAGED_SCHEMA_MIGRATION_FAILED") from None
+        if self.proc.returncode != 0:
+            raise ManagedError("MANAGED_SCHEMA_MIGRATION_FAILED")
+        self.proc = None
+        _cancel(stop)
+        _assert_port_available(self.port)
+        path = self.root / MIGRATION
+        _exclusive(path, migration_sql(revision))
+        self.migration_owned = True
+        self._spawn(server_args(self.runtime, self.root / DATA, self.port, path))
+        cfg, after = self._ready(stop)
+        if after != "current":
+            raise ManagedError("MANAGED_SCHEMA_MIGRATION_FAILED")
+        path.unlink()
+        self.migration_owned = False
+        return cfg
 
     def start(self, stop, emit):
         from .nonchat_runtime import LaunchEvent
@@ -519,6 +565,14 @@ class ManagedMySQL:
             self._lock_state()
             clean_interrupted_bootstrap(self.root)
             fresh = state_kind(self.root) == "fresh"
+            migration = self.root / MIGRATION
+            if not fresh and (migration.exists() or migration.is_symlink()):
+                # Crash recovery: discard only an exact static script, never
+                # replay it until the database metadata has been re-inspected.
+                if _plain(migration).st_size > 1024 or migration.read_bytes() not in (
+                        migration_sql("legacy"), migration_sql("partial")):
+                    raise ManagedError("MANAGED_SCHEMA_MIGRATION_FAILED")
+                migration.unlink()
             self.job = _WindowsJob()
             if fresh:
                 emit(LaunchEvent("MANAGED_INITIALIZE"))
@@ -541,7 +595,11 @@ class ManagedMySQL:
             emit(LaunchEvent("MANAGED_DB_START"))
             self._spawn(server_args(self.runtime, self.root / DATA, self.port,
                                     self.root / BOOTSTRAP if fresh else None))
-            cfg = self._ready(stop)
+            cfg, revision = self._ready(stop)
+            if fresh and revision != "current":
+                raise ManagedError("MANAGED_SCHEMA_MIGRATION_FAILED")
+            if not fresh and revision != "current":
+                cfg = self._migrate(revision, stop, emit)
             if fresh:
                 (self.root / BOOTSTRAP).unlink()
                 self.boot_owned = False
@@ -595,6 +653,11 @@ class ManagedMySQL:
             if self.boot_owned and self.root is not None:
                 try:
                     (self.root / BOOTSTRAP).unlink(missing_ok=True)
+                except OSError:
+                    error = "MANAGED_CLEANUP_INCOMPLETE"
+            if self.migration_owned and self.root is not None:
+                try:
+                    (self.root / MIGRATION).unlink(missing_ok=True)
                 except OSError:
                     error = "MANAGED_CLEANUP_INCOMPLETE"
             if self.lock is not None:

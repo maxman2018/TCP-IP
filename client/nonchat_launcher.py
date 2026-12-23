@@ -9,6 +9,7 @@ from threading import Event, Thread
 from server.deployment import CI_DB, DeploymentError, RuntimeDatabase
 from .nonchat_runtime import LaunchSettings, RuntimeFailure, run_service
 from .managed_mysql import ManagedError
+from .database_monitor_gui import open_monitor
 from .managed_provision import cache_path, local_vendor_archive, run_prepared_managed, VC_URL
 
 LABELS = {
@@ -26,6 +27,8 @@ LABELS = {
     "MANAGED_VERIFY": "核對內建 MySQL 執行環境",
     "MANAGED_INITIALIZE": "首次配置資料庫，請稍候",
     "MANAGED_DB_START": "啟動本機專用 MySQL 並驗證權限",
+    "MANAGED_SCHEMA_MIGRATION": "正在升級專用會員資料表（保留舊會員）",
+    "MANAGED_SCHEMA_MIGRATION_FAILED": "會員資料表升級未確認；已保留資料，請交由技術組檢查",
     "MANAGED_DB_READY": "內建 MySQL 已就緒",
     "MANAGED_DB_STOP": "正在安全停止內建 MySQL",
     "MANAGED_STOPPED": "服務與內建 MySQL 已停止；資料保留",
@@ -166,7 +169,7 @@ def show_gui():
     ttk.Label(body, text="MySQL 固定使用 127.0.0.1。空白知識庫路徑使用內建資料。").grid(
         row=8, column=0, columnspan=3, sticky="w", pady=(3, 12))
     chat_enabled = tk.BooleanVar(value=True)
-    chat_toggle = ttk.Checkbutton(body, text="啟用 Type 3 聊天室（整合候選）", variable=chat_enabled)
+    chat_toggle = ttk.Checkbutton(body, text="啟用 Type 3 聊天室（已整合）", variable=chat_enabled)
     chat_toggle.grid(row=14, column=0, columnspan=3, sticky="w", pady=(10, 0))
     status = tk.StringVar(value="尚未啟動")
     detail = tk.StringVar(value="")
@@ -183,6 +186,28 @@ def show_gui():
     stop = None
     closing = False
     blocked = False
+    monitor_submit = None
+    monitor_window = None
+
+    def monitor_closed():
+        nonlocal monitor_window
+        monitor_window = None
+
+    def close_monitor():
+        nonlocal monitor_submit
+        monitor_submit = None
+        monitor_button.configure(state="disabled")
+        if monitor_window is not None:
+            monitor_window.close_monitor()
+
+    def show_monitor():
+        nonlocal monitor_window
+        if monitor_submit is None or stop is None or stop.is_set():
+            return
+        if monitor_window is not None:
+            monitor_window.lift()
+            return
+        monitor_window = open_monitor(root, monitor_submit, monitor_closed)
 
     def activate(active):
         for key, entry in entries:
@@ -197,6 +222,7 @@ def show_gui():
         start.configure(state="disabled" if active or blocked or closing else "normal")
         stop_button.configure(state="normal" if active else "disabled")
         if not active:
+            close_monitor()
             open_button.configure(state="disabled")
             copy_button.configure(state="disabled")
 
@@ -272,6 +298,7 @@ def show_gui():
     def stop_now():
         if stop is not None:
             stop.set()
+            close_monitor()
             status.set(LABELS["STOPPING"])
             open_button.configure(state="disabled")
             copy_button.configure(state="disabled")
@@ -303,12 +330,14 @@ def show_gui():
     vc_button = ttk.Button(setup_actions, text="取得 VC++（官方）", command=get_vc)
     offline_button.pack(side="left", padx=(0, 6))
     vc_button.pack(side="left")
+    monitor_button = ttk.Button(setup_actions, text="資料庫監測", command=show_monitor, state="disabled")
+    monitor_button.pack(side="left", padx=6)
     mode_changed()
     # mode_changed does not overwrite a future explicit choice of chat mode.
 
 
     def poll():
-        nonlocal worker, blocked
+        nonlocal worker, blocked, monitor_submit
         while True:
             try:
                 event = events.get_nowait()
@@ -320,15 +349,20 @@ def show_gui():
                 detail.set(f"TCP {event.tcp_port}；HTTP {event.http_port}。MySQL 啟動檢查與 TLS/HTTP 探測通過。")
                 open_button.configure(state="normal")
                 copy_button.configure(state="normal")
+                monitor_submit = event.monitor
+                if monitor_submit is not None:
+                    monitor_button.configure(state="normal")
             elif event.code in {"MANAGED_STOPPED", "STOPPED"}:
+                close_monitor()
                 url.set("")
                 open_button.configure(state="disabled")
                 copy_button.configure(state="disabled")
                 detail.set("資料庫資料已保留；可再次啟動。")
             elif event.code not in {"PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_VERIFY",
-                                    "MANAGED_INITIALIZE", "MANAGED_DB_START", "MANAGED_DB_READY",
+                                    "MANAGED_INITIALIZE", "MANAGED_DB_START", "MANAGED_DB_READY", "MANAGED_SCHEMA_MIGRATION",
                                     "MANAGED_ACQUIRE_DOWNLOAD", "MANAGED_ACQUIRE_IMPORT",
                                     "MANAGED_ACQUIRE_EXTRACT", "MANAGED_ACQUIRE_VERIFY", "MANAGED_RUNTIME_PROBE"}:
+                close_monitor()
                 url.set("")
                 open_button.configure(state="disabled")
                 copy_button.configure(state="disabled")

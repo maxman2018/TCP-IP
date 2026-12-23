@@ -23,6 +23,10 @@ def tool_reply(payload):
         data = {"mode": mode, "salt": "11" * 16}
         if mode == "gcm":
             data.update(nonce="22" * 12, tag="33" * 16, ciphertext="44" * size)
+        elif mode == "ctr":
+            data.update(iv="22" * 16, ciphertext="44" * size)
+        elif mode == "ecb":
+            data.update(ciphertext="44" * (16 * (size // 16 + 1)))
         else:
             data.update(iv="22" * 16, mac_tag="33" * 32,
                         ciphertext="44" * (16 * (size // 16 + 1)))
@@ -67,12 +71,12 @@ class CryptoAdapterTests(unittest.TestCase):
             with self.membership(addr) as auth:
                 sid = auth.login("alice", "synthetic-pass")
                 adapter = self.adapter(auth)
-                for mode in ("gcm", "cbc"):
+                for mode in ("gcm", "cbc", "ctr", "ecb"):
                     data = adapter.encrypt(sid, "測試", "synthetic-key", mode=mode)
                     self.assertEqual(data["mode"], mode)
                     self.assertEqual(adapter.decrypt(sid, data, "synthetic-key"), "測試")
             self.assertEqual([p["action"] for _, p in seen],
-                             ["login", "encrypt", "decrypt", "encrypt", "decrypt"])
+                             ["login"] + ["encrypt", "decrypt"] * 4)
             self.assertEqual(len({channel for channel, _ in seen}), 1)
             self.assertEqual(seen[1][1], {"type":4, "action":"encrypt", "plaintext":"測試",
                                         "password":"synthetic-key", "mode":"gcm"})
@@ -183,9 +187,9 @@ class CryptoAdapterTests(unittest.TestCase):
             with self.membership(addr) as auth:
                 sid = auth.login("alice", "synthetic-pass")
                 adapter = self.adapter(auth)
-                for action in (lambda: adapter.encrypt(sid,"a","k",mode="ecb"),
-                               lambda: adapter.encrypt(sid,"a","k",mode="ctr"),
-                               lambda: adapter.hash_text(sid,"abc",algo="md5"),
+                for action in (lambda: adapter.encrypt(sid,"a","k",mode="ECB"),
+                               lambda: adapter.encrypt(sid,"a","k",mode="cfb"),
+                               lambda: adapter.hash_text(sid,"abc",algo="sha1"),
                                lambda: adapter.encrypt(sid,"測"*1000,"k"),
                                lambda: adapter.encrypt(sid,"abc",""),
                                lambda: adapter.decrypt(sid,{"mode":"gcm"},"k"),

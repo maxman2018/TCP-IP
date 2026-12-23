@@ -1,15 +1,19 @@
-# CURRENT｜非聊天室整合分支
+# CURRENT｜四功能本機整合分支
 
-更新：2026-12-21（Asia/Taipei）。本頁是 `dev/integration-nonchat` 現行入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
+更新：2026-12-23（Asia/Taipei）。本頁是 `dev/integration-nonchat` 現行入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
 
-## 現行狀態
+## 現行狀態（2026-12-23）
+
+現役版本為 DEP-002-B 測試版，下一固定候選 P0-003 加入四種 AES、三種摘要、會員註冊時間與 Launcher 唯讀監測。Type 3 已獲使用者實機通過並批准納入完整本機整合。發布仍以三項精確 SHA CI、Windows 原生與 EXE 封裝關卡為準；無公開網路部署准入。詳見本文尾端 P0-003 及 [操作指南](../docs/WORKBENCH_OPERATOR.md)。
+
+## 歷史：非聊天室整合初始狀態
 
 - 同學交接來源 `8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7`，本機整合工作站已接 Type1/2/4；Type3 保留並明確暫停；不以合成聊天室替代。
 - [逐檔修正、啟動方式與驗收](NONCHAT_INTEGRATION.md)；首次整合提交 `e813cd75014c20fc1e8777cc77bd6413529f3839`。固定受測 `ff11a1ccdb37040af4839ae11ffe22746f0f2cac`，**PASS_LIMITED_NONCHAT_INTEGRATION**：真實 MySQL＋TLS＋SQLite＋Type4＋Flask 路徑、648 Python、22 JS、40 Preview 瀏覽器測試，5/5 CI jobs SUCCESS；尚未正式部署准入。
 - 知識庫 [SQLite 資產/Builder](knowledge/README.md)，持續保留百科與辭典瀏覽。
 - 穩定 Preview 固定 `4048e1e5dd1d35b16337ee186156131daaf0c8e7`（9/9 jobs）；新版非聊天室 Windows EXE 候選已建置（限凍結資產驗收），未正式發布。
 
-## 展示前順序
+## 歷史：初始展示前順序
 
 1. 已通過 MySQL＋真實 TLS＋HTTP＋SQLite＋Type4 整合及舊 Preview 回歸。
 2. 真實 Chromium 後端 E2E、Preview E2E 及 Windows EXE 候選凍結資產通過。
@@ -106,3 +110,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 - DEP-002-B R1: initial Windows 32/32, frozen import+restart both 0 and frontend E2E PASS; ADR-001 peer failure correctly blocked release. Shared ZIP code moved into production module, local 29 PASS / 3 Windows SKIP and changed-module ADR-001 check PASS. New exact-commit CI/release queued.
 
 - DEP-002-B R1 `9b985ee2be10`: **PASS_LIMITED_NATIVE_CI**, pre-release published. All three CI workflows SUCCESS; Windows 32/32, frozen import and restart exit 0, peer 704 PASS / 3 SKIP, four-browser E2E PASS. [Release](https://github.com/NLight41/TCP-IP_homework/releases/tag/dep002b-test-9b985ee2be10); clean standard-user Windows GUI/VC++ install NOT_RUN, application-only distribution, EXE unsigned. See MANAGED_MYSQL.md.
+
+
+## P0-003｜四功能整合、加密選項與會員監測（2026-12-23）
+
+本輪使用者明確回報聊天室正常，可正式整合；E01–E12 是使用者實機證據，不代表公開部署准入。Launcher 預設啟用 Type 3、保留取消勾選備援；同學的 ChatRoom、加密核心、登入程式及共同協定原樣保留。前端允許 peer 已有 CTR、ECB、MD5 並加教育警告，GCM 預設，CBC+HMAC 原驗證不變；CTR/ECB 解密需在網頁勾選確認。MySQL schema v2 新增 created_at，受控專用資料庫遷移保留舊列 NULL；外部 v1 保持唯讀入場相容。Launcher 提供僅查詢 users 安全投影的監測視窗。詳見 [操作指南](../docs/WORKBENCH_OPERATOR.md) 與 [P0-003 變更/驗收](P0_003.md)。本輪候選發布須通過三項固定 SHA CI，仍需新版 EXE 及乾淨 Windows 人工 GUI 驗收。main、dev/frontend 不改。

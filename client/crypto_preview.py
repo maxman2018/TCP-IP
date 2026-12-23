@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 from .crypto_contract import (CRYPTO_ACTIONS, MAX_SECRET_BYTES, _text,
-                              _base64_plain, parse_container, strength_rules)
+                              _base64_plain, parse_container, strength_rules, AES_MODES, HASH_ALGOS)
 
 
 class CryptoDenied(Exception):
@@ -34,6 +34,17 @@ def _encrypt(plaintext, password, mode):
         encrypted = AESGCM(key).encrypt(nonce, plaintext, None)
         return {"mode": mode, "salt": salt.hex(), "nonce": nonce.hex(),
                 "ciphertext": encrypted[:-16].hex(), "tag": encrypted[-16:].hex()}
+    if mode == "ctr":
+        iv = secrets.token_bytes(16)
+        encryptor = Cipher(algorithms.AES(key), modes.CTR(iv)).encryptor()
+        return {"mode": mode, "salt": salt.hex(), "iv": iv.hex(),
+                "ciphertext": (encryptor.update(plaintext) + encryptor.finalize()).hex()}
+    if mode == "ecb":
+        padder = padding.PKCS7(128).padder()
+        padded = padder.update(plaintext) + padder.finalize()
+        encryptor = Cipher(algorithms.AES(key), modes.ECB()).encryptor()
+        return {"mode": mode, "salt": salt.hex(),
+                "ciphertext": (encryptor.update(padded) + encryptor.finalize()).hex()}
     iv = secrets.token_bytes(16)
     padder = padding.PKCS7(128).padder()
     padded = padder.update(plaintext) + padder.finalize()
@@ -53,6 +64,14 @@ def _decrypt(data, password):
         if mode == "gcm":
             raw = AESGCM(key).decrypt(bytes.fromhex(data["nonce"]),
                                       ciphertext + bytes.fromhex(data["tag"]), None)
+        elif mode == "ctr":
+            decryptor = Cipher(algorithms.AES(key), modes.CTR(bytes.fromhex(data["iv"]))).decryptor()
+            raw = decryptor.update(ciphertext) + decryptor.finalize()
+        elif mode == "ecb":
+            decryptor = Cipher(algorithms.AES(key), modes.ECB()).decryptor()
+            padded = decryptor.update(ciphertext) + decryptor.finalize()
+            unpadder = padding.PKCS7(128).unpadder()
+            raw = unpadder.update(padded) + unpadder.finalize()
         else:
             iv = bytes.fromhex(data["iv"])
             mac = hmac.HMAC(key[32:], hashes.SHA256())
@@ -84,7 +103,7 @@ def invoke_crypto(action, arguments):
         raise ValueError("invalid crypto input")
     if action == "encrypt":
         mode = arguments["mode"]
-        if mode not in ("gcm", "cbc"):
+        if mode not in AES_MODES:
             raise ValueError("unsupported mode")
         return {"data": _encrypt(_text(arguments["plaintext"]),
                                  _text(arguments["password"], MAX_SECRET_BYTES), mode)}
@@ -93,7 +112,7 @@ def invoke_crypto(action, arguments):
         return {"plaintext": _decrypt(data, _text(arguments["password"], MAX_SECRET_BYTES))}
     if action == "hash":
         algo = arguments["algo"]
-        if algo not in ("sha256", "sha512"):
+        if algo not in HASH_ALGOS:
             raise ValueError("unsupported digest")
         return {"algo": algo, "digest": hashlib.new(algo, _text(arguments["text"])).hexdigest()}
     if action == "base64_encode":

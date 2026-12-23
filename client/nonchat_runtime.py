@@ -1,14 +1,17 @@
 """PKG-002 runtime owner: real local MySQL/TLS/SQLite/HTTP, no Preview fallback."""
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from concurrent.futures import Future
+from queue import Queue, Empty, Full
 import http.client
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
-from threading import Event, Thread
+from threading import Event, Thread, Lock
 from time import monotonic
 
-from server.deployment import DeploymentError, RuntimeDatabase, open_runtime, CI_DB
+from server.deployment import DeploymentError, RuntimeDatabase, open_runtime, check_runtime, CI_DB
+from .database_monitor import MonitorRequest, snapshot
 
 START_TIMEOUT = 25
 STOP_TIMEOUT = 20
@@ -44,6 +47,7 @@ class LaunchEvent:
     code: str
     tcp_port: int | None = None
     http_port: int | None = None
+    monitor: object = field(default=None, repr=False, compare=False)
 
     @property
     def url(self):
@@ -108,6 +112,46 @@ class BackendOwner:
         self.port = None
         self.error = None
         self.thread = Thread(target=self._work, name="nonchat-tcp-owner")
+        self._monitor_lock = Lock()
+        self._monitor_queue = Queue(maxsize=1)
+        self._monitor_available = False
+
+    def request_monitor(self, request):
+        future = Future()
+        with self._monitor_lock:
+            if not isinstance(request, MonitorRequest) or not self._monitor_available or self.stop.is_set():
+                future.set_exception(RuntimeFailure("MONITOR_UNAVAILABLE"))
+            else:
+                try:
+                    self._monitor_queue.put_nowait((request, future))
+                except Full:
+                    future.set_exception(RuntimeFailure("MONITOR_BUSY"))
+        return future
+
+    async def _monitor_once(self, pool, revision):
+        try:
+            request, future = self._monitor_queue.get_nowait()
+        except Empty:
+            return
+        if future.set_running_or_notify_cancel():
+            try:
+                result = await asyncio.wait_for(snapshot(pool, revision, request), 4)
+                if self.stop.is_set():
+                    raise RuntimeFailure("MONITOR_UNAVAILABLE")
+                future.set_result(result)
+            except Exception:
+                future.set_exception(RuntimeFailure("MONITOR_UNAVAILABLE"))
+
+    def _close_monitor(self):
+        with self._monitor_lock:
+            self._monitor_available = False
+            while True:
+                try:
+                    _, future = self._monitor_queue.get_nowait()
+                except Empty:
+                    break
+                if future.set_running_or_notify_cancel():
+                    future.set_exception(RuntimeFailure("MONITOR_UNAVAILABLE"))
 
     def _work(self):
         try:
@@ -134,6 +178,8 @@ class BackendOwner:
                 raise
             except Exception:
                 raise RuntimeFailure("DB_UNAVAILABLE") from None
+            revision = await asyncio.wait_for(check_runtime(pool, self.settings.database,
+                    disposable_ci=self.disposable_ci, return_revision=True), 8)
             if self.stop.is_set():
                 return
             try:
@@ -144,10 +190,14 @@ class BackendOwner:
             except Exception:
                 raise RuntimeFailure("TCP_START_FAILED") from None
             self.port = server.sockets[0].getsockname()[1]
+            with self._monitor_lock:
+                self._monitor_available = True
             self.ready.set()
             while not self.stop.is_set():
+                await self._monitor_once(pool, revision)
                 await asyncio.sleep(0.1)
         finally:
+            self._close_monitor()
             # Stop admission before closing accepted channels. No global task or process scan.
             try:
                 if server is not None:
@@ -261,7 +311,7 @@ def run_service(settings, stop, emit, *, check_only=False, disposable_ci=False, 
                 if stop.is_set():
                     raise RuntimeFailure("START_CANCELLED")
                 live = True
-                emit(LaunchEvent("READY", tcp_port, http.server_port))
+                emit(LaunchEvent("READY", tcp_port, http.server_port, backend.request_monitor))
                 if not check_only:
                     while not stop.wait(PROBE_INTERVAL):
                         if (database_alive is not None and not database_alive()

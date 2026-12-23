@@ -287,15 +287,17 @@ function refreshCryptoFields() {
     el(field).required = visible && required;
   };
   show("crypto-mode-group", "crypto-mode", action === "encrypt");
+  show("crypto-legacy-group", "crypto-legacy", action === "decrypt");
+  el("crypto-legacy").checked = false;
   show("crypto-algo-group", "crypto-algo", action === "hash");
   show("crypto-text-group", "crypto-text", action !== "check_strength", true);
   show("crypto-secret-group", "crypto-secret", ["encrypt", "decrypt", "check_strength"].includes(action), true);
   el("crypto-text").maxLength = action === "decrypt" ? 6000 : action === "base64_decode" ? 2732 : 2048;
   el("crypto-text-label").textContent = action === "decrypt" ? "加密結果 JSON" : action === "base64_decode" ? "Base64 資料" : "文字";
   el("crypto-hint").textContent = {
-    encrypt: "AES-GCM 預設，亦支援 CBC + HMAC。",
+    encrypt: "AES-GCM 預設推薦；CBC + HMAC 提供驗證。CTR／ECB 僅供教學，不具完整性驗證；ECB 會暴露重複區塊。",
     decrypt: "輸入完整加密 JSON（含 IV／驗證碼等欄位），並重新輸入原本口令。",
-    hash: "SHA-256 或 SHA-512 摘要；不提供反向解碼。",
+    hash: "SHA-256／SHA-512 摘要；MD5 有碰撞風險，僅供教學。雜湊不提供反向解碼。",
     base64_encode: "Base64 是編碼，不是加密。",
     base64_decode: "解碼 UTF-8 文字；Base64 不提供機密性。",
     check_strength: "檢查長度、大小寫與數字四項規則，不代表實際破解難度。"
@@ -338,6 +340,16 @@ el("crypto-form").addEventListener("submit", event => {
   cryptoStatus("處理中，請稍候");
   const plaintext = el("crypto-text").value;
   const password = el("crypto-secret").value;
+  if (action === "decrypt") {
+    let mode;
+    try { mode = JSON.parse(plaintext)?.mode; } catch { /* strict API reports malformed JSON */ }
+    if (["ctr", "ecb"].includes(mode) && !el("crypto-legacy").checked) {
+      cryptoStatus("CTR／ECB 無完整性驗證；請先勾選教學密文確認。");
+      el("crypto-secret").value = "";
+      el("crypto-result").value = "";
+      return;
+    }
+  }
   el("crypto-secret").value = "";
   el("crypto-result").value = "";
   const args = {

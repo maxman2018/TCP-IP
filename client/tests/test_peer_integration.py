@@ -36,9 +36,9 @@ class PeerBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await route_request({"type": 3}, None, session))["code"],
                              "CHAT_NOT_INTEGRATED")
             for payload in [
-                {"type": 4, "action": "encrypt", "mode": "ecb", "plaintext": "x", "password": "x"},
-                {"type": 4, "action": "encrypt", "mode": "ctr", "plaintext": "x", "password": "x"},
-                {"type": 4, "action": "hash", "algo": "md5", "text": "x"},
+                {"type": 4, "action": "encrypt", "mode": "ECB", "plaintext": "x", "password": "x"},
+                {"type": 4, "action": "encrypt", "mode": "cfb", "plaintext": "x", "password": "x"},
+                {"type": 4, "action": "hash", "algo": "sha1", "text": "x"},
                 {"type": 4, "action": "base64_decode", "text": "!!!"},
                 {"type": 4, "action": "check_strength", "password": "x"*257},
             ]:
@@ -114,7 +114,10 @@ class PeerTLSBase(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(BackendError):
                     c.decrypt(a, tampered, secret)
                 self.assertIsNotNone(gateway.lookup(a))
-            for algo in ("sha256", "sha512"):
+            for mode in ("ctr", "ecb"):
+                encrypted = c.encrypt(a, text, secret, mode=mode)
+                self.assertEqual(c.decrypt(a, encrypted, secret), text)
+            for algo in ("sha256", "sha512", "md5"):
                 self.assertEqual(c.hash_text(a, text, algo=algo)["digest"],
                                  hashlib.new(algo, text.encode()).hexdigest())
             self.assertEqual(c.base64_decode(a, c.base64_encode(a, text)), text)

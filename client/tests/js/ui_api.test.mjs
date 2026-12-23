@@ -375,3 +375,23 @@ test("opt-in chat validates join, leave, presence and final peer acknowledgement
   values.online.online = ["alice","alice"];
   await assert.rejects(api.invoke("chat/online"), {code:"UI_RESPONSE"});
 });
+
+test("educational CTR ECB and MD5 require their exact response contracts", async () => {
+  let data;
+  const api = new UiApi("simulation", async path =>
+    path.endsWith("/session") ? reply(session()) : reply(ok(data)));
+  await api.session();
+  for (const mode of ["ctr", "ecb"]) {
+    const args = {plaintext:"x", password:"synthetic", mode};
+    const envelope = {mode, salt:"ab".repeat(16), ciphertext:"ef".repeat(mode === "ctr" ? 1 : 16),
+      ...(mode === "ctr" ? {iv:"cd".repeat(16)} : {})};
+    data = {data:envelope};
+    assert.deepEqual(await api.invoke("password/encrypt", args), data);
+    data = {data:{...envelope, tag:"00".repeat(16)}};
+    await assert.rejects(api.invoke("password/encrypt", args), {code:"UI_RESPONSE"});
+  }
+  data = {algo:"md5",digest:"0".repeat(32)};
+  assert.deepEqual(await api.invoke("password/hash",{text:"x",algo:"md5"}), data);
+  data = {algo:"md5",digest:"0".repeat(64)};
+  await assert.rejects(api.invoke("password/hash",{text:"x",algo:"md5"}), {code:"UI_RESPONSE"});
+});

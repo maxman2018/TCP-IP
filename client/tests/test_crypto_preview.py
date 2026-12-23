@@ -26,7 +26,7 @@ class CryptoPreviewTests(unittest.TestCase):
 
     def test_hash_and_encoding(self):
         raw = "臺灣🌐"
-        for algo in ("sha256", "sha512"):
+        for algo in ("sha256", "sha512", "md5"):
             self.assertEqual(invoke_crypto("hash", {"text": raw, "algo": algo}),
                              {"algo": algo, "digest": hashlib.new(algo, raw.encode()).hexdigest()})
         encoded = invoke_crypto("base64_encode", {"text": raw})["result"]
@@ -41,14 +41,14 @@ class CryptoPreviewTests(unittest.TestCase):
 
     def test_invalid_inputs_and_unapproved_modes(self):
         for action, args in (
-            ("hash", {"text": "abc", "algo": "md5"}),
+            ("hash", {"text": "abc", "algo": "sha1"}),
             ("hash", {"text": "密"*700, "algo": "sha256"}),
             ("hash", {"text": "\ud800", "algo": "sha256"}),
             ("hash", {"text": "abc", "algo": "sha256", "other": True}),
             ("base64_decode", {"text": "YQ"}),
             ("base64_decode", {"text": "/w=="}),
-            ("encrypt", {"plaintext": "test", "password": "key", "mode": "ctr"}),
-            ("encrypt", {"plaintext": "test", "password": "key", "mode": "ecb"}),
+            ("encrypt", {"plaintext": "test", "password": "key", "mode": "cfb"}),
+            ("encrypt", {"plaintext": "test", "password": "key", "mode": "ECB"}),
             ("decrypt", {"data": '{"mode":"gcm","mode":"cbc"}', "password": "key"}),
             ("decrypt", {"data": {"mode": "gcm"}, "password": "key"}),
             ("check_strength", {"password": "x"*257}),

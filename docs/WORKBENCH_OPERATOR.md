@@ -1,6 +1,6 @@
 # TCP/IP Workbench｜Windows x64 測試版操作指南
 
-適用於 DEP-002-B 整合候選：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
+適用於 P0-003 整合測試版：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
 
 ## 第一次使用（一般同學／老師）
 
@@ -19,6 +19,22 @@
 - 會員資料：`%LOCALAPPDATA%\TCPIP-Workbench\managed-mysql-v1`。Windows 使用者專屬，DPAPI 保護；不會自動遷移其他電腦或舊外部 MySQL 的會員。
 - 內建模式自動建立最小權限應用帳號，不安裝/停止系統 MySQL 服務，不占用固定 3306。
 - 若你原本已建置外部 MySQL，選「外部 MySQL（進階）」並輸入原本應用帳號設定即可。保留先前資料，不使用 root。技術組須事先建立 `tcpip_workbench` 及 `users` 表（套用 `_internal/server/schema.sql`），應用帳號限本機及 users 表 SELECT、INSERT。外部密碼不儲存。
+
+## 會員資料表監測與升級
+
+服務 READY 後選「資料庫監測」。此視窗只透過已驗證的應用程式連線池讀取 users 表，每頁 50 筆，顯示 UUID、帳號與註冊時間（UTC+8）；可搜尋、排序、刷新，自動更新每 2 秒。password_hash 欄位名稱可見，但內容不會被讀取或展示。服務停止時關閉監測視窗。請使用合成會員資料展示。
+
+- 內建管理模式：沿用原 DPAPI 專用目錄與會員，不需輸入 SQL。啟動時辨識精確 v1/v2 schema，僅在驗證實例身分且獨占管理權後遷移。舊會員時間顯示「未知」，新會員採 MySQL 預設時間；不補造日期。
+- 外部模式：舊 users 表仍可使用，監測將顯示舊版及未知時間；程式不升級外部資料庫、不索取 root。若技術人員確定要升級，先停止 Workbench 及其他寫入程式、備份並核對目標 schema，使用原 MySQL 管理員在已確認的資料庫依序執行以下兩句（不是首次使用同學的必要操作）。若第一句已成功，只執行第二句；不可盲目重跑。
+
+```sql
+ALTER TABLE users ADD COLUMN created_at TIMESTAMP(6) NULL DEFAULT NULL;
+ALTER TABLE users MODIFY COLUMN created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6);
+```
+
+兩步是為保留原有會員的 NULL：第一步不填入假的歷史時間，第二步只設定未來 INSERT 的預設值。禁止把 root 當應用帳號使用；原 SELECT、INSERT 權限即可支援新版。
+
+Type 3 聊天室實機測試由使用者回報通過，預設啟用，可取消勾選作備援。Type 4 提供 GCM、CBC+HMAC、CTR、ECB、SHA-256、SHA-512、MD5；CTR/ECB 無驗證，ECB/MD5 僅教學。請勿輸入真實金鑰。
 
 ## 常見狀況
 

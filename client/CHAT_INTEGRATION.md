@@ -38,3 +38,8 @@ GUI 預設不勾選「啟用 Type 3 聊天室（整合候選）」。完整候�
 ## INT-002-A CI 限定驗收（2026-12-21）
 
 固定受測 SHA `75df8f1b1c7b141f35bb0dc20957c377f09ad057`，**PASS_LIMITED_CI / WINDOWS_USER_RETEST_PENDING**。三 workflow、六 jobs 全部 SUCCESS：[真實 MySQL/HTTP/TLS](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122897)（675 Python、23 JS，真實後端 Chromium 2/2，含雙帳號 Type3）；[Preview E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122926)（4 jobs、40 瀏覽器案例）；[Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/50748122862)（PASS_LIMITED_FROZEN_ASSETS）。原 main、dev/frontend、同學 ChatRoom blob 均核對不變；原非聊天室回歸通過。Windows artifact 17415366691 外層 SHA-256 `8ec451a5151c7bc049f2b1d7e7ec4cc990e5c36e581e241903fe172c9a4982b4` 已獨立下載核對。內層 `TCPIP-Workbench-INT002A-windows-x64.zip` 21,519,638 bytes，SHA-256 `dbf5522ea4e5027c56a5e5462c0f56a8f73507f14dd914b9e527927c4804cb87`，1122 檔 CRC 與 17 個資產 SHA-256 通過，UI 與提交原始碼換行正規化後一致；EXE 內 PYZ TOC 確認含 client.full_gateway、client.multiplexed_transport、server.chat_integration、server.cogs.chat.chatroom。收據 scope 沿用舊 nonchat_real_backend_candidate 命名，未表示正式全功能封裝驗收；預設非聊天室模式，完整模式選用。未簽章、不內建 MySQL；Windows GUI、真實凍結 MySQL、老師／乾淨機器待驗。私有保存 6 個 API 解碼 job logs、封裝收據、manifest：`TCPIP-EVID-INT002A-20261221.zip` SHA-256 `03bec804180b6645dd2dd907334fac2b210ba79248c9abb9b29d59c09c4b8c17`；非原始 runner log archive。
+
+
+## 2026-12-23｜使用者批准完整本機整合
+
+使用者回報「聊天室功能正常 可正式整合了」，承接 ACC-002 E01–E12 PASS。P0-003 將 Type 3 列入四功能本機整合，預設啟用、保留停用備援。僅更新 Launcher 與實際聊天室文案；不修改同學聊天核心、TCP/TLS 或協定。新版 CI 和教師電腦實機確認仍依各自證據判定，不將先前通過結果視為新版全部通過。

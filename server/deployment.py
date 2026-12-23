@@ -1,6 +1,6 @@
 """DEP-001: explicit local MySQL setup and read-only runtime admission.
 
-No automatic schema migration, password persistence, or administrator fallback.
+External databases are never automatically migrated; managed instances have an owned migration.
 Only the separate interactive provisioning command uses administrator credentials.
 """
 from dataclasses import dataclass, field
@@ -21,6 +21,23 @@ COLUMNS = [
     ("username", "varchar(128)", "NO", "UNI", "utf8mb4_bin"),
     ("password_hash", "varchar(97)", "NO", "", "utf8mb4_bin"),
 ]
+
+
+CREATED_COLUMN = ("created_at", "timestamp(6)", "YES", "", None)
+
+
+def schema_revision(columns, metadata=None):
+    """Only the exact v1, upgrade intermediate, or v2 schema is recognized."""
+    if list(columns) == COLUMNS:
+        return "legacy"
+    if list(columns) == COLUMNS + [CREATED_COLUMN]:
+        if metadata == (None, ""):
+            return "partial"
+        if (metadata and isinstance(metadata[0], str)
+                and metadata[0].lower() == "current_timestamp(6)"
+                and metadata[1].lower() == "default_generated"):
+            return "current"
+    raise DeploymentError("DB_SCHEMA_MISMATCH")
 
 
 class DeploymentError(RuntimeError):
@@ -85,7 +102,7 @@ def validate_grants(grants, config, current_user, *, disposable_ci=False):
         raise DeploymentError("DB_GRANTS_MISMATCH")
 
 
-async def check_runtime(pool, config, *, disposable_ci=False):
+async def check_runtime(pool, config, *, disposable_ci=False, return_revision=False, allow_partial=False):
     """Inspect metadata and privileges without reading or writing any member rows."""
     async with pool.acquire() as conn:
         async with conn.cursor() as cursor:
@@ -106,7 +123,16 @@ async def check_runtime(pool, config, *, disposable_ci=False):
                 "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_KEY, COLLATION_NAME "
                 "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s AND TABLE_NAME='users' "
                 "ORDER BY ORDINAL_POSITION", (config.database,))
-            if list(await cursor.fetchall()) != COLUMNS:
+            columns = list(await cursor.fetchall())
+            metadata = None
+            if columns == COLUMNS + [CREATED_COLUMN]:
+                await cursor.execute(
+                    "SELECT COLUMN_DEFAULT, EXTRA FROM information_schema.COLUMNS "
+                    "WHERE TABLE_SCHEMA=%s AND TABLE_NAME='users' AND COLUMN_NAME='created_at'",
+                    (config.database,))
+                metadata = await cursor.fetchone()
+            revision = schema_revision(columns, metadata)
+            if revision == "partial" and not allow_partial:
                 raise DeploymentError("DB_SCHEMA_MISMATCH")
             await cursor.execute(
                 "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME "
@@ -121,7 +147,7 @@ async def check_runtime(pool, config, *, disposable_ci=False):
             await cursor.execute("SELECT uuid, username, password_hash FROM users LIMIT 0")
             # Return the connection to the pool without keeping an open transaction.
             await conn.rollback()
-    return "DB_READY"
+    return revision if return_revision else "DB_READY"
 
 
 async def open_runtime(config, *, disposable_ci=False):
@@ -138,10 +164,15 @@ async def open_runtime(config, *, disposable_ci=False):
         raise
 
 
-async def check(config):
-    pool = await open_runtime(config)
-    pool.close()
-    await pool.wait_closed()
+async def check(config, *, allow_partial=False):
+    from server.cogs.database.db_manager import create_db_pool
+    pool = await create_db_pool(environ=config.environment())
+    try:
+        return await asyncio.wait_for(check_runtime(pool, config, return_revision=True,
+                                                     allow_partial=allow_partial), 8)
+    finally:
+        pool.close()
+        await pool.wait_closed()
 
 
 async def provision(config, admin_user, admin_password, *, account_host="127.0.0.1"):

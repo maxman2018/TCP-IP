@@ -13,7 +13,7 @@ from .persistent_membership import PersistentMembership
 from .transport import BackendError
 
 from .crypto_contract import (MAX_TEXT_BYTES as MAX_TEXT_BYTES, MAX_SECRET_BYTES, _text, _container,
-                              _base64_plain, strength_rules)
+                              _base64_plain, strength_rules, AES_MODES, HASH_ALGOS, PADDED_MODES)
 _CHARSETS = {
     "lowercase": string.ascii_lowercase,
     "uppercase": string.ascii_uppercase,
@@ -90,13 +90,13 @@ class CryptoAdapter:
     def encrypt(self, sid, plaintext, password, *, mode="gcm"):
         raw = _input_text(plaintext)
         _input_text(password, MAX_SECRET_BYTES)
-        if mode not in ("gcm", "cbc"):
+        if mode not in AES_MODES:
             raise _input_error()
 
         def decode(reply):
             data = reply["data"]
             _, size = _container(data, mode)
-            expected = len(raw) if mode == "gcm" else 16 * (len(raw) // 16 + 1)
+            expected = 16 * (len(raw) // 16 + 1) if mode in PADDED_MODES else len(raw)
             if size != expected:
                 raise ValueError()
             return dict(data)
@@ -114,9 +114,9 @@ class CryptoAdapter:
         def decode(reply):
             text = reply["plaintext"]
             length = len(_text(text))
-            if mode == "gcm" and length != size:
+            if mode not in PADDED_MODES and length != size:
                 raise ValueError()
-            if mode == "cbc" and not size - 16 <= length < size:
+            if mode in PADDED_MODES and not size - 16 <= length < size:
                 raise ValueError()
             return text
 
@@ -124,7 +124,7 @@ class CryptoAdapter:
 
     def hash_text(self, sid, text, *, algo="sha256"):
         raw = _input_text(text)
-        if algo not in ("sha256", "sha512"):
+        if algo not in HASH_ALGOS:
             raise _input_error()
         expected = hashlib.new(algo, raw).hexdigest()
 

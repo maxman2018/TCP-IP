@@ -10,6 +10,9 @@ MAX_SECRET_BYTES = 256
 CRYPTO_ACTIONS = frozenset({"encrypt", "decrypt", "hash", "base64_encode",
                             "base64_decode", "check_strength"})
 MAX_CONTAINER_BYTES = 6000
+AES_MODES = ("gcm", "cbc", "ctr", "ecb")
+HASH_ALGOS = ("sha256", "sha512", "md5")
+PADDED_MODES = ("cbc", "ecb")
 
 
 def _text(value, limit=MAX_TEXT_BYTES):
@@ -34,21 +37,22 @@ def _container(data, expected_mode=None):
     if not isinstance(data, dict):
         raise ValueError()
     mode = data.get("mode")
-    if mode not in ("gcm", "cbc") or (expected_mode is not None and mode != expected_mode):
+    if mode not in AES_MODES or (expected_mode is not None and mode != expected_mode):
         raise ValueError()
-    extras = {"nonce": 12, "tag": 16} if mode == "gcm" else {"iv": 16, "mac_tag": 32}
+    extras = {"gcm": {"nonce": 12, "tag": 16}, "cbc": {"iv": 16, "mac_tag": 32},
+              "ctr": {"iv": 16}, "ecb": {}}[mode]
     if set(data) != {"mode", "salt", "ciphertext", *extras}:
         raise ValueError()
     _hex(data["salt"], 16)
     for key, size in extras.items():
         _hex(data[key], size)
     cipher = data["ciphertext"]
-    maximum = MAX_TEXT_BYTES if mode == "gcm" else MAX_TEXT_BYTES + 16
+    maximum = MAX_TEXT_BYTES + 16 if mode in PADDED_MODES else MAX_TEXT_BYTES
     if not isinstance(cipher, str) or not 2 <= len(cipher) <= 2 * maximum or len(cipher) % 2:
         raise ValueError()
     size = len(cipher) // 2
     _hex(cipher, size)
-    if mode == "cbc" and size % 16:
+    if mode in PADDED_MODES and size % 16:
         raise ValueError()
     return mode, size
 
@@ -103,7 +107,7 @@ def validate_peer_crypto(payload):
         _text(payload["password"], MAX_SECRET_BYTES)
     if action == "encrypt":
         _text(payload["plaintext"])
-        if payload["mode"] not in ("gcm", "cbc"):
+        if payload["mode"] not in AES_MODES:
             raise ValueError()
     elif action == "decrypt":
         _container(payload["data"])
@@ -111,5 +115,5 @@ def validate_peer_crypto(payload):
         _base64_plain(payload["text"])
     elif action in ("hash", "base64_encode"):
         _text(payload["text"])
-        if action == "hash" and payload["algo"] not in ("sha256", "sha512"):
+        if action == "hash" and payload["algo"] not in HASH_ALGOS:
             raise ValueError()

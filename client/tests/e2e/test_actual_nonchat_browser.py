@@ -160,7 +160,20 @@ class ActualNonChatBrowser(unittest.TestCase):
                     expect(result).to_have_value("")
                     action("decrypt", encrypted, secret)
                     expect(result).to_have_value(plain)
-                    for algo in ("sha256", "sha512"):
+                    for mode in ("ctr", "ecb"):
+                        action("encrypt", plain, secret, mode=mode)
+                        envelope = result.input_value()
+                        self.assertEqual(json.loads(envelope)["mode"], mode)
+                        a.locator("#crypto-action").select_option("decrypt")
+                        a.locator("#crypto-secret").fill(secret)
+                        a.locator("#crypto-form button").click()
+                        expect(a.locator("#crypto-status")).to_contain_text("無完整性驗證")
+                        a.locator("#crypto-legacy").check()
+                        a.locator("#crypto-secret").fill(secret)
+                        a.locator("#crypto-form button").click()
+                        expect(result).to_have_value(plain)
+                        expect(a.locator("#crypto-status")).to_have_text("密碼學操作完成")
+                    for algo in ("sha256", "sha512", "md5"):
                         action("hash", plain, algo=algo)
                         expect(result).to_have_value(hashlib.new(algo, plain.encode()).hexdigest())
                     action("base64_encode", plain)

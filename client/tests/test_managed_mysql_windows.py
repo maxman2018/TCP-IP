@@ -14,7 +14,8 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from client.managed_mysql import ManagedMySQL, ManagedError, CREDENTIALS, PENDING, BOOTSTRAP, child_environment, mysql_path
+from client.managed_mysql import ManagedMySQL, ManagedError, CREDENTIALS, PENDING, BOOTSTRAP, MIGRATION, child_environment, mysql_path, bootstrap_sql
+from client.database_monitor import MonitorRequest
 from client.managed_launcher import run_managed
 from client.tests.test_nonchat_launcher import BrowserHTTP
 
@@ -58,7 +59,7 @@ class ManagedWindowsTests(unittest.TestCase):
             if event.code == "READY":
                 return event, seen
             if event.code not in {"MANAGED_VERIFY", "MANAGED_INITIALIZE", "MANAGED_DB_START",
-                                  "MANAGED_DB_READY", "PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_DB_STOP"}:
+                                  "MANAGED_DB_READY", "MANAGED_SCHEMA_MIGRATION", "PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_DB_STOP"}:
                 if "MANAGED_INITIALIZE" in seen and "MANAGED_DB_READY" not in seen:
                     self.probe_vendor_initialization()
                 self.fail(f"managed startup failed: {seen}")
@@ -108,8 +109,19 @@ class ManagedWindowsTests(unittest.TestCase):
                 self.assertNotEqual(s.connect_ex(("127.0.0.1", p)), 0)
 
     def test_first_setup_chat_and_restart_persistence_without_sql_or_credentials(self):
-        first = self.start()
-        ready, seen = self.ready(first)
+        # Construct a real v1 persisted fixture, using the old CREATE statement.
+        # Only the fixture bootstrap bypasses the fresh-v2 admission check;
+        # the subsequent restart uses the unpatched production migration.
+        original_ready = ManagedMySQL._ready
+        def legacy_sql(values):
+            return bootstrap_sql(values).replace(", created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6)", "")
+        def legacy_ready(owner, stop):
+            config, revision = original_ready(owner, stop)
+            self.assertEqual(revision, "legacy")
+            return config, "current"
+        with patch("client.managed_mysql.bootstrap_sql", side_effect=legacy_sql), patch.object(ManagedMySQL, "_ready", legacy_ready):
+            first = self.start()
+            ready, seen = self.ready(first)
         self.assertIn("MANAGED_INITIALIZE", seen)
         self.assertFalse((self.root / PENDING).exists())
         self.assertFalse((self.root / BOOTSTRAP).exists())
@@ -151,7 +163,13 @@ class ManagedWindowsTests(unittest.TestCase):
         code, result = b.post("password/hash", {"text": "fixture", "algo": "sha256"})
         self.assertEqual(code, 200)
         self.assertEqual(result["data"]["digest"], hashlib.sha256(b"fixture").hexdigest())
+        old = ready.monitor(MonitorRequest()).result(timeout=8)
+        self.assertEqual(old.revision, "legacy")
+        self.assertEqual(old.total, 2)
+        self.assertTrue(all(row[2] == "未知" for row in old.rows))
         self.stop(first, ready)
+        with self.assertRaises(RuntimeError):
+            ready.monitor(MonitorRequest()).result(timeout=1)
         # Fault injection: a foreign listener occupies the candidate port.
         with socket.socket() as foreign:
             foreign.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -180,13 +198,33 @@ class ManagedWindowsTests(unittest.TestCase):
         second = self.start()
         ready2, seen2 = self.ready(second)
         self.assertNotIn("MANAGED_INITIALIZE", seen2)
+        self.assertIn("MANAGED_SCHEMA_MIGRATION", seen2)
+        self.assertFalse((self.root / MIGRATION).exists())
         self.assertEqual(second[4].identifier, instance)
         self.assertEqual((self.root / CREDENTIALS).read_bytes(), cipher)
         c = BrowserHTTP(ready2.http_port)
         self.assertFalse(c.session())
         self.assertEqual(c.post("auth/login", {"account": accounts[0], "password": password})[0], 200)
         self.assertTrue(c.session())
+        old = ready2.monitor(MonitorRequest(search=accounts[0])).result(timeout=8)
+        self.assertEqual(old.revision, "current")
+        self.assertEqual(old.matched, 1)
+        self.assertEqual(old.rows[0][2], "未知")
+        new_account = "managed_" + uuid4().hex
+        d = BrowserHTTP(ready2.http_port)
+        self.assertFalse(d.session())
+        self.assertEqual(d.post("auth/register", {"account": new_account, "password": password})[0], 200)
+        new = ready2.monitor(MonitorRequest(search=new_account, sort="created_at")).result(timeout=8)
+        self.assertEqual(new.total, 3)
+        self.assertEqual(new.matched, 1)
+        self.assertNotEqual(new.rows[0][2], "未知")
+        self.assertRegex(new.rows[0][2], r"^20[0-9]{2}-[0-9]{2}-[0-9]{2} ")
         self.stop(second, ready2)
+        third = self.start()
+        ready3, seen3 = self.ready(third)
+        self.assertNotIn("MANAGED_SCHEMA_MIGRATION", seen3)
+        self.assertEqual(ready3.monitor(MonitorRequest(search=new_account)).result(timeout=8).rows, new.rows)
+        self.stop(third, ready3)
 
     def test_unicode_path_alias_or_clean_refusal(self):
         with tempfile.TemporaryDirectory(prefix="TCPIP 資料庫 ") as tmp:

@@ -105,12 +105,15 @@ function validateOperation(operation, data, args) {
       const mode = args?.mode;
       const hex = (v, length) => typeof v === "string" && v.length === length && /^[0-9a-f]+$/.test(v);
       const size = typeof args?.plaintext === "string" ? new TextEncoder().encode(args.plaintext).length : 0;
-      requireResponse(fields(data, ["data"]) && ["gcm", "cbc"].includes(mode) &&
+      requireResponse(fields(data, ["data"]) && ["gcm", "cbc", "ctr", "ecb"].includes(mode) &&
         size >= 1 && size <= 2048 && c?.mode === mode && hex(c.salt, 32) &&
         (mode === "gcm" ? fields(c, ["mode", "salt", "ciphertext", "nonce", "tag"]) &&
           hex(c.nonce, 24) && hex(c.tag, 32) && hex(c.ciphertext, 2 * size) :
-          fields(c, ["mode", "salt", "ciphertext", "iv", "mac_tag"]) &&
-          hex(c.iv, 32) && hex(c.mac_tag, 64) && hex(c.ciphertext, 32 * (Math.floor(size / 16) + 1))));
+          mode === "cbc" ? fields(c, ["mode", "salt", "ciphertext", "iv", "mac_tag"]) &&
+          hex(c.iv, 32) && hex(c.mac_tag, 64) && hex(c.ciphertext, 32 * (Math.floor(size / 16) + 1)) :
+          mode === "ctr" ? fields(c, ["mode", "salt", "ciphertext", "iv"]) &&
+          hex(c.iv, 32) && hex(c.ciphertext, 2 * size) :
+          fields(c, ["mode", "salt", "ciphertext"]) && hex(c.ciphertext, 32 * (Math.floor(size / 16) + 1))));;
       break;
     }
     case "password/decrypt":
@@ -118,9 +121,9 @@ function validateOperation(operation, data, args) {
         new TextEncoder().encode(data.plaintext).length <= 2048);
       break;
     case "password/hash":
-      requireResponse(fields(data, ["algo", "digest"]) && ["sha256", "sha512"].includes(data.algo) &&
+      requireResponse(fields(data, ["algo", "digest"]) && ["sha256", "sha512", "md5"].includes(data.algo) &&
         args?.algo === data.algo && typeof data.digest === "string" &&
-        data.digest.length === (data.algo === "sha256" ? 64 : 128) && /^[0-9a-f]+$/.test(data.digest));
+        data.digest.length === ({sha256:64, sha512:128, md5:32}[data.algo]) && /^[0-9a-f]+$/.test(data.digest));
       break;
     case "password/base64_encode":
       requireResponse(fields(data, ["result"]) && text(data.result, 2732) &&
