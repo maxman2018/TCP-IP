@@ -73,3 +73,8 @@ Fixed source `9b985ee2be107193bde2fee4799a01e6fe05d07f` — **PASS_LIMITED_NATIV
 ## P0-003（2026-12-23）
 
 內建專用 MySQL 的 schema 自 v1 原地增量升級至 v2。先驗證既有實例與最小權限，使用既有 Job Object、持有 owner.lock，正常停止該專用 MySQL 後以固定無憑證 init-file 執行兩階段 DDL，重啟並查驗欄位及預設值。舊列 NULL 保留，新 INSERT 由 MySQL 自動加上註冊時間。中間態可在再次啟動辨識後完成，不重建資料庫，也不改外部 MySQL 或權限。GUI 監測只使用已驗證的連線池、安全欄位投影；不讀取密碼雜湊值、不記錄會員列。詳見 P0_003.md；原生升級及新 EXE 發行須等待完整 CI。
+
+
+## P0-003 發布驗收（2026-12-23）
+
+固定來源 `9d8dd94db42c1fc356ce492fdde52a51da74d665`，**PASS_LIMITED_NATIVE_CI**。[Windows package + publish](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545585) SUCCESS，原生 32/32（含真實 v1→v2 遷移、舊會員登入/NULL、新會員 timestamp、重啟、監測及聊天室），凍結離線匯入及快取重啟 exit 0。[Peer integration](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545534) SUCCESS，710 Python discovered（707 PASS / 3 Windows-only SKIP）、24 JS PASS、2/2 真實 Chromium/MySQL E2E；[Frontend Browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545418) 4/4 jobs SUCCESS。Release [p0-003-test-9d8dd94db42c](https://github.com/NLight41/TCP-IP_homework/releases/tag/p0-003-test-9d8dd94db42c) 已發布（prerelease, not draft），Git tag 實際 commit SHA、ZIP digest 及大小均與固定收據一致：21,583,107 bytes，SHA-256 `ea75cb626077326a382ca97894da8db522c99e4f7bae1d5efffbac0483e58e40`。[永久發布驗收收據](https://github.com/NLight41/TCP-IP_homework/releases/download/p0-003-test-9d8dd94db42c/release-acceptance.json)。新 Launcher GUI/老師或同學乾淨 Windows 實際人工驗收仍 NOT_RUN；無簽章、無廠商二進位再散布、非公開部署准入。此紀錄為文件更新，不改 Runtime，發布標籤仍固定於已測來源。

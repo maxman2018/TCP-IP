@@ -115,3 +115,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## P0-003｜四功能整合、加密選項與會員監測（2026-12-23）
 
 本輪使用者明確回報聊天室正常，可正式整合；E01–E12 是使用者實機證據，不代表公開部署准入。Launcher 預設啟用 Type 3、保留取消勾選備援；同學的 ChatRoom、加密核心、登入程式及共同協定原樣保留。前端允許 peer 已有 CTR、ECB、MD5 並加教育警告，GCM 預設，CBC+HMAC 原驗證不變；CTR/ECB 解密需在網頁勾選確認。MySQL schema v2 新增 created_at，受控專用資料庫遷移保留舊列 NULL；外部 v1 保持唯讀入場相容。Launcher 提供僅查詢 users 安全投影的監測視窗。詳見 [操作指南](../docs/WORKBENCH_OPERATOR.md) 與 [P0-003 變更/驗收](P0_003.md)。本輪候選發布須通過三項固定 SHA CI，仍需新版 EXE 及乾淨 Windows 人工 GUI 驗收。main、dev/frontend 不改。
+
+
+## P0-003 發布驗收（2026-12-23）
+
+固定來源 `9d8dd94db42c1fc356ce492fdde52a51da74d665`，**PASS_LIMITED_NATIVE_CI**。[Windows package + publish](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545585) SUCCESS，原生 32/32（含真實 v1→v2 遷移、舊會員登入/NULL、新會員 timestamp、重啟、監測及聊天室），凍結離線匯入及快取重啟 exit 0。[Peer integration](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545534) SUCCESS，710 Python discovered（707 PASS / 3 Windows-only SKIP）、24 JS PASS、2/2 真實 Chromium/MySQL E2E；[Frontend Browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545418) 4/4 jobs SUCCESS。Release [p0-003-test-9d8dd94db42c](https://github.com/NLight41/TCP-IP_homework/releases/tag/p0-003-test-9d8dd94db42c) 已發布（prerelease, not draft），Git tag 實際 commit SHA、ZIP digest 及大小均與固定收據一致：21,583,107 bytes，SHA-256 `ea75cb626077326a382ca97894da8db522c99e4f7bae1d5efffbac0483e58e40`。[永久發布驗收收據](https://github.com/NLight41/TCP-IP_homework/releases/download/p0-003-test-9d8dd94db42c/release-acceptance.json)。新 Launcher GUI/老師或同學乾淨 Windows 實際人工驗收仍 NOT_RUN；無簽章、無廠商二進位再散布、非公開部署准入。此紀錄為文件更新，不改 Runtime，發布標籤仍固定於已測來源。
