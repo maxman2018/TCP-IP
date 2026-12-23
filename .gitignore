@@ -7,3 +7,21 @@
 /workbench-data/
 /dist/
 /build/
+
+# REL-002B: generated and machine-local data in all directories.
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+local-certs*/
+.qa-reports/

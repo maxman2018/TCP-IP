@@ -17,6 +17,11 @@ on:
       - 'client/chat_protocol.py'
       - 'client/persistent_membership.py'
       - 'client/qa/nonchat_package.py'
+      - 'client/qa/release_gate.py'
+      - 'client/qa/secret_scan.py'
+      - 'client/qa/history_secret_scan.py'
+      - 'client/tests/test_release_gate.py'
+      - '.gitignore'
       - 'client/tests/test_nonchat_package.py'
       - 'client/locks/nonchat-peer/**'
       - 'client/locks/preview-builder/**'
@@ -33,7 +38,32 @@ on:
 permissions:
   contents: read
 jobs:
+  publication-safety:
+    # Separate from normal private package CI; only explicit marker checks publication.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001b-demo]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+      - name: Path and historical object preflight
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: python -m client.qa.release_gate --expected-sha "$EXPECTED_SHA"
+      - name: Committed blob signature scan
+        run: python -m client.qa.secret_scan
+      - name: Reachable history signature scan
+        run: python -m client.qa.history_secret_scan
   package:
+    needs: publication-safety
+    if: ${{ !cancelled() && (needs.publication-safety.result == 'success' || (needs.publication-safety.result == 'skipped' && !(github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001b-demo]')))) }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -160,7 +190,7 @@ jobs:
     # Explicit user-authorized one-shot release trigger; ordinary future pushes
     # and workflow_dispatch runs do not publish anything.
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001b-demo]')
-    needs: package
+    needs: [publication-safety, package]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
