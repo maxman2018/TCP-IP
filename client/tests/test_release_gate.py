@@ -124,6 +124,18 @@ class ReleaseGateTest(unittest.TestCase):
             with patch.object(gate, cap, 0), self.assertRaises(gate.Incomplete):
                 gate.audit(self.repo, sha)
 
+    def test_sensitive_local_key_paths(self):
+        self.assertIn("LOCAL_KEY_MATERIAL", gate.path_rules("config/id_ed25519"))
+        self.assertIn("LOCAL_KEY_MATERIAL", gate.path_rules("config/id_rsa"))
+        self.assertIn("BLOCKED_DIRECTORY", gate.path_rules("nested/.pytest_cache/cached"))
+        self.assertIn("BLOCKED_DIRECTORY", gate.path_rules("nested/.mypy_cache/item"))
+
+    def test_invalid_expected_sha_type(self):
+        self.put("source.py")
+        self.commit()
+        with self.assertRaises(gate.Incomplete):
+            gate.audit(self.repo, None)
+
     def test_ambiguous_path_rules(self):
         self.assertIn("AMBIGUOUS_PATH", gate.path_rules("folder/file\nname"))
         self.assertIn("AMBIGUOUS_PATH", gate.path_rules("folder\\file"))

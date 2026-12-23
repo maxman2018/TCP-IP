@@ -31,7 +31,8 @@ BLOCKED_SUFFIXES = {".pyc", ".pyo", ".pyd", ".pdf", ".pem", ".key",
                     ".pfx", ".p12", ".sqlite", ".sqlite3", ".db", ".zip",
                     ".7z", ".tar", ".gz", ".exe", ".dll"}
 BLOCKED_DIRS = {"__pycache__", ".venv", "test-certs", "workbench-data",
-                "school tips", ".qa-reports", "local-certs", "dist", "build"}
+                "school tips", ".qa-reports", "local-certs", "dist", "build",
+                ".git", ".tox", ".pytest_cache", ".mypy_cache"}
 PRIVATE_PREFIXES = ("client/docs/archive/", "docs/engineering/",
                     "docs/evidence/", "docs/governance/", "docs/acceptance/")
 PRIVATE_NAMES = {"demolog.txt", "demolog.md"}
@@ -65,6 +66,10 @@ def path_rules(path: str) -> set[str]:
         rules.add("BLOCKED_SUFFIX")
     if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
         rules.add("LOCAL_ENV")
+    if name in {"id_rsa", "id_ed25519", "id_ecdsa", "authorized_keys", "known_hosts"}:
+        rules.add("LOCAL_KEY_MATERIAL")
+    if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
+        rules.add("LOCAL_ENV")
     if name in PRIVATE_NAMES or normalized.startswith(PRIVATE_PREFIXES):
         rules.add("PRIVATE_ENGINEERING_EVIDENCE")
     if normalized.startswith("client/docs/") and name.endswith("-receipt.json") or (
@@ -88,12 +93,15 @@ def parse_entry(raw: bytes):
 
 
 def audit(repo: Path, expected_sha: str):
-    if not OID.fullmatch(expected_sha.encode("ascii")):
+    if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
         raise Incomplete("invalid_expected_sha")
     if git(repo, "rev-parse", "--is-shallow-repository").strip() != b"false":
         raise Incomplete("shallow")
     if git(repo, "rev-parse", "HEAD").strip() != expected_sha.encode("ascii"):
         raise Incomplete("head_mismatch")
+    # Fail closed when a partial clone may be missing historical blobs.
+    if git(repo, "rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise Incomplete("shallow")
     trees = list(dict.fromkeys(git(repo, "log", "--format=%T", expected_sha, "--").splitlines()))
     if not trees or len(trees) > MAX_TREES or any(not OID.fullmatch(t) for t in trees):
         raise Incomplete("tree_limit_or_invalid")
@@ -124,6 +132,10 @@ def audit(repo: Path, expected_sha: str):
                     raise Incomplete("invalid_blob_size")
                 if obj_size > MAX_BLOB_BYTES:
                     rules.add("OVERSIZE_OBJECT")
+                # Resolve object locally: partial/promisor clones are not a safe
+                # basis for a historical release gate, even with a full commit graph.
+                if not rules and git(repo, "cat-file", "-e", oid.decode("ascii")) != b"":
+                    raise Incomplete("invalid_blob_check")
             if oid in DENIED_BLOBS:
                 rules.add("RESTRICTED_HISTORICAL_BLOB")
             counts.update(rules)

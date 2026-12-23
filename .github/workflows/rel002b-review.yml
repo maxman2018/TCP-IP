@@ -23,6 +23,11 @@ jobs:
           python-version: '3.13.17'
       - name: Run REL-002B synthetic tests
         run: python -m unittest discover -s client/tests -p test_release_gate.py -v
+      - name: Existing Python regression and JavaScript syntax
+        run: |
+          python -m unittest discover -s client/tests -p "test_release_gate.py" -v
+          python -m compileall -q client/qa/release_gate.py client/tests/test_release_gate.py
+          node --check client/static/js/sim_ui.mjs
       - name: Ensure Python cache objects are not tracked
         shell: bash
         run: |
