@@ -130,3 +130,7 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## 發布驗收｜2026-12-24
 
 固定來源 `cccab83fa26ca27eb99d42f917005b2b02c242fd`，PASS_LIMITED_NATIVE_CI。[Windows package + publish](https://github.com/NLight41/TCP-IP_homework/actions/runs/51394867113) SUCCESS；原生 32/32、真實握手偵測、凍結首次離線匯入與快取重啟均 exit 0。[Peer](https://github.com/NLight41/TCP-IP_homework/actions/runs/51394867119) SUCCESS：713 discovered（710 PASS / 3 Windows-only SKIP）、24 JS、2/2 真實後端瀏覽器。[Browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51394867189) 4/4 jobs SUCCESS。已發布 [lcm001-demo-cccab83fa26c](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001-demo-cccab83fa26c)，ZIP SHA-256 `2756923a4ae103ca8612f00903d09b052e922540d6ff44c591b5ad600cb57502`，21587405 bytes；tag、資產大小及 digest 與受測提交/收據一致。測試版可供課堂展示；新版實機 GUI、教師電腦、公開倉庫完整歷史及報告個資審查仍待確認。未合併 main 或改變倉庫可見性；未啟用自動版本更新。
+
+## LCM-001B 候選（2026-12-24）
+
+新增本機 MySQL 自動配置/DPAPI 應用帳密保存，既有目標只讀驗證、全新目標經管理員授權建立，保留外部手動與獨立管理模式。未改 server 或共同協定。測試及發布關卡待完成。REL-001 最終公開安全審查、分支整合與正式上游 PR 延至下一個聊天室；不提前變更 main 或 release/final。

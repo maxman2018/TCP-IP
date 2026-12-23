@@ -114,7 +114,11 @@ class ManagedWindowsTests(unittest.TestCase):
         # the subsequent restart uses the unpatched production migration.
         original_ready = ManagedMySQL._ready
         def legacy_sql(values):
-            return bootstrap_sql(values).replace(", created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6)", "")
+            return (bootstrap_sql(values).replace(", created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6)", "")
+                    + "CREATE USER 'fixture_admin'@'127.0.0.1' IDENTIFIED BY 'SyntheticFixtureAdmin1!';\n"
+                    + "GRANT CREATE USER ON *.* TO 'fixture_admin'@'127.0.0.1';\n"
+                    + "GRANT SELECT ON mysql.user TO 'fixture_admin'@'127.0.0.1';\n"
+                    + "GRANT CREATE, SELECT, INSERT ON tcpip_local_fixture.* TO 'fixture_admin'@'127.0.0.1' WITH GRANT OPTION;\n")
         def legacy_ready(owner, stop):
             config, revision = original_ready(owner, stop)
             self.assertEqual(revision, "legacy")
@@ -225,6 +229,36 @@ class ManagedWindowsTests(unittest.TestCase):
         third = self.start()
         ready3, seen3 = self.ready(third)
         self.assertNotIn("MANAGED_SCHEMA_MIGRATION", seen3)
+        self.assertEqual(ready3.monitor(MonitorRequest(search=new_account)).result(timeout=8).rows, new.rows)
+        # Treat the already-running disposable vendor instance as an external
+        # local service: reuse an existing app account, then create NEW targets.
+        from client.local_mysql import fresh_config, load_profile, run_local, forget_profile
+        from server.deployment import RuntimeDatabase
+        active = third[4]
+        existing = RuntimeDatabase("tcpip_workbench", "tcpip_app", active.values["app"], active.port)
+        profile = self.root.parent / "local-existing.dpapi"
+        events = []
+        self.assertEqual(run_local(None, True, Event(), events.append, config=existing,
+                                   path=profile, check_only=True), 0, [e.code for e in events])
+        self.assertNotIn(existing.password.encode(), profile.read_bytes())
+        self.assertEqual(load_profile(profile), existing)
+        self.assertEqual(run_local(None, True, Event(), events.append, path=profile,
+                                   check_only=True), 0, [e.code for e in events])
+        self.assertTrue(active.alive())
+        forget_profile(profile)
+        fresh = fresh_config("tcpip_local_fixture", "tcpip_local_fixture", active.port)
+        profile = self.root.parent / "local-new.dpapi"
+        events = []
+        self.assertEqual(run_local(None, True, Event(), events.append, config=fresh,
+                                   administrator=("fixture_admin", "SyntheticFixtureAdmin1!"), path=profile,
+                                   check_only=True), 0, [e.code for e in events])
+        self.assertEqual(load_profile(profile), fresh)
+        self.assertNotIn(b"SyntheticFixtureAdmin1!", profile.read_bytes())
+        self.assertEqual(run_local(None, True, Event(), events.append, path=profile,
+                                   check_only=True), 0, [e.code for e in events])
+        self.assertEqual([e.code for e in events].count("LOCAL_PROVISION"), 1)
+        self.assertTrue(active.alive())
+        # Existing project member remains unchanged after local setup.
         self.assertEqual(ready3.monitor(MonitorRequest(search=new_account)).result(timeout=8).rows, new.rows)
         self.stop(third, ready3)
 

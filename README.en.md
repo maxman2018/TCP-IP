@@ -94,3 +94,5 @@ The real-browser test ran on Linux only. These results do not establish real MyS
 See the [documentation center](docs/README.md), [backend guide](server/README.md), [changelog](CHANGELOG.md) and [security policy draft](SECURITY.md). Detailed guides are currently in Traditional Chinese.
 
 Types 1, 3 and 4 are based on peer-contributed backend modules; Type 2, frontend and non-chat integration are maintained by the frontend contributor. Team names, final attribution and licensing require group confirmation. Source visibility is not an open-source license. Public release requires security review and team approval.
+
+LCM-001B candidate: use the running local MySQL service without downloading vendor binaries; adopt an existing least-privilege account or explicitly create new targets, store only application credentials with user-scope Windows DPAPI. Release gate pending.

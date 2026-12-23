@@ -11,9 +11,21 @@ from .nonchat_runtime import LaunchSettings, RuntimeFailure, run_service
 from .managed_mysql import ManagedError
 from .database_monitor_gui import open_monitor
 from .mysql_discovery import discover_local
+from .local_mysql import profile_exists, load_profile, forget_profile, fresh_config, run_local
 from .managed_provision import cache_path, local_vendor_archive, run_prepared_managed, VC_URL
 
 LABELS = {
+    "LOCAL_PROVISION": "正在建立全新的專案資料庫及最低權限帳號",
+    "LOCAL_VALIDATE": "正在驗證本機 MySQL 帳號、資料表與權限",
+    "LOCAL_VALIDATE_FAILED": "本機 MySQL 驗證失敗；請檢查服務及帳號設定",
+    "LOCAL_PROFILE_INVALID": "本機連線設定無法讀取；請清除設定後重新連接",
+    "LOCAL_PROFILE_SAVE_FAILED": "無法安全保存連線設定；未覆寫既有設定",
+    "LOCAL_PROFILE_BUSY": "另一個 Launcher 正使用本機連線設定；請先停止該程式",
+    "LOCAL_PROFILE_EXISTS": "已存在本機連線設定；請重新啟動 Launcher",
+    "LOCAL_PROVISION_REVIEW": "配置未確認；已保留設定及資料，不會自動重做。請洽技術組。",
+    "LOCAL_IDENTITY_INVALID": "未確認為相容 MySQL 實例",
+    "DB_TARGET_EXISTS": "資料庫或帳號已存在；未覆寫。請清除本機設定後選擇使用既有帳號。",
+
     "MANAGED_ACQUIRE_DOWNLOAD": "正在由 MySQL 官方網站下載（約 268 MB）",
     "MANAGED_ACQUIRE_IMPORT": "正在核對選取的官方 ZIP",
     "MANAGED_ACQUIRE_EXTRACT": "正在解壓縮已驗證的 MySQL 執行環境",
@@ -118,7 +130,7 @@ def check_assets():
 
 def show_gui():
     import tkinter as tk
-    from tkinter import filedialog, ttk, messagebox
+    from tkinter import filedialog, ttk, messagebox, simpledialog
     import webbrowser
 
     root = tk.Tk()
@@ -149,14 +161,21 @@ def show_gui():
     def available():
         return runtime_source() in {"cache", "archive"}
 
-    db_mode = tk.StringVar(value="managed")
+    try:
+        initial_mode = "local" if profile_exists() else "managed"
+    except (ManagedError, OSError):
+        initial_mode = "managed"
+    db_mode = tk.StringVar(value=initial_mode)
     modes = ttk.Frame(body)
     modes.grid(row=2, column=0, columnspan=3, sticky="w", pady=(0, 8))
     managed_radio = ttk.Radiobutton(modes, text="內建 MySQL（一鍵配置）", value="managed",
                                     variable=db_mode, command=lambda: mode_changed())
+    local_radio = ttk.Radiobutton(modes, text="本機 MySQL（自動配置）", value="local",
+                                  variable=db_mode, command=lambda: mode_changed())
     external_radio = ttk.Radiobutton(modes, text="外部 MySQL（進階）", value="external",
                                      variable=db_mode, command=lambda: mode_changed())
     managed_radio.pack(side="left", padx=(0, 15))
+    local_radio.pack(side="left", padx=(0, 15))
     external_radio.pack(side="left")
     entries = []
     for row, (key, label) in enumerate((("database", "MySQL 資料庫"), ("user", "MySQL 應用帳號"),
@@ -241,16 +260,36 @@ def show_gui():
             return
         monitor_window = open_monitor(root, monitor_submit, monitor_closed)
 
+    def saved_local():
+        try:
+            return profile_exists()
+        except (ManagedError, OSError):
+            return False
+
+    def reset_local():
+        if worker is not None or not saved_local():
+            return
+        if messagebox.askyesno("清除本機連線設定",
+            "僅刪除本 Windows 帳號保存的應用程式連線密碼，不會刪除 MySQL 帳號、資料庫或會員。"
+            "若沒有其他方式取得原應用密碼，清除後可能需要管理員協助。是否繼續？", parent=root):
+            try:
+                forget_profile()
+                mode_changed()
+            except (DeploymentError, ManagedError, OSError):
+                status.set("無法清除本機連線設定；確認其他 Launcher 已停止")
+
     def activate(active):
         for key, entry in entries:
-            disabled = active or db_mode.get() == "managed" and key != "knowledge"
+            disabled = active or (key != "knowledge" and (
+                db_mode.get() == "managed" or db_mode.get() == "local" and (saved_local() or key == "password")))
             entry.configure(state="disabled" if disabled else "normal")
-        for radio in (managed_radio, external_radio):
+        for radio in (managed_radio, local_radio, external_radio):
             radio.configure(state="disabled" if active else "normal")
         pick.configure(state="disabled" if active else "normal")
         chat_toggle.configure(state="disabled" if active else "normal")
         offline_button.configure(state="normal" if not active and not blocked and db_mode.get() == "managed" else "disabled")
         vc_button.configure(state="disabled" if active else "normal")
+        reset_button.configure(state="normal" if not active and db_mode.get() == "local" and saved_local() else "disabled")
         start.configure(state="disabled" if active or blocked or closing else "normal")
         stop_button.configure(state="normal" if active else "disabled")
         detect_button.configure(state="disabled" if active or detecting or closing else "normal")
@@ -261,6 +300,7 @@ def show_gui():
 
     def mode_changed():
         managed = db_mode.get() == "managed"
+        status.set("尚未啟動")
         if managed:
             detail.set({
                 "cache": "已找到持久化 MySQL 快取；啟動時驗證，不會重新下載。",
@@ -268,9 +308,21 @@ def show_gui():
                 "first": "首次配置需官方 ZIP；可下載一次或匯入，不會修改電腦原有 MySQL。",
                 "unavailable": "無法確認持久化資料夾；啟動時將檢查安全性。"
             }[runtime_source()])
+        elif db_mode.get() == "local":
+            if saved_local():
+                try:
+                    saved = load_profile()
+                    for key, value in (("database", saved.database), ("user", saved.user), ("db_port", saved.port)):
+                        fields[key].set(str(value))
+                    detail.set("已保存本機應用帳號；啟動時重新驗證，不需下載 ZIP 或重新輸入密碼。")
+                except DeploymentError:
+                    detail.set("本機連線設定無法解開，請清除後重新設定。")
+            else:
+                detail.set("使用正在運行的本機 MySQL。首次可使用既有應用帳號，或由管理員建立全新資料庫。")
         else:
             detail.set("使用既有 MySQL；請輸入原有應用帳號設定。不儲存外部密碼。")
-        start.configure(text="一鍵啟動（含配置）" if managed else "啟動服務")
+        fields["password"].set("")
+        start.configure(text="一鍵啟動（含配置）" if managed or db_mode.get() == "local" else "啟動服務")
         activate(False)
 
     def launch(source=None):
@@ -279,6 +331,8 @@ def show_gui():
             return
         try:
             managed = db_mode.get() == "managed"
+            local = db_mode.get() == "local"
+            local_config = administrator = None
             selected = fields["knowledge"].get()
             knowledge = Path(selected) if selected else None
             use_chat = chat_enabled.get()
@@ -291,7 +345,33 @@ def show_gui():
                     parent=root)
                 if not allow_download:
                     return
-            if not managed:
+            if local and not saved_local():
+                choice = messagebox.askyesnocancel("本機 MySQL 首次配置",
+                    "是：使用已存在的專案資料庫與應用帳號（唯讀驗證）。\n"
+                    "否：透過管理員建立全新資料庫與應用帳號（拒絕覆寫既有目標）。\n"
+                    "取消：返回。應用密碼將由 Windows DPAPI 保護；請確認信任本機 MySQL 服務。", parent=root)
+                if choice is None:
+                    return
+                database, user, port = fields["database"].get(), fields["user"].get(), int(fields["db_port"].get())
+                if choice:
+                    password = simpledialog.askstring("既有應用帳號", "輸入 MySQL 應用帳號密碼", show="*", parent=root)
+                    if password is None:
+                        return
+                    local_config = RuntimeDatabase(database, user, password, port)
+                else:
+                    local_config = fresh_config(database, user, port)
+                    admin_user = simpledialog.askstring("管理授權", "MySQL 管理員帳號", initialvalue="root", parent=root)
+                    if admin_user is None:
+                        return
+                    admin_password = simpledialog.askstring("管理授權", "MySQL 管理員密碼（不會保存）", show="*", parent=root)
+                    if not admin_password:
+                        return
+                    administrator = (admin_user, admin_password)
+                    if not messagebox.askyesno("確認建立新資料庫",
+                        f"將在 127.0.0.1:{port} 建立 {database} 與 {user}。已有同名目標時拒絕；"
+                        "不會啟停 MySQL 服務或修改既有資料。若配置部分失敗，需管理員檢查。", parent=root):
+                        return
+            if not managed and not local:
                 db = RuntimeDatabase(fields["database"].get(), fields["user"].get(),
                                      fields["password"].get(), int(fields["db_port"].get()))
                 settings = LaunchSettings(db, knowledge, chat_enabled=use_chat)
@@ -302,13 +382,16 @@ def show_gui():
         fields["password"].set("")
         url.set("")
         status.set(LABELS["PREPARE"])
-        detail.set("請稍候；僅在已同意時取得官方 ZIP，不會自動切換 Preview。")
+        detail.set("請稍候；僅內建模式會在同意後取得官方 ZIP，不會自動切換 Preview。")
         activate(True)
         stop = Event()
         if managed:
             worker = Thread(target=run_prepared_managed, args=(knowledge, use_chat, stop, events.put),
                             kwargs={"source": source, "allow_download": allow_download},
                             name="managed-launch-owner")
+        elif local:
+            worker = Thread(target=run_local, args=(knowledge, use_chat, stop, events.put),
+                            kwargs={"config": local_config, "administrator": administrator}, name="local-mysql-owner")
         else:
             worker = Thread(target=run_service, args=(settings, stop, events.put), name="nonchat-launch-owner")
         worker.start()
@@ -368,6 +451,8 @@ def show_gui():
     vc_button.pack(side="left")
     monitor_button = ttk.Button(setup_actions, text="資料庫監測", command=show_monitor, state="disabled")
     monitor_button.pack(side="left", padx=6)
+    reset_button = ttk.Button(setup_actions, text="清除本機連線設定", command=reset_local)
+    reset_button.pack(side="left", padx=6)
     detection_row = ttk.Frame(body)
     detection_row.grid(row=16, column=0, columnspan=3, sticky="ew", pady=(12, 0))
     detect_button = ttk.Button(detection_row, text="偵測本機 MySQL", command=detect)
@@ -417,7 +502,8 @@ def show_gui():
             elif event.code not in {"PREPARE", "DATABASE_TCP", "HTTP", "MANAGED_VERIFY",
                                     "MANAGED_INITIALIZE", "MANAGED_DB_START", "MANAGED_DB_READY", "MANAGED_SCHEMA_MIGRATION",
                                     "MANAGED_ACQUIRE_DOWNLOAD", "MANAGED_ACQUIRE_IMPORT",
-                                    "MANAGED_ACQUIRE_EXTRACT", "MANAGED_ACQUIRE_VERIFY", "MANAGED_RUNTIME_PROBE"}:
+                                    "MANAGED_ACQUIRE_EXTRACT", "MANAGED_ACQUIRE_VERIFY", "MANAGED_RUNTIME_PROBE",
+                                    "LOCAL_PROVISION", "LOCAL_VALIDATE"}:
                 close_monitor()
                 url.set("")
                 open_button.configure(state="disabled")

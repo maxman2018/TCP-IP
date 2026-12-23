@@ -63,7 +63,7 @@ flowchart LR
 
 ## 快速開始
 
-下載 Release ZIP 完整解壓後執行 TCPIP-Workbench.exe。預設管理獨立 MySQL，首次取得經驗證的官方 ZIP 後保留執行環境及資料。已配置外部 MySQL 的使用者也可選外部模式。
+下載 Release ZIP 完整解壓後執行 TCPIP-Workbench.exe。預設管理獨立 MySQL，首次取得經驗證的官方 ZIP 後保留執行環境及資料。已安裝且正在運行 MySQL 的使用者可選「本機 MySQL（自動配置）」：首次接用既有應用帳號或經管理授權建立全新目標，Windows DPAPI 保存應用密碼，不需官方 ZIP；外部手動模式仍保留。LCM-001B 待 CI 發布關卡。
 
 請依照 [Windows 環境與啟動指南](docs/QUICKSTART.md) 完成資料庫初始化、依賴安裝、測試憑證及服務啟動。不要停用安全控制；新版仍須教師電腦人工驗收。
 
