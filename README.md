@@ -10,7 +10,7 @@
 
 以 Python TCP Socket、TLS 與 JSON 封包建立多功能網路服務，透過 Flask 網頁介面提供會員管理、知識查詢、即時通訊與密碼學工具。
 
-> 四大功能已完成本機整合；P0-003 已發布並通過原生 Windows CI，Type 3 使用者實機驗收已通過。LCM-001 為展示版候選，教師電腦仍需實際驗收。
+> 四大功能已完成本機整合；P0-003 已發布並通過原生 Windows CI，Type 3 使用者實機驗收已通過。[LCM-001 展示版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001-demo-cccab83fa26c) 已通過 CI 並發布，教師電腦仍需實際驗收。
 
 [快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/NLight41/TCP-IP_homework/releases)
 
@@ -18,7 +18,7 @@
 
 | 版本 | 說明 | 狀態 |
 | --- | --- | --- |
-| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | P0-003 已發布 |
+| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | LCM-001 已發布 |
 | Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據，正式 Release 待建立 |
 | 原始碼 | 自行建置與研究 | 本分支可供限定本機驗收 |
 

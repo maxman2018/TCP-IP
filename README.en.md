@@ -10,7 +10,7 @@
 
 A Python TCP socket service with TLS and JSON framing, operated through a Flask web interface.
 
-> All four types are integrated locally. P0-003 has passed native CI and is published as a prerelease; user chat acceptance passed. LCM-001 is the presentation candidate; clean-machine GUI acceptance remains pending.
+> All four types are integrated locally. P0-003 has passed native CI and is published as a prerelease; user chat acceptance passed. [LCM-001 presentation prerelease](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001-demo-cccab83fa26c) passed CI and is published; clean-machine GUI acceptance remains pending.
 
 [Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/NLight41/TCP-IP_homework/releases)
 
@@ -18,7 +18,7 @@ A Python TCP socket service with TLS and JSON framing, operated through a Flask 
 
 | Edition | Purpose | Status |
 | --- | --- | --- |
-| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | P0-003 prerelease published |
+| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | LCM-001 prerelease published |
 | Windows Preview | Isolated synthetic demonstration, no MySQL | CI packaging evidence exists; release pending |
 | Source | Local development and testing | Available on the integration branch |
 

@@ -1,6 +1,6 @@
 # TCP/IP Workbench｜Windows x64 測試版操作指南
 
-適用於 LCM-001 期末展示候選（相容 P0-003）：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
+適用於 LCM-001 期末展示版（相容 P0-003）：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
 
 ## 第一次使用（一般同學／老師）
 
