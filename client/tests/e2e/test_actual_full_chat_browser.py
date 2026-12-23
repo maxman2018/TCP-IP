@@ -49,6 +49,8 @@ class ActualFullChatBrowser(unittest.TestCase):
                     page.set_default_timeout(10000)
                     page.goto(base + "/ui")
                     expect(page.locator("#environment-notice")).to_have_attribute("data-chat", "true")
+                    expect(page.locator("#auth-view")).to_contain_text("即時聊天室")
+                    expect(page.locator("#auth-view")).not_to_contain_text("聊天室暫不開放")
                     expect(page.locator("#login-form button")).to_be_enabled()
                     for form, switch, label in (("register-form", "show-register", "測試帳號註冊完成"),
                                                 ("login-form", "show-login", "TLS 登入成功")):
@@ -57,6 +59,8 @@ class ActualFullChatBrowser(unittest.TestCase):
                         page.locator(f"#{form} [name=password]").fill("synthetic-chat-browser")
                         page.locator(f"#{form} button").click()
                         expect(page.locator("#status")).to_have_text(label)
+                    expect(page.locator("#overview")).to_contain_text("TCP/TLS 即時傳送訊息")
+                    expect(page.locator("#overview")).not_to_contain_text("尚待 Server 整合")
                     page.locator('.sidebar-nav a[href="#chat"]').click()
                     expect(page.locator("#chat-form button")).to_be_disabled()
                     page.locator("#poll-start").click()

@@ -132,7 +132,7 @@ class PeerTLSBase(unittest.IsolatedAsyncioTestCase):
                 browser = create_integration_app(gateway, self.knowledge_path).test_client()
                 ui = browser.get("/ui")
                 self.assertEqual(ui.status_code, 200)
-                self.assertIn("後端整合驗收", ui.get_data(as_text=True))
+                self.assertIn("本機服務 · TCP/TLS", ui.get_data(as_text=True))
                 csrf = browser.get("/sim/api/session").get_json()["csrf"]
                 def post(path, data):
                     return browser.post("/sim/api/" + path, json=data, headers={"X-CSRF-Token": csrf})

@@ -1,6 +1,6 @@
 # TCP/IP Workbench｜Windows x64 測試版操作指南
 
-適用於 P0-003 整合測試版：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
+適用於 LCM-001 期末展示候選（相容 P0-003）：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
 
 ## 第一次使用（一般同學／老師）
 
@@ -49,3 +49,12 @@ Type 3 聊天室實機測試由使用者回報通過，預設啟用，可取消�
 | DB_UNAVAILABLE / DB_GRANTS_MISMATCH | 外部模式確認原 MySQL 及最小權限，不改用 root |
 
 測試包不包含 MySQL 廠商 ZIP 或 VC++ 安裝程式；尚須在另一台未安裝 MySQL 的一般使用者 Windows 電腦完成 GUI 驗收。這不是已正式通過老師電腦驗收的發行版。
+
+
+## LCM-001：重複更新與本機 MySQL 偵測
+
+同一 Windows 使用者、相同固定 MySQL 版本，從任意新解壓目錄啟動，都共用已保存的官方 ZIP、驗證過的執行環境與獨立資料庫。不會再次下載，除非尚無快取。保留上述 LOCALAPPDATA 目錄，不必複製到新 EXE 旁。快取存在不代表完整性已驗證；每次啟動仍驗證固定雜湊與檔案。
+
+Launcher 起動時被動偵測 127.0.0.1:3306；外部模式可填指定埠並重新偵測。不發送登入或 SQL，不掃描其他主機，不啟停系統服務；只有相容握手提示，仍須正常帳號驗證。未啟動的 MySQL 不會被辨識為運行中。已安裝 MySQL 的 exe/DLL 不直接借用來執行內建模式：首次需官方固定 ZIP（或本機匯入），以維持獨立執行與完整性。外部模式使用既有已配置的帳號與 Schema。
+
+自動版本更新、分離應用程式更新、備份及回復尚未啟用。

@@ -1,6 +1,6 @@
 # CURRENT｜四功能本機整合分支
 
-更新：2026-12-23（Asia/Taipei）。本頁是 `dev/integration-nonchat` 現行入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
+更新：2026-12-24（Asia/Taipei）。本頁是 `dev/integration-nonchat` 現行入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
 
 ## 現行狀態（2026-12-23）
 
@@ -120,3 +120,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## P0-003 發布驗收（2026-12-23）
 
 固定來源 `9d8dd94db42c1fc356ce492fdde52a51da74d665`，**PASS_LIMITED_NATIVE_CI**。[Windows package + publish](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545585) SUCCESS，原生 32/32（含真實 v1→v2 遷移、舊會員登入/NULL、新會員 timestamp、重啟、監測及聊天室），凍結離線匯入及快取重啟 exit 0。[Peer integration](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545534) SUCCESS，710 Python discovered（707 PASS / 3 Windows-only SKIP）、24 JS PASS、2/2 真實 Chromium/MySQL E2E；[Frontend Browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51271545418) 4/4 jobs SUCCESS。Release [p0-003-test-9d8dd94db42c](https://github.com/NLight41/TCP-IP_homework/releases/tag/p0-003-test-9d8dd94db42c) 已發布（prerelease, not draft），Git tag 實際 commit SHA、ZIP digest 及大小均與固定收據一致：21,583,107 bytes，SHA-256 `ea75cb626077326a382ca97894da8db522c99e4f7bae1d5efffbac0483e58e40`。[永久發布驗收收據](https://github.com/NLight41/TCP-IP_homework/releases/download/p0-003-test-9d8dd94db42c/release-acceptance.json)。新 Launcher GUI/老師或同學乾淨 Windows 實際人工驗收仍 NOT_RUN；無簽章、無廠商二進位再散布、非公開部署准入。此紀錄為文件更新，不改 Runtime，發布標籤仍固定於已測來源。
+
+
+## LCM-001（2026-12-24）
+
+[展示候選與後續路線](LCM_001.md)：核實原持久化配置，新增被動 localhost MySQL 偵測與快取提示，修正正式展示文案。不引入尚未驗收的自動更新，也不修改同學核心。完整 CI 與展示 prerelease 待驗。

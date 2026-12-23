@@ -10,7 +10,7 @@
 
 以 Python TCP Socket、TLS 與 JSON 封包建立多功能網路服務，透過 Flask 網頁介面提供會員管理、知識查詢、即時通訊與密碼學工具。
 
-> 開發中：Type 1、2、4 已通過限定本機整合驗收；Type 3 尚待聯合整合。Windows EXE 候選已建置、真實 Chromium 非聊天室流程已通過；實機及正式 Release 待完成。
+> 四大功能已完成本機整合；P0-003 已發布並通過原生 Windows CI，Type 3 使用者實機驗收已通過。LCM-001 為展示版候選，教師電腦仍需實際驗收。
 
 [快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/NLight41/TCP-IP_homework/releases)
 
@@ -18,13 +18,13 @@
 
 | 版本 | 說明 | 狀態 |
 | --- | --- | --- |
-| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；獨立安裝 MySQL | CI 候選已建置，尚未發布 |
+| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | P0-003 已發布 |
 | Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據，正式 Release 待建立 |
 | 原始碼 | 自行建置與研究 | 本分支可供限定本機驗收 |
 
-**[查看 Release 頁面](https://github.com/NLight41/TCP-IP_homework/releases)**（正式資產待發布） · **[原始碼建置指南](docs/QUICKSTART.md)** · **[展示操作指南](docs/DEMO_GUIDE.md)**
+**[查看 Release 頁面](https://github.com/NLight41/TCP-IP_homework/releases)** · **[原始碼建置指南](docs/QUICKSTART.md)** · **[展示操作指南](docs/DEMO_GUIDE.md)**
 
-正式下載按鈕將於 Release 資產完成驗收後加入；目前請依 [Windows 候選操作指南](docs/WORKBENCH_OPERATOR.md) 或原始碼指南，不將 Preview 視為真實後端。
+請依 [Windows 操作指南](docs/WORKBENCH_OPERATOR.md) 使用 Release 的完整 ZIP；MySQL 官方 ZIP 首次取得後持久化，不隨應用版本重複下載。Preview 不是真實後端。
 
 ## 功能介紹
 
@@ -32,8 +32,8 @@
 | --- | --- | --- |
 | Type 1 | 註冊、登入、登出、MySQL 會員管理 | 真實後端整合通過 |
 | Type 2 | TCP/IP 與 Python 知識查詢、百科、辭典索引 | SQLite 與 TLS 查詢整合通過 |
-| Type 3 | 即時 TCP 聊天室 | 待整合，現行版本停用 |
-| Type 4 | 密碼生成、AES 加解密、SHA-256/512、Base64 編解碼、密碼規則檢查 | 真實後端整合通過 |
+| Type 3 | 即時 TCP 聊天室 | 已整合，可選停用備援 |
+| Type 4 | 密碼生成、AES 加解密、SHA-256/512、MD5（教學）、Base64 編解碼、密碼規則檢查 | 真實後端整合通過 |
 
 ## 系統架構
 
@@ -47,7 +47,7 @@ flowchart LR
     K --> D[(SQLite 知識庫)]
     W -->|唯讀百科| D
     S --> C[Type 4 密碼學工具]
-    S -. 待整合 .-> T[Type 3 TCP 聊天室]
+    S --> T[Type 3 TCP 聊天室]
 ```
 
 瀏覽器使用本機 HTTP 操作介面；真正的服務請求由 Flask 經 TCP/TLS 傳送至後端。百科閱讀直接使用同一可信 SQLite 檔案，Type 2 搜尋則經 TCP/TLS。MySQL 負責會員資料，SQLite 負責知識內容，兩者用途分離。
@@ -63,9 +63,9 @@ flowchart LR
 
 ## 快速開始
 
-目前為原始碼本機整合模式，建議使用 Python 3.13、MySQL 8.4（CI 驗證版本）及現代瀏覽器。原始碼 Launcher 候選自動配置本機 HTTP、TCP/TLS 埠；MySQL 預設 3306 且須另行安裝啟動。
+下載 Release ZIP 完整解壓後執行 TCPIP-Workbench.exe。預設管理獨立 MySQL，首次取得經驗證的官方 ZIP 後保留執行環境及資料。已配置外部 MySQL 的使用者也可選外部模式。
 
-請依照 [Windows 環境與啟動指南](docs/QUICKSTART.md) 完成資料庫初始化、依賴安裝、測試憑證及服務啟動。正式 EXE 尚未發布，不需自行停用防火牆或憑證驗證。
+請依照 [Windows 環境與啟動指南](docs/QUICKSTART.md) 完成資料庫初始化、依賴安裝、測試憑證及服務啟動。不要停用安全控制；新版仍須教師電腦人工驗收。
 
 ## 原始碼目錄
 

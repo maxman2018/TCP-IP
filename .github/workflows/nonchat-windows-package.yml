@@ -5,6 +5,8 @@ on:
     paths:
       - 'client/nonchat_*.py'
       - 'client/database_monitor*.py'
+      - 'client/mysql_discovery.py'
+      - 'client/tests/test_mysql_discovery.py'
       - 'client/crypto_*.py'
       - 'client/tests/test_p0_completion.py'
       - 'client/managed_*.py'
@@ -157,7 +159,7 @@ jobs:
   publish-prerelease:
     # Explicit user-authorized one-shot release trigger; ordinary future pushes
     # and workflow_dispatch runs do not publish anything.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-p0-003-prerelease]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001-demo]')
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -238,15 +240,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="p0-003-test-${EXPECTED_SHA:0:12}"
+          TAG="lcm001-demo-${EXPECTED_SHA:0:12}"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "RELEASE_ALREADY_EXISTS"; exit 2
           fi
           cat > release-assets/notes.md <<'EOF'
-          ## TCP/IP Workbench P0-003 Windows x64 整合測試版
+          ## TCP/IP Workbench LCM-001 Windows x64 期末展示版
           - 解壓整個資料夾並執行 TCPIP-Workbench.exe；預設一鍵管理 MySQL。
           - 首次明確同意後由 MySQL 官方 HTTPS 下載固定 ZIP、核對雜湊並保存在本機；無網路時可選「離線匯入 ZIP 並啟動」匯入官方 mysql-8.4.13.1-winx64.zip。
           - 缺少 VC++ 時，Launcher 提供 Microsoft 官方 x64 Redistributable 下載入口；安裝可能需要管理員權限。
+          - 新增本機 MySQL 被動偵測與持久化快取提示；同一 Windows 帳號、相同 MySQL 版本無須重新下載官方 ZIP。
+          - 更新正式展示模式文案與四功能總覽；Preview 與聊天室停用備援仍清楚區分。
           - 已整合 Type 3 聊天室（使用者回報 E01–E12 通過）；保留停用備援。
           - 新增 AES-CTR、AES-ECB、MD5 教學選項；GCM 預設，CBC+HMAC 保持不變。CTR/ECB 無完整性驗證，ECB/MD5 不適合保護真實資料。
           - 新增 Launcher 唯讀 users 監測、搜尋、排序、每 50 筆分頁、自動更新；不查詢密碼雜湊。
@@ -255,7 +259,7 @@ jobs:
           - 已通過固定版本 Windows 原生及 EXE 自檢、前端和後端 CI；另台乾淨 Windows 一般使用者 GUI 測試尚未執行。EXE 尚未簽章。
           - 請核對 SHA256SUMS.txt，完整解壓縮，不單獨搬移 EXE。使用測試帳密，不輸入真實金鑰。
           EOF
-          gh release create "$TAG" release-assets/TCPIP-Workbench-windows-x64.zip release-assets/receipt.json release-assets/release-acceptance.json release-assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_SHA" --prerelease --latest=false --title "TCP/IP Workbench P0-003 Windows x64 整合測試版" --notes-file release-assets/notes.md
+          gh release create "$TAG" release-assets/TCPIP-Workbench-windows-x64.zip release-assets/receipt.json release-assets/release-acceptance.json release-assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_SHA" --prerelease --latest=false --title "TCP/IP Workbench LCM-001 Windows x64 期末展示版" --notes-file release-assets/notes.md
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,isPrerelease,isDraft,targetCommitish,assets > release-assets/release-result.json
           python - <<'PY'
           import json, os

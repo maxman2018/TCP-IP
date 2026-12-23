@@ -1,12 +1,12 @@
-# 期末展示操作指南（候選）
+# 期末展示操作指南
 
 [返回文件中心](README.md)
 
-目前 Windows 非聊天室 EXE 候選已建置並通過凍結資產檢查，尚未完成老師電腦及真實聊天室整合驗收。本指南區分真實整合與 Preview，不以合成資料冒稱正式後端。
+P0-003 已發布，四大功能已整合並通過 Windows 原生 CI，聊天室使用者實機驗收已通過；教師電腦仍待人工驗收。本指南區分真實整合與 Preview，不以合成資料冒稱正式後端。
 
 ## 展示前
 
-由技術組員依 [快速開始](QUICKSTART.md) 完成 MySQL、SQLite、TLS 與服務啟動；使用測試帳號及非敏感資料。確認本機網址、服務狀態、資料庫連線，並準備獨立 Preview 備援。Preview 的現有封裝證據見 [人工驗收文件](../client/PREVIEW_ACCEPTANCE.md)，不是正式 Release。
+依 [Windows 操作指南](WORKBENCH_OPERATOR.md) 完整解壓 Release，首次配置官方 MySQL ZIP；已有快取可直接啟動。使用測試帳號及非敏感資料。確認本機網址、服務狀態、資料庫連線，並準備獨立 Preview 備援。Preview 的現有封裝證據見 [人工驗收文件](../client/PREVIEW_ACCEPTANCE.md)，不是正式 Release。
 
 ## 建議展示順序
 
@@ -16,11 +16,11 @@
 | 2 | 註冊、登入 | Type 1，真實整合使用 MySQL |
 | 3 | 搜尋 TCP/IP 或 Python 知識、開啟百科 | Type 2，SQLite 與 TCP 查詢 |
 | 4 | 產生測試密碼、AES 加解密或雜湊 | Type 4，僅使用展示資料 |
-| 5 | 聊天室 | 尚未整合；不得宣稱已完成，待聯合驗收後補入雙使用者流程 |
+| 5 | 聊天室 | 開啟第二個無痕視窗，註冊另一帳號並加入，雙方互傳訊息、檢查在線名單 |
 | 6 | 登出、停止服務 | 說明 Session 與資源回收 |
 
 ## 異常處理
 
 若真實服務失敗，先保留非敏感錯誤資訊，請技術組員檢查 MySQL、連接埠及憑證。不得停用安全控制。必要時明確宣布切換獨立合成 Preview，並說明不連真實 MySQL、聊天室不代表正式 TCP 聊天實作。
 
-Windows EXE 與原始碼 Launcher 候選提供「啟動服務／停止服務／開啟網頁／複製網址」，依快速開始操作；候選 [Windows 操作指南](WORKBENCH_OPERATOR.md) 與 [實機驗收清單](acceptance/NONCHAT_WINDOWS_CHECKLIST.md) 已建立；正式 Release/公開下載與截圖仍待驗收批准。
+Windows EXE 與原始碼 Launcher 提供「啟動服務／停止服務／開啟網頁／複製網址」，依快速開始操作；候選 [Windows 操作指南](WORKBENCH_OPERATOR.md) 與 [實機驗收清單](acceptance/NONCHAT_WINDOWS_CHECKLIST.md) 已建立；使用已發布的固定版本，另台 Windows GUI 與教室實機仍須驗收。

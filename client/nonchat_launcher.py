@@ -10,6 +10,7 @@ from server.deployment import CI_DB, DeploymentError, RuntimeDatabase
 from .nonchat_runtime import LaunchSettings, RuntimeFailure, run_service
 from .managed_mysql import ManagedError
 from .database_monitor_gui import open_monitor
+from .mysql_discovery import discover_local
 from .managed_provision import cache_path, local_vendor_archive, run_prepared_managed, VC_URL
 
 LABELS = {
@@ -53,7 +54,7 @@ LABELS = {
     "PREPARE": "準備 SQLite 知識庫與臨時資料",
     "DATABASE_TCP": "檢查 MySQL 權限並啟動 TCP/TLS",
     "HTTP": "啟動本機 HTTP 並檢查回應",
-    "READY": "服務已啟動（本機整合驗收）",
+    "READY": "工作站已啟動",
     "STOPPING": "正在回收本次服務資源",
     "STOPPED": "已停止；MySQL 服務與資料保留",
     "START_CANCELLED": "已取消啟動",
@@ -121,8 +122,8 @@ def show_gui():
     import webbrowser
 
     root = tk.Tk()
-    root.title("TCP/IP Workbench｜本機整合")
-    root.minsize(650, 570)
+    root.title("TCP/IP Workbench｜期末專題")
+    root.minsize(720, 640)
     root.columnconfigure(0, weight=1)
     body = ttk.Frame(root, padding=20)
     body.grid(sticky="nsew")
@@ -135,11 +136,18 @@ def show_gui():
         row=0, column=0, columnspan=3, sticky="w")
     ttk.Label(body, text="本機 TCP/TLS、MySQL、SQLite · 四大功能").grid(
         row=1, column=0, columnspan=3, sticky="w", pady=(2, 16))
-    def available():
+    def runtime_source():
         try:
-            return cache_path().exists() or local_vendor_archive().is_file()
+            if cache_path().exists() or cache_path().is_symlink():
+                return "cache"
+            if local_vendor_archive().is_file():
+                return "archive"
         except (ManagedError, OSError):
-            return False
+            return "unavailable"
+        return "first"
+
+    def available():
+        return runtime_source() in {"cache", "archive"}
 
     db_mode = tk.StringVar(value="managed")
     modes = ttk.Frame(body)
@@ -186,6 +194,30 @@ def show_gui():
     stop = None
     closing = False
     blocked = False
+    detection_results = Queue()
+    detection = tk.StringVar(value="尚未偵測本機 MySQL")
+    detecting = False
+
+    def detect():
+        nonlocal detecting
+        if detecting or closing or worker is not None:
+            return
+        try:
+            port = int(fields["db_port"].get())
+            if not 1 <= port <= 65535:
+                raise ValueError()
+        except ValueError:
+            detection.set("MySQL 連接埠格式錯誤")
+            return
+        detecting = True
+        detect_button.configure(state="disabled")
+        detection.set(f"正在偵測 127.0.0.1:{port}…")
+        def probe():
+            try:
+                detection_results.put((port, discover_local(port)))
+            except Exception:
+                detection_results.put((port, "NOT_REACHABLE"))
+        Thread(target=probe, name="local-mysql-discovery", daemon=True).start()
     monitor_submit = None
     monitor_window = None
 
@@ -221,6 +253,7 @@ def show_gui():
         vc_button.configure(state="disabled" if active else "normal")
         start.configure(state="disabled" if active or blocked or closing else "normal")
         stop_button.configure(state="normal" if active else "disabled")
+        detect_button.configure(state="disabled" if active or detecting or closing else "normal")
         if not active:
             close_monitor()
             open_button.configure(state="disabled")
@@ -229,9 +262,12 @@ def show_gui():
     def mode_changed():
         managed = db_mode.get() == "managed"
         if managed:
-            chat_enabled.set(True)
-            detail.set("使用已準備的官方 ZIP 與獨立資料庫，不修改既有 MySQL。" if available() else
-                       "首次啟動可由官方下載 MySQL；無網路時可匯入已取得的官方 ZIP。")
+            detail.set({
+                "cache": "已找到持久化 MySQL 快取；啟動時驗證，不會重新下載。",
+                "archive": "已找到本機官方 ZIP；驗證後建立持久化快取。",
+                "first": "首次配置需官方 ZIP；可下載一次或匯入，不會修改電腦原有 MySQL。",
+                "unavailable": "無法確認持久化資料夾；啟動時將檢查安全性。"
+            }[runtime_source()])
         else:
             detail.set("使用既有 MySQL；請輸入原有應用帳號設定。不儲存外部密碼。")
         start.configure(text="一鍵啟動（含配置）" if managed else "啟動服務")
@@ -332,12 +368,32 @@ def show_gui():
     vc_button.pack(side="left")
     monitor_button = ttk.Button(setup_actions, text="資料庫監測", command=show_monitor, state="disabled")
     monitor_button.pack(side="left", padx=6)
+    detection_row = ttk.Frame(body)
+    detection_row.grid(row=16, column=0, columnspan=3, sticky="ew", pady=(12, 0))
+    detect_button = ttk.Button(detection_row, text="偵測本機 MySQL", command=detect)
+    detect_button.pack(side="left", padx=(0, 8))
+    ttk.Label(detection_row, textvariable=detection, wraplength=495).pack(side="left")
+    ttk.Label(body, text="偵測只看本機服務握手，不登入、不改設定。內建模式獨立於外部服務。",
+              wraplength=650).grid(row=17, column=0, columnspan=3, sticky="w", pady=(5, 0))
     mode_changed()
+    root.after(200, detect)
     # mode_changed does not overwrite a future explicit choice of chat mode.
 
 
     def poll():
-        nonlocal worker, blocked, monitor_submit
+        nonlocal worker, blocked, monitor_submit, detecting
+        try:
+            port, result = detection_results.get_nowait()
+        except Empty:
+            pass
+        else:
+            detecting = False
+            labels = {"MYSQL_COMPATIBLE": "偵測到 MySQL 相容服務（尚未驗證帳號）",
+                      "OTHER_LISTENER": "連接埠已被占用，未確認為 MySQL",
+                      "NOT_REACHABLE": "未偵測到正在運行的服務"}
+            detection.set(f"127.0.0.1:{port}｜{labels[result]}")
+            if worker is None and not closing:
+                detect_button.configure(state="normal")
         while True:
             try:
                 event = events.get_nowait()

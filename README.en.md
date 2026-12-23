@@ -10,7 +10,7 @@
 
 A Python TCP socket service with TLS and JSON framing, operated through a Flask web interface.
 
-> In development: Types 1, 2 and 4 passed limited local integration acceptance. Type 3 is pending integration and disabled. A Windows EXE candidate and real Chromium non-chat acceptance are available; clean-machine acceptance and formal release remain pending.
+> All four types are integrated locally. P0-003 has passed native CI and is published as a prerelease; user chat acceptance passed. LCM-001 is the presentation candidate; clean-machine GUI acceptance remains pending.
 
 [Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/NLight41/TCP-IP_homework/releases)
 
@@ -18,7 +18,7 @@ A Python TCP socket service with TLS and JSON framing, operated through a Flask 
 
 | Edition | Purpose | Status |
 | --- | --- | --- |
-| Windows integration | Real TCP/TLS, SQLite; separate local MySQL installation | CI candidate built; not released |
+| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | P0-003 prerelease published |
 | Windows Preview | Isolated synthetic demonstration, no MySQL | CI packaging evidence exists; release pending |
 | Source | Local development and testing | Available on the integration branch |
 
@@ -28,8 +28,8 @@ A Python TCP socket service with TLS and JSON framing, operated through a Flask 
 | --- | --- | --- |
 | 1 | Registration, login, logout and MySQL membership | Limited integration passed |
 | 2 | TCP/IP and Python knowledge search, encyclopedia and dictionary | SQLite and TLS search integration passed |
-| 3 | Real-time TCP chat | Pending; disabled |
-| 4 | Password generation, AES encryption/decryption, SHA-256/512, Base64 and password rule checks | Limited integration passed |
+| 3 | Real-time TCP chat | Integrated; optional disabled fallback |
+| 4 | Password generation, AES encryption/decryption, SHA-256/512, MD5 (education), Base64 and password rule checks | Limited integration passed |
 
 ## Architecture
 
@@ -41,14 +41,14 @@ flowchart LR
  S --> K[Knowledge search] --> D[(SQLite)]
  W -->|Read-only encyclopedia| D
  S --> C[Cryptography]
- S -. Pending .-> T[TCP chat]
+ S --> T[TCP chat]
 ```
 
 The browser uses local HTTP; service requests travel through TCP/TLS. Encyclopedia browsing reads the same trusted local SQLite file. Membership and knowledge storage are separate. The integration includes certificate and hostname verification, server-side sessions, bounded frames and connections, deadlines and operation allowlists.
 
 ## Quick start
 
-Use Python 3.13, local MySQL (8.4 in CI) and a modern browser. The source launcher candidate assigns local HTTP and TCP/TLS ports automatically; local MySQL is separately installed and runs on port 3306 by default. Follow the [Windows source setup guide (Traditional Chinese)](docs/QUICKSTART.md). Do not disable TLS verification or use a root database account.
+Extract the full Windows release ZIP and run TCPIP-Workbench.exe. Managed MySQL uses a separate verified runtime and persistent local data; same-version application updates do not redownload the MySQL ZIP. External local MySQL is optional. Follow the [Windows source setup guide (Traditional Chinese)](docs/QUICKSTART.md). Do not disable TLS verification or use a root database account.
 
 ## Source layout
 

@@ -126,6 +126,8 @@ class ManagedWindowsTests(unittest.TestCase):
         self.assertFalse((self.root / PENDING).exists())
         self.assertFalse((self.root / BOOTSTRAP).exists())
         owned = first[4]
+        from client.mysql_discovery import discover_local
+        self.assertEqual(discover_local(owned.port), "MYSQL_COMPATIBLE")
         cipher = (self.root / CREDENTIALS).read_bytes()
         self.assertNotIn(owned.values["app"].encode(), cipher)
         instance = owned.identifier

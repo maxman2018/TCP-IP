@@ -277,7 +277,7 @@ bind("password-form", "password/generate", data => {
 }, result => {
   if (generatorVersion !== cryptoVersion || navigation.current() !== "password-tools") return;
   el("password-result").textContent = result.password;
-  status("合成密碼已生成");
+  status(peerIntegration ? "密碼已生成" : "合成密碼已生成");
 });
 function refreshCryptoFields() {
   const action = el("crypto-action").value;

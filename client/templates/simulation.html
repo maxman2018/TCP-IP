@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "components/sidebar.html" import workspace_nav %}
-{% block title %}{{ "後端整合驗收" if peer_integration else "合成展示" }} | TCP/IP Workstation{% endblock %}
+{% block title %}{{ "網路技術工作站" if peer_integration else "合成展示" }} | TCP/IP Workstation{% endblock %}
 {% block head %}<script type="module" src="{{ url_for('static', filename='js/sim_ui.mjs') }}"></script>{% endblock %}
-{% block mode %}{{ "後端整合驗收 · TCP/TLS" if peer_integration else "合成展示 · 非正式 Server" }}{% endblock %}
-{% block footer %}Network Workstation · {{ "同學後端整合驗收（僅本機）" if peer_integration else "本機合成展示 · 非正式後端驗收" }}{% endblock %}
+{% block mode %}{{ "本機服務 · TCP/TLS" if peer_integration else "合成展示 · 非正式 Server" }}{% endblock %}
+{% block footer %}Network Workstation · {{ "網路程式設計實務期末專題 · 僅本機" if peer_integration else "本機合成展示 · 非正式後端驗收" }}{% endblock %}
 {% block content %}
-<div class="notice" id="environment-notice" data-peer="{{ "true" if peer_integration else "false" }}" data-chat="{{ "true" if chat_enabled else "false" }}">{% if chat_enabled %}已連接 Type 1～4 真實 TCP/TLS 整合候選；請使用測試帳號。{% elif peer_integration %}已連接正式交接的 Type 1、2、4 後端。請先註冊測試帳號；聊天室整合候選尚未啟用。{% else %}僅使用合成帳密 demo / demo 或自行建立的測試帳號。{% endif %}請勿輸入真實帳密或金鑰。</div>
-<noscript><p id="nojs-notice">此合成測試頁需要 JavaScript。未啟用時，所有操作保持停用；請啟用 JavaScript 後重新載入。請勿輸入真實帳密。</p></noscript>
+<div class="notice" id="environment-notice" data-peer="{{ "true" if peer_integration else "false" }}" data-chat="{{ "true" if chat_enabled else "false" }}">{% if chat_enabled %}四大功能已連接本機服務：會員、知識庫、即時聊天室與密碼學工具。請使用專題測試帳號。{% elif peer_integration %}已連接本機會員、知識庫及密碼學服務；聊天室已由 Launcher 停用。{% else %}僅使用合成帳密 demo / demo 或自行建立的測試帳號。{% endif %}請勿輸入真實帳密或金鑰。</div>
+<noscript><p id="nojs-notice">本頁需要 JavaScript。未啟用時，所有操作保持停用；請啟用 JavaScript 後重新載入。請勿輸入真實帳密。</p></noscript>
 <div class="status-row">
   <p class="status-line" id="status" role="status" aria-live="polite">正在初始化</p>
   <button id="retry-init" class="secondary" type="button" hidden>重新連線</button>
@@ -25,14 +25,14 @@
     <header class="section-heading">
       <p class="eyebrow">WORKSPACE / LOCAL</p>
       <h1 id="workspace-heading">網路技術工作站</h1>
-      <p class="muted">{{ "本機驗收：MySQL 會員、SQLite 知識、Type 4 工具。" if peer_integration else "本機合成展示，尚非正式後端。" }}</p>
+      <p class="muted">{% if chat_enabled %}MySQL 會員 · SQLite 知識庫 · TCP/TLS 即時通訊 · 密碼學工具{% elif peer_integration %}MySQL 會員 · SQLite 知識庫 · 密碼學工具（聊天室停用）{% else %}本機合成展示，尚非正式後端。{% endif %}</p>
     </header>
     {% include "simulation/overview.html" %}
     <fieldset id="tools" class="module-fieldset" disabled>
       <legend>{{ "整合工具" if peer_integration else "合成工具" }}（登入後啟用）</legend>
       <div class="module-pages">
         {% include "simulation/knowledge.html" %}
-        {% if peer_integration and not chat_enabled %}<section id="chat" data-workspace-view hidden class="panel module"><h2 tabindex="-1">即時聊天室</h2><p>聊天室整合候選尚未啟用。本模式不發送聊天室封包。</p><form id="chat-form" hidden><button disabled>傳送</button></form><button id="poll-start" hidden disabled>開始</button><button id="poll-stop" hidden disabled>停止</button><span id="chat-receive-state" hidden></span><ul id="chat-messages" hidden></ul></section>{% else %}{% include "simulation/chat.html" %}{% endif %}
+        {% if peer_integration and not chat_enabled %}<section id="chat" data-workspace-view hidden class="panel module"><h2 tabindex="-1">即時聊天室</h2><p>聊天室已由 Launcher 停用。本模式不發送聊天室封包。</p><form id="chat-form" hidden><button disabled>傳送</button></form><button id="poll-start" hidden disabled>開始</button><button id="poll-stop" hidden disabled>停止</button><span id="chat-receive-state" hidden></span><ul id="chat-messages" hidden></ul></section>{% else %}{% include "simulation/chat.html" %}{% endif %}
         {% include "simulation/password.html" %}
       </div>
     </fieldset>
