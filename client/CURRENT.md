@@ -131,6 +131,11 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 
 固定來源 `cccab83fa26ca27eb99d42f917005b2b02c242fd`，PASS_LIMITED_NATIVE_CI。[Windows package + publish](https://github.com/NLight41/TCP-IP_homework/actions/runs/51394867113) SUCCESS；原生 32/32、真實握手偵測、凍結首次離線匯入與快取重啟均 exit 0。[Peer](https://github.com/NLight41/TCP-IP_homework/actions/runs/51394867119) SUCCESS：713 discovered（710 PASS / 3 Windows-only SKIP）、24 JS、2/2 真實後端瀏覽器。[Browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51394867189) 4/4 jobs SUCCESS。已發布 [lcm001-demo-cccab83fa26c](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001-demo-cccab83fa26c)，ZIP SHA-256 `2756923a4ae103ca8612f00903d09b052e922540d6ff44c591b5ad600cb57502`，21587405 bytes；tag、資產大小及 digest 與受測提交/收據一致。測試版可供課堂展示；新版實機 GUI、教師電腦、公開倉庫完整歷史及報告個資審查仍待確認。未合併 main 或改變倉庫可見性；未啟用自動版本更新。
 
-## LCM-001B 候選（2026-12-24）
+## LCM-001B 限定結案（2026-12-24）
 
-新增本機 MySQL 自動配置/DPAPI 應用帳密保存，既有目標只讀驗證、全新目標經管理員授權建立，保留外部手動與獨立管理模式。未改 server 或共同協定。測試及發布關卡待完成。REL-001 最終公開安全審查、分支整合與正式上游 PR 延至下一個聊天室；不提前變更 main 或 release/final。
+新增本機 MySQL 自動配置/DPAPI 應用帳密保存，既有目標只讀驗證、全新目標經管理員授權建立，保留外部手動與獨立管理模式。未改 server 或共同協定。測試及發布關卡已完成。REL-001 最終公開安全審查、分支整合與正式上游 PR 延至下一個聊天室；不提前變更 main 或 release/final。
+
+- 固定原始碼 `9eafa8ca72853f6c64d6b3623143fa5bb3885850`；[LCM-001B Windows x64 測試版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) 已發布（非正式 v1.0.0）。
+- [後端整合 CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/51399236407)：718 Python（715 PASS、3 Windows 專用 SKIP），真實後端兩項 Chromium E2E PASS；[前端 CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/51399235890)：4/4 jobs PASS；[Windows 封裝及發布](https://github.com/NLight41/TCP-IP_homework/actions/runs/51399235985)：37/37 原生測試 PASS，凍結版內建 MySQL 匯入及快取重啟 PASS，發布 job SUCCESS。
+- ZIP 21,595,828 bytes；SHA-256 `d8c187ef564867b2380384f2aa49c54fb78ec3187db11bf75d51b69f8a95abca`；未簽章，不含廠商 ZIP。新本機模式原生 CI 通過，凍結 GUI 手動操作及教師乾淨電腦未測。
+- 交接 REL-001：先核對實際 main、整合分支及上游最新 SHA，再掃描現行樹、歷史、Release/CI 及新增 PDF 的內容與中繼資料；控制公開範圍，保留同學交接與具體修正紀錄。審查通過才建立 release/final 候選及合併 main；後續 develop 長期開發。不在 LCM-001B 批次合併、更改可見性或向上游推送。LCM-002–004 延後。
