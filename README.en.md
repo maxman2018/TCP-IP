@@ -14,6 +14,10 @@ A Python TCP socket service with TLS and JSON framing, operated through a Flask 
 
 [Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/NLight41/TCP-IP_homework/releases)
 
+## Release and acceptance status (2026-12-24)
+
+Earlier LCM-001 / LCM-001B course demonstration prereleases are retained as historical evidence; they do not grant public-source distribution rights for current development. REL-002B-R2 is an isolated security candidate, **not merged and not approved for public distribution**. The complete Git history, school documents, evidence logs, workflow artifacts, dependencies, and contributor licensing still require review. Do not publish a repository mirror, full source ZIP, or complete history without approval. See [SECURITY.md](SECURITY.md).
+
 ## Downloads
 
 | Edition | Purpose | Status |
@@ -79,7 +83,7 @@ Real-browser tested revision: `4fa6088aabf211c6ded21d67573a58cbddd598f1`; Window
 
 [Real Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) · [Preview browser evidence](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) · [Windows package receipt](client/docs/nonchat-pkg003-receipt.json)
 
-The real-browser test ran on Linux only. These results do not establish real MySQL in the frozen Windows app, native GUI/clean-machine acceptance, chat integration or public deployment readiness.
+The table above records **older fixed-commit acceptance evidence**, not current CI results for REL-002B-R2. Its original Linux-browser scope did not establish full frozen Windows GUI or clean-machine acceptance or public deployment readiness. Subsequent Type 3 and LCM-001B evidence is recorded separately; do not infer the newest integration status solely from this historical table.
 
 ## Course acceptance
 

@@ -14,6 +14,12 @@
 
 [快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/NLight41/TCP-IP_homework/releases)
 
+## 發布與驗收狀態（2026-12-24）
+
+本倉庫保留先前 LCM-001／LCM-001B 課程展示預發行版本的歷史紀錄；它們不等同目前開發分支已獲得公開原始碼授權。REL-002B-R2 僅是隔離安全強化候選，**未合併、未核准公開發布**。完整 Git 歷史、學校文件、測試紀錄、CI 產物與共同作者授權尚待逐項審查，請勿直接公開鏡像、完整原始碼 ZIP 或完整 Git 歷史。
+
+發布前安全檢查採取阻擋預設；即使合成測試通過，也不表示可公開散布。詳見 [安全政策](SECURITY.md)。
+
 ## 下載與使用
 
 | 版本 | 說明 | 狀態 |
@@ -96,7 +102,7 @@ flowchart LR
 
 [真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) · [Preview 瀏覽器](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) · [Windows 封裝收據](client/docs/nonchat-pkg003-receipt.json)
 
-上述為限定驗收（Linux 真實 Chromium），不代表 Windows 凍結版真實 DB/GUI、乾淨機器、聊天室或公開部署已通過。
+上述表格為**先前固定提交**的限定驗收紀錄，不是 REL-002B-R2 候選分支的最新 CI 結果。原始測試範圍不涵蓋乾淨 Windows 機器的完整 GUI 操作或公開部署；後續 Type 3 及 LCM-001B 驗收另有較新的獨立證據，不能以此舊表格直接推定最新整合狀態。
 
 ## 課程驗收
 
