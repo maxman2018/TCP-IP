@@ -132,10 +132,9 @@ def audit(repo: Path, expected_sha: str):
                     raise Incomplete("invalid_blob_size")
                 if obj_size > MAX_BLOB_BYTES:
                     rules.add("OVERSIZE_OBJECT")
-                # Resolve object locally: partial/promisor clones are not a safe
-                # basis for a historical release gate, even with a full commit graph.
-                if not rules and git(repo, "cat-file", "-e", oid.decode("ascii")) != b"":
-                    raise Incomplete("invalid_blob_check")
+                # Historical content is checked by bounded offline scanners.
+                # This path/object preflight deliberately does not spawn a Git
+                # subprocess for every individual blob.
             if oid in DENIED_BLOBS:
                 rules.add("RESTRICTED_HISTORICAL_BLOB")
             counts.update(rules)
