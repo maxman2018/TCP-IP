@@ -24,6 +24,23 @@
 - [ ] 正式截圖、README 下載按鈕及操作指南複驗。
 - [ ] 使用者批准發布。
 
+
+## REL-002C：發布前資料分類與處置（2026-12-24）
+
+| 資料類型 | 已知現行位置／來源 | 候選處置 | 審核狀態 |
+| --- | --- | --- | --- |
+| 課程講義 PDF | `school tips/` 兩份 | 私有保存；待確認再散布權、姓名及其他個資 | `PENDING_SOURCE_PRIVACY_REVIEW` |
+| 工程交接、原始 LOG、歷史證據 | `docs/engineering/`、`client/docs/archive/`、`demolog.txt` | 保留於私有工程倉庫；不直接包含在公開原始碼或完整鏡像 | `PRIVATE_REVIEW` |
+| 驗收與治理檔案 | `docs/acceptance/`、`docs/governance/`、`docs/evidence/` | 保存追溯關係；公開版本需重新檢查引用及內容 | `PRIVATE_REVIEW` |
+| CI 原始日誌與下載產物 | GitHub Actions 及既有私有封存 | 核對每個 run、artifact、保留期限及秘密遮罩；禁止未檢查即再散布 | `PENDING_ARTIFACT_REVIEW` |
+| 依賴鎖與建置收據 | `client/locks/`、`client/docs/*receipt.json` | 保留可重現性證據；公開前審查路徑與上游授權 | `PENDING_LICENSE_REVIEW` |
+| README 與操作文件 | 根目錄及 `docs/` | 可做逐檔公開候選審查；不得從 PRIVATE 直接提升為 APPROVED | `PUBLIC_CANDIDATE_NOT_APPROVED` |
+| Git 既有歷史與 `.pyc` | 完整可達 commit/tree/blob | 原分支保留完整證據；禁止未批准歷史改寫、公開完整 git bundle | `BLOCKED_PUBLIC_HISTORY` |
+
+**限定結論：** `review/rel-002b-r2` 的 16 項合成安全測試及歷史預檢已由 GitHub Actions 通過；歷史預檢結果仍為 `BLOCKED`，未提供公開授權。這不是已審查全部文件、PDF、Git refs 或所有 GitHub Actions artifacts 的結論。個別文件內容及權利仍須人工與來源確認；不可依檔名分類取代實質審查。
+
+**不可執行動作：** 在尚未取得全組公開授權與來源文件確認前，不建立公開倉庫、不推 `release/final`、不清理／重寫既有歷史、不刪除原始測試證據，也不將安全預檢 `PATH_OBJECT_PREFLIGHT_PASS` 視為實際發布批准。
+
 ## 截圖需求
 
 登入／註冊、知識百科、辭典搜尋、聊天室、密碼學工作站、Launcher。必須擷取實際受測版本，使用合成資料，移除帳密、個資、私鑰及本機敏感路徑。尚未取得正式截圖。

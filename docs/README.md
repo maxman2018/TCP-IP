@@ -19,6 +19,10 @@
 | 證據保存 | [證據中心](evidence/README.md) |
 | 安全 | [安全政策草案](../SECURITY.md) |
 
+## REL-002C 文件審查狀態
+
+[發布前資料分類及處置表](RELEASE_PLAN.md#rel-002c發布前資料分類與處置2026-12-24) 已建立，保留現有文件及歷史證據，不代表批准公開。學校 PDF、工程 LOG、CI 原始資產及共同作者授權仍需個別審查。
+
 ## 維護原則
 
 首頁只保留使用者所需的最新資訊；歷史驗收以固定 SHA 和原始紀錄為準。舊首頁完整內容仍可於 [固定歷史版本](https://github.com/NLight41/TCP-IP_homework/blob/b997fc3fa055bc78fa08f30373e3f647dd2defe3/README.md) 查閱。舊文件可能描述不同分支或候選模式，不應覆蓋現行整合指南。
