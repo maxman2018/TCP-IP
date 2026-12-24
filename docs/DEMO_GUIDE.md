@@ -2,11 +2,11 @@
 
 [返回文件中心](README.md)
 
-P0-003 已發布，四大功能已整合並通過 Windows 原生 CI，聊天室使用者實機驗收已通過；教師電腦仍待人工驗收。本指南區分真實整合與 Preview，不以合成資料冒稱正式後端。
+LCM-001B 私有展示預發行版已發布，四大功能已整合並通過 Windows 原生 CI，聊天室使用者實機驗收已通過；教師電腦仍待人工驗收。本指南區分真實整合與 Preview，不以合成資料冒稱正式後端。
 
 ## 展示前
 
-依 [Windows 操作指南](WORKBENCH_OPERATOR.md) 完整解壓 Release，首次配置官方 MySQL ZIP；已有快取可直接啟動。使用測試帳號及非敏感資料。確認本機網址、服務狀態、資料庫連線，並準備獨立 Preview 備援。Preview 的現有封裝證據見 [人工驗收文件](../client/PREVIEW_ACCEPTANCE.md)，不是正式 Release。
+依 [Windows 操作指南](WORKBENCH_OPERATOR.md) 完整解壓 LCM-001B Release；內建模式首次配置官方 MySQL ZIP，已有快取可直接啟動；也可選本機 MySQL 自動配置或外部手動模式。使用測試帳號及非敏感資料。確認本機網址、服務狀態、資料庫連線，並準備獨立 Preview 備援。Preview 的現有封裝證據見 [人工驗收文件](../client/PREVIEW_ACCEPTANCE.md)，不是正式 Release。
 
 ## 建議展示順序
 

@@ -1,8 +1,8 @@
 # CURRENT｜四功能本機整合分支
 
-更新：2026-12-24（Asia/Taipei）。本頁是 `dev/integration-nonchat` 現行入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
+更新：2026-12-24（Asia/Taipei）。本頁為 `0.1.0_final` 私有合併候選入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
 
-## 現行狀態（2026-12-23）
+## 歷史狀態（2026-12-23）
 
 現役版本為 DEP-002-B 測試版，下一固定候選 P0-003 加入四種 AES、三種摘要、會員註冊時間與 Launcher 唯讀監測。Type 3 已獲使用者實機通過並批准納入完整本機整合。發布仍以三項精確 SHA CI、Windows 原生與 EXE 封裝關卡為準；無公開網路部署准入。詳見本文尾端 P0-003 及 [操作指南](../docs/WORKBENCH_OPERATOR.md)。
 
@@ -143,3 +143,8 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 ## REL-002B-R3 / REL-002C 隔離候選（2026-12-24）
 
 候選分支 `review/rel-002b-r2`，固定整合基準 `a915418b8550018feffadf9b363242da31587a7d`，既有展示版本仍為 `9eafa8ca72853f6c64d6b3623143fa5bb3885850`。前一 R2 程式提交 `d572d50c70d6757d70716350bf52b05feb743ede` 的 [安全 CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/51413153375) SUCCESS，但僅為 16 項門檻測試及歷史 BLOCKED 預檢，並非完整應用回歸。R3 修正 grafts 可能遮蔽歷史與 partial clone 離線准入缺口，增加缺失歷史 blob 測試；本機隔離合成測試 19/19 PASS（Linux/Python 3.12）。將真實 MySQL/TLS/SQLite、瀏覽器與 Windows 凍結封裝既有工作流接至隔離分支，發布 job 保持原正式分支及明確標記條件，不發布新 Release。詳見 [R3 驗收清單](../docs/acceptance/REL002B_R3.md)。新固定 SHA 的四項 CI 尚須查證；即使通過仍不得視為正式公開授權或乾淨 Windows 人工驗收。保留完整歷史、既有 evidence、main 及整合分支，LCM-002–004 仍暫停。
+
+
+## 0.1.0_final 私有合併候選（2026-12-24）
+
+固定程式來源 `9b1a1532c9ba2bd58a2fde04b0d01477aaf2d056` 四項 CI SUCCESS，詳見 [首頁](../README.md#測試與品質)。其後兩份報告修正提交及文件／CI 觸發更新不變更 Runtime；僅保留一份最終報告，使用者確認修復後顯示。歷史預檢仍 BLOCKED，正式上游合併基準尚待核對。既有 LCM-001B 私有 prerelease 保持原樣；新分支不進行發布，不改 main 或重寫歷史。

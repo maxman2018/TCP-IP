@@ -10,21 +10,21 @@
 
 A Python TCP socket service with TLS and JSON framing, operated through a Flask web interface.
 
-> All four types are integrated locally. P0-003 has passed native CI and is published as a prerelease; user chat acceptance passed. [LCM-001 presentation prerelease](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001-demo-cccab83fa26c) passed CI and is published; clean-machine GUI acceptance remains pending.
+> All four types are integrated locally. The final candidate branch is `0.1.0_final`. The existing [LCM-001B private demonstration prerelease](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) is available for limited demonstration; teacher-machine acceptance remains pending.
 
 [Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/NLight41/TCP-IP_homework/releases)
 
 ## Release and acceptance status (2026-12-24)
 
-Earlier LCM-001 / LCM-001B course demonstration prereleases are retained as historical evidence; they do not grant public-source distribution rights for current development. REL-002B-R2 is an isolated security candidate, **not merged and not approved for public distribution**. The complete Git history, school documents, evidence logs, workflow artifacts, dependencies, and contributor licensing still require review. Do not publish a repository mirror, full source ZIP, or complete history without approval. See [SECURITY.md](SECURITY.md).
+REL-002B-R3 security hardening is included in the private merge candidate; public distribution is not approved. Full history, school documents, personal data, evidence, artifacts and contributor rights require review. Do not publish a repository mirror, full source ZIP or complete history without approval. See [SECURITY.md](SECURITY.md).
 
 ## Downloads
 
 | Edition | Purpose | Status |
 | --- | --- | --- |
-| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | LCM-001 prerelease published |
+| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | LCM-001B private prerelease (not a new release from this branch) |
 | Windows Preview | Isolated synthetic demonstration, no MySQL | CI packaging evidence exists; release pending |
-| Source | Local development and testing | Available on the integration branch |
+| Source | Local development and testing | Available for limited local testing |
 
 ## Features
 
@@ -69,25 +69,20 @@ Extract the full Windows release ZIP and run TCPIP-Workbench.exe. Managed MySQL 
 
 ## Verification
 
-Real-browser tested revision: `4fa6088aabf211c6ded21d67573a58cbddd598f1`; Windows EXE built from `36d2e75a943a54ae64d27bc309a1f0246e89cdee` (only test and log changes between the two).
+REL-002B-R3 fixed runtime source: `9b1a1532c9ba2bd58a2fde04b0d01477aaf2d056`. All four workflows succeeded; subsequent report, documentation and workflow-trigger changes do not establish a new tested result.
 
-| Test | Result |
+| Verification | Fixed runtime revision result |
 | --- | --- |
-| Real MySQL/TLS/SQLite/crypto/Flask integration | 4/4 |
-| Python regression (includes integration and launcher tests) | 664/664 |
-| Real Chromium/MySQL non-chat DOM scenario | 1/1 |
-| Windows frozen asset/import smoke | PASS_LIMITED |
-| JavaScript | 22/22 |
-| Preview browser E2E | 40/40 |
-| CI jobs | 5/5 successful |
+| [Security gate](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485490) | 19/19; historical preflight remains BLOCKED |
+| [Python, JavaScript, real Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485577) | 737 discovered (734 PASS, 3 Windows-only SKIP); 24/24 JS; 2/2 E2E |
+| [Preview browser E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485592) | 4/4 jobs; 40/40 tests |
+| [Windows package](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485508) | 37/37 native tests; frozen import/cache restart exit 0; publication skipped |
 
-[Real Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) · [Preview browser evidence](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) · [Windows package receipt](client/docs/nonchat-pkg003-receipt.json)
-
-The table above records **older fixed-commit acceptance evidence**, not current CI results for REL-002B-R2. Its original Linux-browser scope did not establish full frozen Windows GUI or clean-machine acceptance or public deployment readiness. Subsequent Type 3 and LCM-001B evidence is recorded separately; do not infer the newest integration status solely from this historical table.
+Clean-machine GUI, teacher-machine acceptance and public-distribution review remain pending.
 
 ## Course acceptance
 
-[Requirements traceability and final acceptance](docs/acceptance/README.md) (draft, Traditional Chinese; formal acceptance pending).
+[Requirements traceability and final acceptance](docs/acceptance/README.md) (Traditional Chinese; formal acceptance pending). The [final written report](TCPIP多功能網路整合平台_期末專題書面報告.pdf) retains attribution and personal data for authorized private course review only.
 
 ## Engineering history
 

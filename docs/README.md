@@ -15,13 +15,14 @@
 | 發布 | [發布規格與待辦](RELEASE_PLAN.md)、[版本紀錄](../CHANGELOG.md) |
 | 工程歷程 | [開發歷程、LOG 與證據](engineering/README.md) |
 | 文件治理 | [治理中心](governance/README.md) |
+| 書面報告（私有） | [最終書面報告](../TCPIP多功能網路整合平台_期末專題書面報告.pdf)：保留個資及署名，僅供授權課程審閱 |
 | 教授驗收 | [需求追溯與驗收](acceptance/README.md)、[Windows 人工驗收](acceptance/NONCHAT_WINDOWS_CHECKLIST.md) |
 | 證據保存 | [證據中心](evidence/README.md) |
 | 安全 | [安全政策草案](../SECURITY.md) |
 
 ## REL-002C 文件審查狀態
 
-[發布前資料分類及處置表](RELEASE_PLAN.md#rel-002c發布前資料分類與處置2026-12-24) 已建立，保留現有文件及歷史證據，不代表批准公開。學校 PDF、工程 LOG、CI 原始資產及共同作者授權仍需個別審查。R3 候選驗收範圍及停止條件見 [REL-002B-R3](acceptance/REL002B_R3.md)。
+[發布前資料分類及處置表](RELEASE_PLAN.md#rel-002c發布前資料分類與處置2026-12-24) 已建立，保留現有文件及歷史證據，不代表批准公開。學校 PDF、工程 LOG、CI 原始資產及共同作者授權仍需個別審查。固定 R3 程式版本已通過四項 CI，歷史仍 BLOCKED；驗收範圍及停止條件見 [REL-002B-R3](acceptance/REL002B_R3.md)。
 
 ## 維護原則
 

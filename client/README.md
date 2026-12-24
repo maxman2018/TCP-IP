@@ -1,10 +1,10 @@
 # Web Client｜TCP/IP 網路技術工作站
 
-前端組維護 Flask、HTML/CSS/JS、傳輸適配、隔離測試與交付封裝。正式後端由同儕維護。此指南不等同正式後端已完成。
+前端組維護 Flask、HTML/CSS/JS、傳輸適配、隔離測試與交付封裝。正式後端由同儕維護。此指南描述限定本機整合，非公開部署。
 
 ## 現行真實整合入口
 
-本分支 Type 1/2/4 已通過限定本機整合驗收，請依 [整合快速開始](../docs/QUICKSTART.md) 與 [整合證據](NONCHAT_INTEGRATION.md) 操作。下方 Preview 為獨立合成模式，不是正式後端。Type 3 仍停用。
+本分支 Type 1/2/3/4 已完成限定本機整合，請依 [整合快速開始](../docs/QUICKSTART.md) 與 [整合證據](NONCHAT_INTEGRATION.md) 操作。下方 Preview 為獨立合成模式，不是正式後端。Type 3 預設啟用，可選停用備援；使用者實機 E01–E12 已回報通過。
 
 ## 快速入口
 

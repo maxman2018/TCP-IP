@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - review/rel-002b-r2
+      - 0.1.0_final
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,8 @@ jobs:
           assert not any(p.lower().endswith((b".pyc", b".pyo")) for p in paths), "TRACKED_PYTHON_CACHE"
           print("TRACKED_PYTHON_CACHE_NONE")
           PY
+      - name: Scan current committed raw blobs for known secret signatures
+        run: python -m client.qa.secret_scan
       - name: Exercise real historical preflight without enabling release
         shell: bash
         env:

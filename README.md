@@ -10,13 +10,13 @@
 
 以 Python TCP Socket、TLS 與 JSON 封包建立多功能網路服務，透過 Flask 網頁介面提供會員管理、知識查詢、即時通訊與密碼學工具。
 
-> 四大功能已完成本機整合；P0-003 已發布並通過原生 Windows CI，Type 3 使用者實機驗收已通過。[LCM-001 展示版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001-demo-cccab83fa26c) 已通過 CI 並發布，教師電腦仍需實際驗收。
+> 四大功能已完成本機整合。最終候選分支為 `0.1.0_final`；既有 [LCM-001B 私有展示預發行版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) 可供限定展示，教師電腦仍須人工驗收。
 
 [快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/NLight41/TCP-IP_homework/releases)
 
 ## 發布與驗收狀態（2026-12-24）
 
-本倉庫保留先前 LCM-001／LCM-001B 課程展示預發行版本的歷史紀錄；它們不等同目前開發分支已獲得公開原始碼授權。REL-002B-R2 僅是隔離安全強化候選，**未合併、未核准公開發布**。完整 Git 歷史、學校文件、測試紀錄、CI 產物與共同作者授權尚待逐項審查，請勿直接公開鏡像、完整原始碼 ZIP 或完整 Git 歷史。
+本分支納入 REL-002B-R3 安全強化，仍為私有合併候選；**沒有獲准公開完整 Git 歷史或資產**。課程資料、個資、共同作者授權及發布資產仍需審查。請勿直接公開鏡像、完整原始碼 ZIP 或完整 Git 歷史。
 
 發布前安全檢查採取阻擋預設；即使合成測試通過，也不表示可公開散布。詳見 [安全政策](SECURITY.md)。
 
@@ -24,7 +24,7 @@
 
 | 版本 | 說明 | 狀態 |
 | --- | --- | --- |
-| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | LCM-001 已發布 |
+| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | LCM-001B 私有 prerelease（非本分支新發布） |
 | Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據，正式 Release 待建立 |
 | 原始碼 | 自行建置與研究 | 本分支可供限定本機驗收 |
 
@@ -82,31 +82,26 @@ flowchart LR
 | [common/](common/) | 共用工具 |
 | [security_transport/](security_transport/) | TLS、安全封包及測試憑證 |
 | [protocol.json](protocol.json) | 共同協定草案，非完整現行整合契約 |
-| [docs/](docs/) | 公開文件中心 |
+| [docs/](docs/) | 文件中心 |
 | [.github/workflows/](.github/workflows/) | 自動化驗收及建置 |
 | [ui_source/](ui_source/) | UI 原稿交付區 |
 
 ## 測試與品質
 
-固定真實瀏覽器受測版本：`4fa6088aabf211c6ded21d67573a58cbddd598f1`；Windows EXE 固定 `36d2e75a943a54ae64d27bc309a1f0246e89cdee`（僅測試與 LOG 差異）。
+REL-002B-R3 固定程式來源：`9b1a1532c9ba2bd58a2fde04b0d01477aaf2d056`。四項 CI SUCCESS；後續報告、文件及 CI 觸發更新不代表有新的受測結果。
 
-| 驗收 | 結果 |
+| 驗收 | 固定程式提交結果 |
 | --- | --- |
-| 真實 MySQL、TLS、SQLite、密碼學及 Flask 路由 | 4/4 |
-| Python 回歸（含既有整合、部署與 Launcher） | 664/664 |
-| 真實 Chromium/MySQL 非聊天室 DOM 整合 | 1/1 |
-| Windows EXE 凍結資產檢查 | PASS_LIMITED |
-| JavaScript | 22/22 |
-| Preview 跨瀏覽器 E2E | 40/40 |
-| CI jobs | 5/5 SUCCESS |
+| [安全關卡](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485490) | 19/19；歷史預檢仍 BLOCKED |
+| [Python、JavaScript、真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485577) | 737 discovered（734 PASS、3 Windows 專用 SKIP）；24/24 JS；2/2 E2E |
+| [Preview 跨瀏覽器 E2E](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485592) | 4/4 jobs、40/40 測試 |
+| [Windows 封裝](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485508) | 37/37 原生測試；凍結匯入與快取重啟 exit 0；發布 job 跳過 |
 
-[真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070801) · [Preview 瀏覽器](https://github.com/NLight41/TCP-IP_homework/actions/runs/50719070817) · [Windows 封裝收據](client/docs/nonchat-pkg003-receipt.json)
-
-上述表格為**先前固定提交**的限定驗收紀錄，不是 REL-002B-R2 候選分支的最新 CI 結果。原始測試範圍不涵蓋乾淨 Windows 機器的完整 GUI 操作或公開部署；後續 Type 3 及 LCM-001B 驗收另有較新的獨立證據，不能以此舊表格直接推定最新整合狀態。
+正式教師電腦、乾淨 Windows GUI、完整歷史與資產公開審查仍待完成。
 
 ## 課程驗收
 
-[需求追溯矩陣與最終驗收表](docs/acceptance/README.md)（候選，正式實機驗收待完成）。
+[需求追溯矩陣與最終驗收表](docs/acceptance/README.md)（正式實機驗收待完成）。[最終書面報告](TCPIP多功能網路整合平台_期末專題書面報告.pdf) 保留原署名及個資，只供授權的私有課程審閱。
 
 ## 工程開發歷程
 
