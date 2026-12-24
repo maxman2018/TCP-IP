@@ -10,21 +10,30 @@
 
 A Python TCP socket service with TLS and JSON framing, operated through a Flask web interface.
 
-> All four types are integrated locally. The final candidate branch is `0.1.0_final`. The existing [LCM-001B private demonstration prerelease](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) is available for limited demonstration; teacher-machine acceptance remains pending.
+> All four types are integrated. The official release [`0.1.0_final`](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) was published on 2026-12-24. It is intended for course delivery and testing only; independent acceptance on the teacher machine and on a clean Windows machine remains pending.
 
-[Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/NLight41/TCP-IP_homework/releases)
+[Quick start](docs/QUICKSTART.md) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Releases](https://github.com/maxman2018/TCP-IP/releases)
 
 ## Release and acceptance status (2026-12-24)
 
-REL-002B-R3 security hardening is included in the private merge candidate; public distribution is not approved. Full history, school documents, personal data, evidence, artifacts and contributor rights require review. Do not publish a repository mirror, full source ZIP or complete history without approval. See [SECURITY.md](SECURITY.md).
+`0.1.0_final` includes REL-002B-R3 security hardening. Publication, authorization and review status are separate:
+
+- **Publication**: [`0.1.0_final`](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) has been merged into `main` and published as an official release.
+- **Co-author authorization**: pending confirmation.
+- **Public security review**: pending confirmation; course documents, personal data, full Git history and release assets still require review.
+- **Redistribution**: public availability does not automatically grant third parties permission to redistribute, and publication does not lift existing licensing restrictions. Do not redistribute a repository mirror, full source ZIP or complete Git history without approval.
+
+See [SECURITY.md](SECURITY.md).
 
 ## Downloads
 
 | Edition | Purpose | Status |
 | --- | --- | --- |
-| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | LCM-001B private prerelease (not a new release from this branch) |
-| Windows Preview | Isolated synthetic demonstration, no MySQL | CI packaging evidence exists; release pending |
+| Windows integration | Real TCP/TLS, SQLite; managed or external MySQL | [`0.1.0_final` official release](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) |
+| Windows Preview | Isolated synthetic demonstration, no MySQL | CI packaging evidence exists; `0.1.0_final` does not include a Preview asset |
 | Source | Local development and testing | Available for limited local testing |
+
+`0.1.0_final` provides `TCPIP-Workbench-windows-x64.zip` (Windows x64 package), `receipt.json` (build and packaging receipt) and `SHA256SUMS.txt` (integrity check). MySQL Server is not bundled and the EXE is not digitally signed.
 
 ## Features
 
@@ -52,7 +61,7 @@ The browser uses local HTTP; service requests travel through TCP/TLS. Encycloped
 
 ## Quick start
 
-Extract the full Windows release ZIP and run TCPIP-Workbench.exe. Managed MySQL uses a separate verified runtime and persistent local data; same-version application updates do not redownload the MySQL ZIP. External local MySQL is optional. Follow the [Windows source setup guide (Traditional Chinese)](docs/QUICKSTART.md). Do not disable TLS verification or use a root database account.
+Download `TCPIP-Workbench-windows-x64.zip` from the [`0.1.0_final` release](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final), extract the full ZIP and run TCPIP-Workbench.exe. Managed MySQL uses a separate verified runtime and persistent local data; same-version application updates do not redownload the MySQL ZIP. External local MySQL is optional. Follow the [Windows source setup guide (Traditional Chinese)](docs/QUICKSTART.md). Do not disable TLS verification or use a root database account.
 
 ## Source layout
 
@@ -71,7 +80,9 @@ Extract the full Windows release ZIP and run TCPIP-Workbench.exe. Managed MySQL 
 
 REL-002B-R3 fixed runtime source: `9b1a1532c9ba2bd58a2fde04b0d01477aaf2d056`. All four workflows succeeded; subsequent report, documentation and workflow-trigger changes do not establish a new tested result.
 
-| Verification | Fixed runtime revision result |
+> The links below are historical evidence. Results apply only to the fixed revision above and are not separate tests of the release package. Some historical CI/CD acceptance evidence is retained in the original development repository and requires access to that repository. The public release can be downloaded and used without these links.
+
+| Verification (historical evidence) | Fixed runtime revision result |
 | --- | --- |
 | [Security gate](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485490) | 19/19; historical preflight remains BLOCKED |
 | [Python, JavaScript, real Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485577) | 737 discovered (734 PASS, 3 Windows-only SKIP); 24/24 JS; 2/2 E2E |
@@ -92,6 +103,6 @@ Clean-machine GUI, teacher-machine acceptance and public-distribution review rem
 
 See the [documentation center](docs/README.md), [backend guide](server/README.md), [changelog](CHANGELOG.md) and [security policy draft](SECURITY.md). Detailed guides are currently in Traditional Chinese.
 
-Types 1, 3 and 4 are based on peer-contributed backend modules; Type 2, frontend and non-chat integration are maintained by the frontend contributor. Team names, final attribution and licensing require group confirmation. Source visibility is not an open-source license. Public release requires security review and team approval.
+Types 1, 3 and 4 are based on peer-contributed backend modules; Type 2, frontend and non-chat integration are maintained by the frontend contributor. Team names, final attribution and licensing require group confirmation. Source visibility is not an open-source license. Although `0.1.0_final` has been published, co-author authorization and the public security review are still pending confirmation; publication itself does not grant third parties redistribution rights.
 
-LCM-001B prerelease: use the running local MySQL service without downloading vendor binaries; adopt an existing least-privilege account or explicitly create new targets, store only application credentials with user-scope Windows DPAPI. [Published after all CI gates](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285); manual Windows GUI verification remains pending.
+Local MySQL mode (introduced in LCM-001B, included in `0.1.0_final`): use the running local MySQL service without downloading vendor binaries; adopt an existing least-privilege account or explicitly create new targets, store only application credentials with user-scope Windows DPAPI. The release page records manual Windows acceptance as 10/10 PASS; compatibility with a clean Windows machine has not been independently verified.

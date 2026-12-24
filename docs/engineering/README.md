@@ -14,11 +14,13 @@
 | 分工 | [貢獻與責任](CONTRIBUTIONS.md) |
 | 原始資料 | [固定版本與完整盤點](ARCHIVE_INDEX.md) |
 
+> 部分歷史 CI/CD 驗收證據保留於原始開發倉庫，須具備原倉庫存取權限。公開版本不依賴這些連結即可下載及使用。
+
 ## 原始 LOG 快速入口
 
-- [前端完整 LOG（固定版本）](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/demolog.txt)：214,105 bytes。
+- [前端完整 LOG（固定版本）](https://github.com/maxman2018/TCP-IP/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/demolog.txt)：214,105 bytes。
 - [整合分支持續追加 LOG](../../client/demolog.txt)。
-- [根目錄共同 LOG（固定版本）](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/demolog.txt)。
-- [前端完整提交歷史](https://github.com/NLight41/TCP-IP_homework/commits/c909666d360ac5cfaf4bb6969c511b4ee67c5523/)。
+- [根目錄共同 LOG（固定版本）](https://github.com/maxman2018/TCP-IP/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/demolog.txt)。
+- [前端完整提交歷史](https://github.com/maxman2018/TCP-IP/commits/c909666d360ac5cfaf4bb6969c511b4ee67c5523/)。
 
 前端固定快照：`c909666d360ac5cfaf4bb6969c511b4ee67c5523`。本輪盤點 58 份 Markdown、LOG 與 receipt JSON，54 份與整合分支 blob 完全相同；4 份有預期更新，前端 LOG 原文是整合 LOG 的完整前綴。詳見盤點表。

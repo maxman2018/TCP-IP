@@ -1,6 +1,6 @@
-# TCP/IP Workbench｜Windows x64 測試版操作指南
+# TCP/IP Workbench｜Windows x64 操作指南
 
-適用於 LCM-001B 私有期末展示預發行版（延續 LCM-001、P0-003）：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
+適用於 [`0.1.0_final` 正式 Release](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 的 `TCPIP-Workbench-windows-x64.zip`（功能延續 LCM-001B、LCM-001、P0-003）：四種功能依舊使用真實 TCP/TLS、MySQL、SQLite。完整解壓縮後執行 `TCPIP-Workbench.exe`；不要單獨搬移 EXE，`_internal` 必須保留。使用測試資料，不輸入真實金鑰。EXE 未簽章，請核對同一 Release 的 SHA256SUMS.txt。
 
 ## 第一次使用（一般同學／老師）
 
@@ -67,4 +67,4 @@ Launcher 起動時被動偵測 127.0.0.1:3306；外部模式可填指定埠並�
 4. 「停止服務」不影響原 MySQL。若需切換帳號，先停止，再清除本機連線設定；這只刪除本機加密設定，不刪除資料庫。清除生成的密碼前須確認可由管理員恢復存取。
 5. 若配置部分失敗，保留應用帳密及原始資料，後續啟動只做驗證，不會自動重做 DDL；由技術組檢查。若已存在目標而誤選新建，清除設定後接用既有應用帳號。
 
-不自動啟動停止中的 MySQL、搜尋其他電腦、借用已安裝的二進位檔、外部 Schema 遷移或跨模式搬移會員。僅信任本人控制的本機 MySQL；握手/UUID 格式及權限檢查不是伺服器憑證身分認證。自動更新仍未啟用。[LCM-001B 測試版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) 已通過原生 Windows CI 與 EXE 封裝，尚需本機 GUI 與老師電腦人工驗收。
+不自動啟動停止中的 MySQL、搜尋其他電腦、借用已安裝的二進位檔、外部 Schema 遷移或跨模式搬移會員。僅信任本人控制的本機 MySQL；握手/UUID 格式及權限檢查不是伺服器憑證身分認證。自動更新仍未啟用。歷史紀錄：[LCM-001B 測試版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285)（原私有倉庫，須具存取權限）當時已通過原生 Windows CI 與 EXE 封裝，尚需本機 GUI 與老師電腦人工驗收；此為該測試版的結果，不是 `0.1.0_final` 的測試結果。

@@ -6,7 +6,7 @@
 
 ## A｜取得固定快照（Windows PowerShell）
 
-沿用既有 Clone，開啟新的專用 PowerShell 並進入原倉庫根目錄；如尚未 Clone，先使用 git clone --branch dev/frontend https://github.com/NLight41/TCP-IP_homework.git，再進入該目錄。
+沿用既有 Clone，開啟新的專用 PowerShell 並進入原倉庫根目錄；如尚未 Clone，先使用 `git clone --branch dev/frontend https://github.com/NLight41/TCP-IP_homework.git`（原私有倉庫，須具存取權限），再進入該目錄。
 以下使用新的 detached worktree、venv、證據目錄，不切換或覆寫原工作樹、不 pull、不 push。若先前已存在本機改動仍保留；fetch 僅更新遠端資料。
 
 ~~~powershell
