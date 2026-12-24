@@ -67,7 +67,8 @@ class RuntimeConfigTests(unittest.TestCase):
             root = Path(t)
             path = prepare_knowledge(root)
             original = path.read_bytes()
-            self.assertEqual(prepare_knowledge(root, path), path)
+            # 既有檔案會回傳解析後路徑；Windows 暫存目錄可能是 8.3 短路徑。
+            self.assertEqual(prepare_knowledge(root, path), path.resolve(strict=True))
             self.assertEqual(path.read_bytes(), original)
             with self.assertRaises(RuntimeFailure):
                 prepare_knowledge(root)

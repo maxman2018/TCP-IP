@@ -174,7 +174,9 @@ class ReleaseGateTest(unittest.TestCase):
         (self.repo / "old.py").unlink()
         self.put("source.py")
         sha = self.commit()
-        (self.repo / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        blob = self.repo / ".git" / "objects" / oid[:2] / oid[2:]
+        blob.chmod(0o600)  # Git 物件為唯讀；Windows 須先解除才能刪除。
+        blob.unlink()
         with self.assertRaises(gate.Incomplete):
             gate.audit(self.repo, sha)
 
