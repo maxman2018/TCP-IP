@@ -2,7 +2,7 @@
 
 [返回文件中心](README.md) · [啟動器契約與驗收](../client/NONCHAT_LAUNCHER.md)
 
-只供本機展示驗收。一般展示優先使用既有 [LCM-001B 私有 Windows 測試版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) 與 [操作指南](WORKBENCH_OPERATOR.md)，完整解壓 ZIP 後執行 TCPIP-Workbench.exe。本頁為原始碼流程；新分支不是新的正式 Release。
+只供本機展示驗收。一般展示優先使用 [`0.1.0_final` 正式 Release](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 的 `TCPIP-Workbench-windows-x64.zip` 與 [操作指南](WORKBENCH_OPERATOR.md)，完整解壓 ZIP 後執行 TCPIP-Workbench.exe。本頁為原始碼流程；自行執行原始碼不等同使用 Release 資產。
 
 ## 1. 準備環境
 

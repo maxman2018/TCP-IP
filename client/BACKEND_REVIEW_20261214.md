@@ -1,6 +1,6 @@
 # BACKEND-REVIEW-20261214｜共同後端唯讀審查與路線調整
 
-日期：2026-12-14 Asia/Taipei。固定共同 main [b5598e592b62c112df25c33e7f7c76fadf7d9cdc](https://github.com/NLight41/TCP-IP_homework/commit/b5598e592b62c112df25c33e7f7c76fadf7d9cdc)，相對前次 a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63 新增7 commits、12變更路徑；dev/frontend 25a8925ee60763ddc3725eb226a1c21ab70bb59d。上游 maxman2018/TCP-IP repo 與 branches 皆404，未確認真正上游 HEAD。僅靜態查閱固定版本，未執行、未連線、未使用真實帳密，未同步或修改共同檔案。後端 demolog 中 CLI 四項測試是同儕紀錄，不是本次獨立測試。
+日期：2026-12-14 Asia/Taipei。固定共同 main [b5598e592b62c112df25c33e7f7c76fadf7d9cdc](https://github.com/maxman2018/TCP-IP/commit/b5598e592b62c112df25c33e7f7c76fadf7d9cdc)，相對前次 a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63 新增7 commits、12變更路徑；dev/frontend 25a8925ee60763ddc3725eb226a1c21ab70bb59d。上游 maxman2018/TCP-IP repo 與 branches 皆404，未確認真正上游 HEAD。僅靜態查閱固定版本，未執行、未連線、未使用真實帳密，未同步或修改共同檔案。後端 demolog 中 CLI 四項測試是同儕紀錄，不是本次獨立測試。
 
 ## 實際進度與安全差距
 

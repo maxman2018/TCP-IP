@@ -75,4 +75,4 @@ python -m venv .venv-preview
 
 ## 文件維護
 
-CURRENT 僅保留最新狀態；每一任務的規格由其權威文件維護，完整紀錄追加 [demolog.txt](demolog.txt)。不重複整段歷史至 README。原始長版 README：[固定版本](https://github.com/NLight41/TCP-IP_homework/blob/f68ce739152b10aa9998a9d1d3b72ed3ccae01ae/client/README.md) / [原始快照](docs/archive/20261217/README.md)（歷史相對連結以固定原位置為準）。
+CURRENT 僅保留最新狀態；每一任務的規格由其權威文件維護，完整紀錄追加 [demolog.txt](demolog.txt)。不重複整段歷史至 README。原始長版 README：[固定版本](https://github.com/maxman2018/TCP-IP/blob/f68ce739152b10aa9998a9d1d3b72ed3ccae01ae/client/README.md) / [原始快照](docs/archive/20261217/README.md)（歷史相對連結以固定原位置為準）。

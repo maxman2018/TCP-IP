@@ -1,7 +1,7 @@
 # TECH_DEBT｜技術債與整合風險清冊
 
 日期：2026-12-11（Asia/Taipei）。17 項列管並非 17 個漏洞。P0=正式整合阻塞；P1=近期改善；P2=架構/維護；P3=研究。狀態與測試結論分開。
-證據基準：front [`789eb20c5e01ae220a8e7ac7168cc776e593a50b`](https://github.com/NLight41/TCP-IP_homework/tree/789eb20c5e01ae220a8e7ac7168cc776e593a50b)；共同 main 唯讀 [`a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63`](https://github.com/NLight41/TCP-IP_homework/tree/a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63)。以下未標 main 的程式路徑皆屬 front；路徑與行號僅適用該快照。文件歷史觀察不當成新測試。新 main 僅靜態核對，未執行後端、MySQL 或秘密檢查；不記錄任何帳密。
+證據基準：front [`789eb20c5e01ae220a8e7ac7168cc776e593a50b`](https://github.com/maxman2018/TCP-IP/tree/789eb20c5e01ae220a8e7ac7168cc776e593a50b)；共同 main 唯讀 [`a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63`](https://github.com/maxman2018/TCP-IP/tree/a0b2206d693c59659d6ea2fb101ce9d4c3c4ae63)。以下未標 main 的程式路徑皆屬 front；路徑與行號僅適用該快照。文件歷史觀察不當成新測試。新 main 僅靜態核對，未執行後端、MySQL 或秘密檢查；不記錄任何帳密。
  
 ## 狀態定義
 

@@ -1,5 +1,7 @@
 # 發布規格與驗收清單
 
+> 更新（2026-12-24）：[`0.1.0_final`](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 已發布正式 Release。以下保留發布前的規格、門檻及當時狀態；未勾選項目不因發布而視為完成，公開部署與發布安全審查尚未完成。舊測試版及私有審查連結須具原倉庫存取權限。
+
 狀態：FORMAL_PUBLICATION_BLOCKED。私有倉庫已有展示用 prerelease，最新既有版本為 [LCM-001B](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285)；正式公開發行與分支合併仍未批准。
 
 ## 發布資產

@@ -1,6 +1,6 @@
 # BACKEND-REVIEW-20261217-R2｜聊天室交接與整合修正
 
-2026-12-17 Asia/Taipei。狀態 READ_ONLY_REVIEW_WITH_LIMITED_ISOLATED_OBSERVATIONS；使用者要求跟進 main、依賴及開發路線。固定 main [8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7](https://github.com/NLight41/TCP-IP_homework/commit/8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7)，前端父 [46a73edebe572c8ded1887b7adc08c7eec9482f5](https://github.com/NLight41/TCP-IP_homework/commit/46a73edebe572c8ded1887b7adc08c7eec9482f5)。相對 [前次 main](https://github.com/NLight41/TCP-IP_homework/commit/c5f688e2185996ff16938bdda41580f67ad679bd) ahead 1 / behind 0，新增 server/cogs/chat/chatroom.py（174 行）、修改 server/main_sever.py（+7/-1）；其他共同檔及 requirements.txt 未變。兩樹均完整取得。前端不合併共同 runtime，不修改 main/server/common/protocol。
+2026-12-17 Asia/Taipei。狀態 READ_ONLY_REVIEW_WITH_LIMITED_ISOLATED_OBSERVATIONS；使用者要求跟進 main、依賴及開發路線。固定 main [8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7](https://github.com/maxman2018/TCP-IP/commit/8f8c0abe24ce60281fdf9ff9d2a53dc9eaafacd7)，前端父 [46a73edebe572c8ded1887b7adc08c7eec9482f5](https://github.com/maxman2018/TCP-IP/commit/46a73edebe572c8ded1887b7adc08c7eec9482f5)。相對 [前次 main](https://github.com/maxman2018/TCP-IP/commit/c5f688e2185996ff16938bdda41580f67ad679bd) ahead 1 / behind 0，新增 server/cogs/chat/chatroom.py（174 行）、修改 server/main_sever.py（+7/-1）；其他共同檔及 requirements.txt 未變。兩樹均完整取得。前端不合併共同 runtime，不修改 main/server/common/protocol。
 
 ## Type3 觀測及 P0 阻擋
 

@@ -10,13 +10,18 @@
 
 以 Python TCP Socket、TLS 與 JSON 封包建立多功能網路服務，透過 Flask 網頁介面提供會員管理、知識查詢、即時通訊與密碼學工具。
 
-> 四大功能已完成本機整合。最終候選分支為 `0.1.0_final`；既有 [LCM-001B 私有展示預發行版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) 可供限定展示，教師電腦仍須人工驗收。
+> 四大功能已完成整合，正式版本 [`0.1.0_final`](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 已於 2026-12-24 發布。本版本限課程專題交付及測試用途；教師電腦及全新 Windows 電腦仍須獨立驗收。
 
-[快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/NLight41/TCP-IP_homework/releases)
+[快速開始](#快速開始) · [功能介紹](#功能介紹) · [系統架構](#系統架構) · [文件中心](docs/README.md) · [版本下載](https://github.com/maxman2018/TCP-IP/releases)
 
 ## 發布與驗收狀態（2026-12-24）
 
-本分支納入 REL-002B-R3 安全強化，仍為私有合併候選；**沒有獲准公開完整 Git 歷史或資產**。課程資料、個資、共同作者授權及發布資產仍需審查。請勿直接公開鏡像、完整原始碼 ZIP 或完整 Git 歷史。
+`0.1.0_final` 納入 REL-002B-R3 安全強化。發布事實與授權、審查狀態分別如下：
+
+- **發布狀態**：[`0.1.0_final`](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 已合併至 `main` 並實際發布正式 Release。
+- **共同作者授權**：尚待確認。
+- **公開安全審查**：尚待確認；課程資料、個資、完整 Git 歷史及發布資產仍需審查。
+- **重新散布**：實際公開不代表第三方自動取得重新散布授權，原有授權限制不因發布而解除。未經核准，請勿散布鏡像、完整原始碼 ZIP 或完整 Git 歷史。
 
 發布前安全檢查採取阻擋預設；即使合成測試通過，也不表示可公開散布。詳見 [安全政策](SECURITY.md)。
 
@@ -24,11 +29,13 @@
 
 | 版本 | 說明 | 狀態 |
 | --- | --- | --- |
-| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | LCM-001B 私有 prerelease（非本分支新發布） |
-| Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據，正式 Release 待建立 |
+| Windows 整合版 | 真實 TCP/TLS、MySQL、SQLite；內建管理或外部 MySQL | [`0.1.0_final` 正式 Release](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) |
+| Windows Preview | 獨立合成展示，不需 MySQL | 已有 CI 封裝證據；`0.1.0_final` 未提供 Preview 資產 |
 | 原始碼 | 自行建置與研究 | 本分支可供限定本機驗收 |
 
-**[查看 Release 頁面](https://github.com/NLight41/TCP-IP_homework/releases)** · **[原始碼建置指南](docs/QUICKSTART.md)** · **[展示操作指南](docs/DEMO_GUIDE.md)**
+**[查看 Release 頁面](https://github.com/maxman2018/TCP-IP/releases)** · **[原始碼建置指南](docs/QUICKSTART.md)** · **[展示操作指南](docs/DEMO_GUIDE.md)**
+
+`0.1.0_final` 提供 `TCPIP-Workbench-windows-x64.zip`（Windows x64 執行套件）、`receipt.json`（建置與封裝憑證）及 `SHA256SUMS.txt`（完整性驗證）。套件未內嵌 MySQL Server，EXE 未數位簽署。
 
 請依 [Windows 操作指南](docs/WORKBENCH_OPERATOR.md) 使用 Release 的完整 ZIP；MySQL 官方 ZIP 首次取得後持久化，不隨應用版本重複下載。Preview 不是真實後端。
 
@@ -69,7 +76,7 @@ flowchart LR
 
 ## 快速開始
 
-下載 Release ZIP 完整解壓後執行 TCPIP-Workbench.exe。預設管理獨立 MySQL，首次取得經驗證的官方 ZIP 後保留執行環境及資料。已安裝且正在運行 MySQL 的使用者可選「本機 MySQL（自動配置）」：首次接用既有應用帳號或經管理授權建立全新目標，Windows DPAPI 保存應用密碼，不需官方 ZIP；外部手動模式仍保留。[LCM-001B 測試版](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285) 已通過全部 CI 並發布；個別 Windows GUI 仍待人工驗收。
+從 [`0.1.0_final` Release](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 下載 `TCPIP-Workbench-windows-x64.zip`，完整解壓後執行 TCPIP-Workbench.exe。預設管理獨立 MySQL，首次取得經驗證的官方 ZIP 後保留執行環境及資料。已安裝且正在運行 MySQL 的使用者可選「本機 MySQL（自動配置）」：首次接用既有應用帳號或經管理授權建立全新目標，Windows DPAPI 保存應用密碼，不需官方 ZIP；外部手動模式仍保留。依 Release 頁面記載，Windows 實機人工驗收為 10/10 PASS；全新 Windows 電腦相容性尚未完成獨立驗收。
 
 請依照 [Windows 環境與啟動指南](docs/QUICKSTART.md) 完成資料庫初始化、依賴安裝、測試憑證及服務啟動。不要停用安全控制；新版仍須教師電腦人工驗收。
 
@@ -90,7 +97,9 @@ flowchart LR
 
 REL-002B-R3 固定程式來源：`9b1a1532c9ba2bd58a2fde04b0d01477aaf2d056`。四項 CI SUCCESS；後續報告、文件及 CI 觸發更新不代表有新的受測結果。
 
-| 驗收 | 固定程式提交結果 |
+> 下表連結為歷史證據，結果只適用上述固定提交，不是對 Release 套件另行測試的結果。部分歷史 CI/CD 驗收證據保留於原始開發倉庫，須具備原倉庫存取權限。公開版本不依賴這些連結即可下載及使用。
+
+| 驗收（歷史證據） | 固定程式提交結果 |
 | --- | --- |
 | [安全關卡](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485490) | 19/19；歷史預檢仍 BLOCKED |
 | [Python、JavaScript、真實 Chromium/MySQL](https://github.com/NLight41/TCP-IP_homework/actions/runs/51505485577) | 737 discovered（734 PASS、3 Windows 專用 SKIP）；24/24 JS；2/2 E2E |
@@ -119,4 +128,4 @@ REL-002B-R3 固定程式來源：`9b1a1532c9ba2bd58a2fde04b0d01477aaf2d056`。�
 
 課程：網路程式設計實務。組別、組員姓名與正式分工待全組確認後補入。現行 Type 1、3、4 以同學交接模組為基礎，Type 2、前端與非聊天室整合由我方維護。
 
-本專案尚未確認公開授權；可見原始碼不等同已授予開源授權。正式發布須經組員確認授權與公開安全審查。
+本專案尚未確認公開授權；可見原始碼不等同已授予開源授權。`0.1.0_final` 雖已發布，共同作者授權與公開安全審查仍待確認；發布本身不授予第三方重新散布的權利。

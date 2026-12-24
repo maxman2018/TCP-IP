@@ -50,7 +50,7 @@ python -m server.main_sever --cert test-certs/server.pem --key test-certs/server
 python -m client.nonchat_web --ca test-certs/ca.pem --knowledge-db knowledge.sqlite3
 ```
 
-開啟 http://127.0.0.1:8080/ui，先註冊測試帳號，登入後查詢、逛百科、使用 Type 4，登出。與原 Preview 合成啟動器分離；UI 沿用 /sim/api 的已測 HTTP envelope（不是 peer wire）；明確顯示後端整合模式，禁用聊天室。知識百科讀取同一可信本機 SQLite 檔案，查詢則經 Type 2 TLS。不要把測試 CA 安裝至作業系統信任庫，不要提交私鑰或 SQLite/DB 憑證。
+開啟 <http://127.0.0.1:8080/ui>，先註冊測試帳號，登入後查詢、逛百科、使用 Type 4，登出。與原 Preview 合成啟動器分離；UI 沿用 /sim/api 的已測 HTTP envelope（不是 peer wire）；明確顯示後端整合模式，禁用聊天室。知識百科讀取同一可信本機 SQLite 檔案，查詢則經 Type 2 TLS。不要把測試 CA 安裝至作業系統信任庫，不要提交私鑰或 SQLite/DB 憑證。
 
 ## 驗收狀態
 

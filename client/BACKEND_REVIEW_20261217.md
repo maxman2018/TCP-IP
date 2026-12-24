@@ -4,8 +4,8 @@
 
 ## 固定基準與變更
 
-- main [c5f688e2185996ff16938bdda41580f67ad679bd](https://github.com/NLight41/TCP-IP_homework/commit/c5f688e2185996ff16938bdda41580f67ad679bd)（提交訊息 server更新；2026-12-17 13:35:48 Asia/Taipei），相對前次觀測 fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5 ahead 5 / behind 0；淨變更兩路徑：server/cogs/crypto.py → server/cogs/crypto/crypto.py（+46/-5）、server/main_sever.py（+7/-6）。
-- dev/frontend [0ced20cac248740e74fdfa5d2ba442ac248ccad8](https://github.com/NLight41/TCP-IP_homework/commit/0ced20cac248740e74fdfa5d2ba442ac248ccad8)；兩邊固定 Git tree 均已讀取。前端仍含歷史共同檔快照：main 的 crypto 路徑不存在於前端、server/main_sever.py/common/my_utils.py/authr.py blob 不同、前端 db_manager.py 為空 blob、protocol.json 相同。故本輪從 main 固定 SHA 更新唯讀審查基準，不 merge/cherry-pick/copy 共同 runtime，避免將未完成後端或秘密帶入前端。
+- main [c5f688e2185996ff16938bdda41580f67ad679bd](https://github.com/maxman2018/TCP-IP/commit/c5f688e2185996ff16938bdda41580f67ad679bd)（提交訊息 server更新；2026-12-17 13:35:48 Asia/Taipei），相對前次觀測 fef99b22f619a6638ae44e0f4d8d88d76eb9b9e5 ahead 5 / behind 0；淨變更兩路徑：server/cogs/crypto.py → server/cogs/crypto/crypto.py（+46/-5）、server/main_sever.py（+7/-6）。
+- dev/frontend [0ced20cac248740e74fdfa5d2ba442ac248ccad8](https://github.com/maxman2018/TCP-IP/commit/0ced20cac248740e74fdfa5d2ba442ac248ccad8)；兩邊固定 Git tree 均已讀取。前端仍含歷史共同檔快照：main 的 crypto 路徑不存在於前端、server/main_sever.py/common/my_utils.py/authr.py blob 不同、前端 db_manager.py 為空 blob、protocol.json 相同。故本輪從 main 固定 SHA 更新唯讀審查基準，不 merge/cherry-pick/copy 共同 runtime，避免將未完成後端或秘密帶入前端。
 - 5 個提交：e03dafd、932fe22（crypto cogs finish）、29191bb（server update crypto tool）、0ec7175（feat: verify Type 1 auth gate and all Type 4 async crypto tests）、c5f688e（server更新）。提交訊息不等於測試證據；main tree 未見獨立 backend test suite 或 schema/migration。未重讀課程 PDF，不變更已確認四 Type。
 - 固定 Preview R2A 0c1b990c9ab50781d934b3e89e53fde8f3a6cd85 CI/Windows frozen smoke 限定通過；使用者複測 NOT_RUN，不將正式整合缺口與舊 Preview HTTP health failure 混為一談。
 
@@ -13,10 +13,10 @@
 
 | Type | main 靜態觀測 | 前端與決策 |
 |---|---|---|
-| 1 | [main_sever.py L18–42](https://github.com/NLight41/TCP-IP_homework/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/main_sever.py#L18-L42) 接受 login/signin、signup/register；缺 action 預設 login；平坦 type/account/password；成功回 uuid；註冊不自動登入；session 在 handle_client 每連線建立 | login 欄位外形相容，現有 tcp_client 回 bool；HTTP sid 不是後端 session。正式註冊、登出未核定 |
+| 1 | [main_sever.py L18–42](https://github.com/maxman2018/TCP-IP/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/main_sever.py#L18-L42) 接受 login/signin、signup/register；缺 action 預設 login；平坦 type/account/password；成功回 uuid；註冊不自動登入；session 在 handle_client 每連線建立 | login 欄位外形相容，現有 tcp_client 回 bool；HTTP sid 不是後端 session。正式註冊、登出未核定 |
 | 2 | route 回覆 developing，無 kb 模組 | 我方合成搜尋界面可沿用；知識資產生成、審稿及可匯入格式可先設計，正式資料庫/查詢契約待共同決定 |
 | 3 | route 回覆 developing，無 chat 模組 | 同儕 asyncio server 是可用基礎；合成瀏覽器 HTTP polling 不代表正式聊天室；Flask 至 Server 保持真正 TCP，收發模型待核定 |
-| 4 | [crypto L184–236](https://github.com/NLight41/TCP-IP_homework/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/cogs/crypto/crypto.py#L184-L236) 六 action：encrypt/decrypt/hash/base64_encode/base64_decode/check_strength，且有 auth gate | 與 v5.0 Password Generation and Cryptographic Tools 方向一致；我方現有 UI 只有合成 generator，其餘規劃項為 placeholder；正式 generator action 尚不存在，不能宣告已完成課程要求 |
+| 4 | [crypto L184–232](https://github.com/maxman2018/TCP-IP/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/cogs/crypto/crypto.py#L184-L232) 六 action：encrypt/decrypt/hash/base64_encode/base64_decode/check_strength，且有 auth gate | 與 v5.0 Password Generation and Cryptographic Tools 方向一致；我方現有 UI 只有合成 generator，其餘規劃項為 placeholder；正式 generator action 尚不存在，不能宣告已完成課程要求 |
 
 ### Type4 觀測欄位（非正式契約）
 
@@ -40,10 +40,10 @@ Python 3.12.16 / cryptography 50.0.0（本地既有環境；非正式後端版�
 
 ## P0 整合障礙 
 
-1. 連線生命週期：[main L52–76](https://github.com/NLight41/TCP-IP_homework/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/main_sever.py#L52-L76) 每連線 session，現 client/transport.py request_json 每次請求關閉 socket，read_line 只消費首筆 LF 且丟棄同次 recv 的其餘資料。HTTP sid 只指向 Flask user，不是 TCP session，uuid 不能視為認證 token。若採現後端，須新增每 sid 獨占的有界 TCP/TLS session manager、讀取 buffer、收發序列/訊息分派、逾時、登出/到期/斷線/關機清理、多使用者隔離；不能共用一條登入連線、不能保存明文密碼自動重登入、不能自動重送結果未知的寫入。若共同決定改用短連線 token，必須由後端實作高熵 token/期限/撤銷並驗收；聊天室仍可獨立長連線。推薦先沿用 peer 連線型 session，僅離線設計/測試原語，待 G1 確定後整合。
+1. 連線生命週期：[main L52–76](https://github.com/maxman2018/TCP-IP/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/main_sever.py#L52-L76) 每連線 session，現 client/transport.py request_json 每次請求關閉 socket，read_line 只消費首筆 LF 且丟棄同次 recv 的其餘資料。HTTP sid 只指向 Flask user，不是 TCP session，uuid 不能視為認證 token。若採現後端，須新增每 sid 獨占的有界 TCP/TLS session manager、讀取 buffer、收發序列/訊息分派、逾時、登出/到期/斷線/關機清理、多使用者隔離；不能共用一條登入連線、不能保存明文密碼自動重登入、不能自動重送結果未知的寫入。若共同決定改用短連線 token，必須由後端實作高熵 token/期限/撤銷並驗收；聊天室仍可獨立長連線。推薦先沿用 peer 連線型 session，僅離線設計/測試原語，待 G1 確定後整合。
 2. 安全：原始 payload/exception print 可洩漏帳密、加密密碼/明文；後端為 plain TCP，正式 proxy 必須 TLS，不能為相容而停用憑證驗證。應先更換可能有效的已提交 DB 秘密、最小權限非 root、環境注入、遮蔽並處理既有歷史暴露。不轉載原值、不碰同儕 DB、不宣稱已通知或輪替。登入失敗後仍保有舊身分需共同訂定安全切換；建議重驗/失敗不得產生錯誤身分或授權。
 3. 通訊與資料：UTF-8 JSON+LF 一致；後端無正式共同限制（asyncio reader 有預設 buffer 限制但非契約），無整體 timeout、嚴格 JSON、exact type/action 驗證、固定錯誤或 rate/capacity 控管。正式 protocol.json 非法 JSON 仍舊稿。既有前端 8192/65536 bytes（含 LF）、5s I/O，採議定上限而非無條件放大。聊天室主動推送與請求回應若共用連線，需 request_id/event 或獨立 channel；禁止冒用前端合成協定。
-4. 部署：[DB L8–23](https://github.com/NLight41/TCP-IP_homework/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/cogs/database/db_manager.py#L8-L23) aiomysql pool 1–10、utf8mb4、autocommit=False；[auth L19–77](https://github.com/NLight41/TCP-IP_homework/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/cogs/login_signup/authr.py#L19-L77) PBKDF2 salt/100100 rounds/compare_digest/SQL 參數化；尚需 schema/unique、transaction failure/rollback、migration、初始化/最小權限驗收、雜湊政策與升級策略。uuid.uuid7 需 Python 3.14；root requirements 將 aiomysql 拼錯、Python 版本當 pip 項目，未鎖版本；前端 3.13 固定 venv 可與後端 3.14 獨立運行，需共同核定版本及鎖。server 預設 6000、同儕 CLI 1060 須統一配置，不硬改端口。
+4. 部署：[DB L8–23](https://github.com/maxman2018/TCP-IP/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/cogs/database/db_manager.py#L8-L23) aiomysql pool 1–10、utf8mb4、autocommit=False；[auth L19–77](https://github.com/maxman2018/TCP-IP/blob/c5f688e2185996ff16938bdda41580f67ad679bd/server/cogs/login_signup/authr.py#L19-L77) PBKDF2 salt/100100 rounds/compare_digest/SQL 參數化；尚需 schema/unique、transaction failure/rollback、migration、初始化/最小權限驗收、雜湊政策與升級策略。uuid.uuid7 需 Python 3.14；root requirements 將 aiomysql 拼錯、Python 版本當 pip 項目，未鎖版本；前端 3.13 固定 venv 可與後端 3.14 獨立運行，需共同核定版本及鎖。server 預設 6000、同儕 CLI 1060 須統一配置，不硬改端口。
 
 TD-001–004 保持 BLOCKED，TD-013 OPEN；既有七項 registry 不變，五項 pending、logout local_only、login legacy available 非正式驗收。
 

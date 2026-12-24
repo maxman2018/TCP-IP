@@ -1,6 +1,8 @@
 # CURRENT｜四功能本機整合分支
 
-更新：2026-12-24（Asia/Taipei）。本頁為 `0.1.0_final` 私有合併候選入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/NLight41/TCP-IP_homework/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
+更新：2026-12-24（Asia/Taipei）。本頁為 `0.1.0_final` 私有合併候選入口；穩定 `dev/frontend` 及其 Preview 仍保持原樣。詳細歷史基準見 [dev/frontend 固定 CURRENT](https://github.com/maxman2018/TCP-IP/blob/c909666d360ac5cfaf4bb6969c511b4ee67c5523/client/CURRENT.md)。
+
+> 更新（2026-12-24）：[`0.1.0_final`](https://github.com/maxman2018/TCP-IP/releases/tag/0.1.0_final) 已合併至 `main` 並發布正式 Release。以下保留候選階段的狀態紀錄；舊測試版及 CI 連結為歷史證據，須具原倉庫存取權限。
 
 ## 歷史狀態（2026-12-23）
 
