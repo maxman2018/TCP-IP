@@ -2,7 +2,7 @@
 name: Frontend Browser E2E
 on:
   push:
-    branches: [dev/frontend, dev/integration-nonchat]
+    branches: [dev/frontend, dev/integration-nonchat, review/rel-002b-r2]
     paths-ignore:
       - 'client/demolog.txt'
       - 'README.md'

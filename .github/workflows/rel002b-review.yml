@@ -23,9 +23,8 @@ jobs:
           python-version: '3.13.17'
       - name: Run REL-002B synthetic tests
         run: python -m unittest discover -s client/tests -p test_release_gate.py -v
-      - name: Existing Python regression and JavaScript syntax
+      - name: Gate compilation and JavaScript syntax
         run: |
-          python -m unittest discover -s client/tests -p "test_release_gate.py" -v
           python -m compileall -q client/qa/release_gate.py client/tests/test_release_gate.py
           node --check client/static/js/sim_ui.mjs
       - name: Ensure Python cache objects are not tracked
@@ -53,7 +52,8 @@ jobs:
           if [ "$code" -eq 1 ]; then
             echo "HISTORICAL_PREFLIGHT_BLOCKED_AS_EXPECTED"
           elif [ "$code" -eq 0 ]; then
-            echo "PREFLIGHT_PASS_NOT_PUBLICATION_APPROVAL"
+            echo "UNEXPECTED_PREFLIGHT_PASS_FOR_RESTRICTED_HISTORY"
+            exit 1
           else
             exit "$code"
           fi

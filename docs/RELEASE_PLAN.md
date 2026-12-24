@@ -1,6 +1,6 @@
 # 發布規格與驗收清單
 
-狀態：DRAFT / NOT_RELEASED。以下是規劃，未建立 tag 或正式 Release；CI Windows 候選已建置並私有保存。
+狀態：FORMAL_PUBLICATION_BLOCKED。私有倉庫已有展示用 prerelease，最新既有版本為 [LCM-001B](https://github.com/NLight41/TCP-IP_homework/releases/tag/lcm001b-demo-9eafa8ca7285)；正式公開發行與分支合併仍未批准。
 
 ## 發布資產
 
@@ -37,7 +37,7 @@
 | README 與操作文件 | 根目錄及 `docs/` | 可做逐檔公開候選審查；不得從 PRIVATE 直接提升為 APPROVED | `PUBLIC_CANDIDATE_NOT_APPROVED` |
 | Git 既有歷史與 `.pyc` | 完整可達 commit/tree/blob | 原分支保留完整證據；禁止未批准歷史改寫、公開完整 git bundle | `BLOCKED_PUBLIC_HISTORY` |
 
-**限定結論：** `review/rel-002b-r2` 的 16 項合成安全測試及歷史預檢已由 GitHub Actions 通過；歷史預檢結果仍為 `BLOCKED`，未提供公開授權。這不是已審查全部文件、PDF、Git refs 或所有 GitHub Actions artifacts 的結論。個別文件內容及權利仍須人工與來源確認；不可依檔名分類取代實質審查。
+**限定結論：** `review/rel-002b-r2` 的前一程式提交 `d572d50c70d6757d70716350bf52b05feb743ede` 已透過 GitHub Actions 通過 16 項合成安全測試；歷史預檢為 `BLOCKED`。R3 另補強離線檢查及完整應用回歸，須以新提交的四項 CI 結果獨立判定。這不是已審查全部文件、PDF、Git refs 或所有 GitHub Actions artifacts 的結論。個別文件內容及權利仍須人工與來源確認；不可依檔名分類取代實質審查。
 
 **不可執行動作：** 在尚未取得全組公開授權與來源文件確認前，不建立公開倉庫、不推 `release/final`、不清理／重寫既有歷史、不刪除原始測試證據，也不將安全預檢 `PATH_OBJECT_PREFLIGHT_PASS` 視為實際發布批准。
 

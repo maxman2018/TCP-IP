@@ -1,7 +1,7 @@
 name: Non-chat Windows package
 on:
   push:
-    branches: [dev/integration-nonchat]
+    branches: [dev/integration-nonchat, review/rel-002b-r2]
     paths:
       - 'client/nonchat_*.py'
       - 'client/database_monitor*.py'

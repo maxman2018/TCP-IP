@@ -160,6 +160,33 @@ class ReleaseGateTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(gate.main(["--repo", str(self.repo), "--expected-sha", "HEAD"]), 2)
 
+    def test_partial_clone_config_fails_closed(self):
+        self.put("source.py")
+        sha = self.commit()
+        self.git("config", "remote.origin.promisor", "true")
+        with self.assertRaises(gate.Incomplete):
+            gate.audit(self.repo, sha)
+
+    def test_missing_historical_blob_fails_closed(self):
+        self.put("old.py", "old historical content")
+        self.commit()
+        oid = self.git("rev-parse", "HEAD:old.py")
+        (self.repo / "old.py").unlink()
+        self.put("source.py")
+        sha = self.commit()
+        (self.repo / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        with self.assertRaises(gate.Incomplete):
+            gate.audit(self.repo, sha)
+
+    def test_grafts_cannot_hide_history(self):
+        self.put("old.pdf")
+        self.commit()
+        (self.repo / "old.pdf").unlink()
+        self.put("source.py")
+        sha = self.commit()
+        (self.repo / ".git" / "info" / "grafts").write_text(sha + "\n")
+        self.assertEqual(gate.audit(self.repo, sha)["status"], "BLOCKED")
+
 
 if __name__ == "__main__":
     unittest.main()

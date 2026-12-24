@@ -139,3 +139,7 @@ KB-ENH-001-A 固定 `2401a79fa404132606da614de7a12588315e6907` 已確認三項�
 - [後端整合 CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/51399236407)：718 Python（715 PASS、3 Windows 專用 SKIP），真實後端兩項 Chromium E2E PASS；[前端 CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/51399235890)：4/4 jobs PASS；[Windows 封裝及發布](https://github.com/NLight41/TCP-IP_homework/actions/runs/51399235985)：37/37 原生測試 PASS，凍結版內建 MySQL 匯入及快取重啟 PASS，發布 job SUCCESS。
 - ZIP 21,595,828 bytes；SHA-256 `d8c187ef564867b2380384f2aa49c54fb78ec3187db11bf75d51b69f8a95abca`；未簽章，不含廠商 ZIP。新本機模式原生 CI 通過，凍結 GUI 手動操作及教師乾淨電腦未測。
 - 交接 REL-001：先核對實際 main、整合分支及上游最新 SHA，再掃描現行樹、歷史、Release/CI 及新增 PDF 的內容與中繼資料；控制公開範圍，保留同學交接與具體修正紀錄。審查通過才建立 release/final 候選及合併 main；後續 develop 長期開發。不在 LCM-001B 批次合併、更改可見性或向上游推送。LCM-002–004 延後。
+
+## REL-002B-R3 / REL-002C 隔離候選（2026-12-24）
+
+候選分支 `review/rel-002b-r2`，固定整合基準 `a915418b8550018feffadf9b363242da31587a7d`，既有展示版本仍為 `9eafa8ca72853f6c64d6b3623143fa5bb3885850`。前一 R2 程式提交 `d572d50c70d6757d70716350bf52b05feb743ede` 的 [安全 CI](https://github.com/NLight41/TCP-IP_homework/actions/runs/51413153375) SUCCESS，但僅為 16 項門檻測試及歷史 BLOCKED 預檢，並非完整應用回歸。R3 修正 grafts 可能遮蔽歷史與 partial clone 離線准入缺口，增加缺失歷史 blob 測試；本機隔離合成測試 19/19 PASS（Linux/Python 3.12）。將真實 MySQL/TLS/SQLite、瀏覽器與 Windows 凍結封裝既有工作流接至隔離分支，發布 job 保持原正式分支及明確標記條件，不發布新 Release。詳見 [R3 驗收清單](../docs/acceptance/REL002B_R3.md)。新固定 SHA 的四項 CI 尚須查證；即使通過仍不得視為正式公開授權或乾淨 Windows 人工驗收。保留完整歷史、既有 evidence、main 及整合分支，LCM-002–004 仍暫停。

@@ -48,7 +48,9 @@ def git(repo: Path, *args: str) -> bytes:
         if key.startswith("GIT_"):
             del env[key]
     env.update({"GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0",
-                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "",
+                "GIT_GRAFT_FILE": os.devnull})
     return subprocess.run(["git", "-C", str(repo), *args], env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                           timeout=30, check=True).stdout
@@ -68,8 +70,6 @@ def path_rules(path: str) -> set[str]:
         rules.add("LOCAL_ENV")
     if name in {"id_rsa", "id_ed25519", "id_ecdsa", "authorized_keys", "known_hosts"}:
         rules.add("LOCAL_KEY_MATERIAL")
-    if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
-        rules.add("LOCAL_ENV")
     if name in PRIVATE_NAMES or normalized.startswith(PRIVATE_PREFIXES):
         rules.add("PRIVATE_ENGINEERING_EVIDENCE")
     if normalized.startswith("client/docs/") and name.endswith("-receipt.json") or (
@@ -99,9 +99,20 @@ def audit(repo: Path, expected_sha: str):
         raise Incomplete("shallow")
     if git(repo, "rev-parse", "HEAD").strip() != expected_sha.encode("ascii"):
         raise Incomplete("head_mismatch")
-    # Fail closed when a partial clone may be missing historical blobs.
-    if git(repo, "rev-parse", "--is-shallow-repository").strip() != b"false":
-        raise Incomplete("shallow")
+    # Refuse promisor repositories even if the current checkout looks complete.
+    # Network fetching is disabled in every Git subprocess above.
+    keys = git(repo, "config", "--name-only", "--null", "--list").lower().split(b"\0")
+    if any(k == b"extensions.partialclone" or
+           (k.startswith(b"remote.") and k.endswith((b".promisor", b".partialclonefilter")))
+           for k in keys):
+        raise Incomplete("partial_clone")
+    # Git object traversal ignores replace refs and grafts. Check reachability
+    # once, rather than spawning one process per historical blob.
+    objects = git(repo, "rev-list", "--objects", "--no-object-names",
+                  "--missing=print", expected_sha).splitlines()
+    if not objects or len(objects) > MAX_ENTRIES + MAX_TREES or any(
+            not OID.fullmatch(oid) for oid in objects):
+        raise Incomplete("missing_or_invalid_object")
     trees = list(dict.fromkeys(git(repo, "log", "--format=%T", expected_sha, "--").splitlines()))
     if not trees or len(trees) > MAX_TREES or any(not OID.fullmatch(t) for t in trees):
         raise Incomplete("tree_limit_or_invalid")
