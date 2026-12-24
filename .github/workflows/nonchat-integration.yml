@@ -1,7 +1,7 @@
 name: Non-chat peer integration
 on:
   push:
-    branches: [dev/integration-nonchat, review/rel-002b-r2, 0.1.0_final]
+    branches: [dev/integration-nonchat, review/rel-002b-r2, 0.1.0_final, integration/0.1.0_final]
   workflow_dispatch:
 permissions:
   contents: read

@@ -4,6 +4,7 @@ on:
     branches:
       - review/rel-002b-r2
       - 0.1.0_final
+      - integration/0.1.0_final
   workflow_dispatch:
 
 permissions:

@@ -31,7 +31,7 @@
 | --- | --- | --- | --- |
 | 最終書面報告 | 根目錄單一 PDF | 保留原署名及個資供授權課程審閱；公開前取得相關人員同意 | `PRIVATE_REVIEW` |
 | 課程講義 PDF | `school tips/` 兩份 | 私有保存；待確認再散布權、姓名及其他個資 | `PENDING_SOURCE_PRIVACY_REVIEW` |
-| 工程交接、原始 LOG、歷史證據 | `docs/engineering/`、`client/docs/archive/`、`demolog.txt` | 保留於私有工程倉庫；不直接包含在公開原始碼或完整鏡像 | `PRIVATE_REVIEW` |
+| 工程交接、原始 LOG、歷史證據 | `docs/engineering/`、`client/docs/archive/`、`demolog.txt`、`demolog.md` | 保留於私有工程倉庫；不直接包含在公開原始碼或完整鏡像 | `PRIVATE_REVIEW` |
 | 驗收與治理檔案 | `docs/acceptance/`、`docs/governance/`、`docs/evidence/` | 保存追溯關係；公開版本需重新檢查引用及內容 | `PRIVATE_REVIEW` |
 | CI 原始日誌與下載產物 | GitHub Actions 及既有私有封存 | 核對每個 run、artifact、保留期限及秘密遮罩；禁止未檢查即再散布 | `PENDING_ARTIFACT_REVIEW` |
 | 依賴鎖與建置收據 | `client/locks/`、`client/docs/*receipt.json` | 保留可重現性證據；公開前審查路徑與上游授權 | `PENDING_LICENSE_REVIEW` |
@@ -57,3 +57,5 @@ PKG-003：非聊天室專用封裝 workflow 已固定 peer wheel 鎖，離線安
 ## 上游合併前檢查
 
 [REL-003A 私有合併審查](https://github.com/NLight41/TCP-IP_homework/blob/0d66047fbd9b4e0031fd01e149febf23ea73e21d/docs/acceptance/REL003_A.md) 只比對 fork 的 main，不能代替實際上游 main。取得上游存取及合併授權後，核對 base/head、差異、衝突與 CI；不得以覆蓋 main 或強制推送解決。公開前仍須另行核准資料與歷史範圍。
+
+跨倉庫衝突處置見 [REL-003-B](acceptance/REL003_B.md)。候選 CI 須獨立驗收。
