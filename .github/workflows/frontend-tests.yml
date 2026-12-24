@@ -1,4 +1,6 @@
-# QA-001：僅驗證前端與測試用 loopback，不啟動同儕的真實後端。
+# QA-001：驗證前端，並執行隔離的本機 loopback 整合測試。
+# 整合測試僅在 runner 的 127.0.0.1 暫時啟動倉庫內的後端模組，會員驗證使用測試替身。
+# 不連接正式服務或資料庫、不使用真實憑證、不對外提供服務；MySQL 測試在此流程維持略過。
 name: Frontend QA
 on:
   push:
@@ -40,9 +42,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-          cache-dependency-path: client/requirements*.txt
-      - name: 安裝前端、WSGI 與 TLS 測試依賴
-        run: python -m pip install -r client/requirements-test.txt
+          cache-dependency-path: |
+            client/requirements*.txt
+            server/requirements.txt
+      - name: 安裝前端、WSGI、TLS 與 loopback 整合測試依賴
+        run: python -m pip install -r client/requirements-test.txt -r server/requirements.txt
       - name: 驗證依賴一致性
         run: python -m pip check
       - name: Python 語法檢查

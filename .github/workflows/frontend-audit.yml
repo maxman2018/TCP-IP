@@ -1,4 +1,6 @@
 # QA-002：報告型基準，僅分析我方程式；不對同儕程式進行自動修正。
+# 覆蓋率步驟會執行與 QA-001 相同的隔離 loopback 整合測試；後端依賴僅供測試匯入，不改變分析範圍。
+# 不連接正式服務或資料庫、不使用真實憑證、不對外提供服務。
 name: Frontend Quality Audit
 on:
   push:
@@ -37,9 +39,11 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: client/requirements*.txt
-      - name: 安裝獨立稽核依賴
-        run: python -m pip install -r client/requirements-qa.txt
+          cache-dependency-path: |
+            client/requirements*.txt
+            server/requirements.txt
+      - name: 安裝獨立稽核與 loopback 整合測試依賴
+        run: python -m pip install -r client/requirements-qa.txt -r server/requirements.txt
       - name: 依賴一致性
         run: python -m pip check
       - name: 實際依賴解析器編碼驗證
