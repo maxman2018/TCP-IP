@@ -1,0 +1,69 @@
+name: Non-chat peer integration
+on:
+  push:
+    branches: [dev/integration-nonchat, review/rel-002b-r2, 0.1.0_final, integration/0.1.0_final]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  peer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic_ci_root_only
+          MYSQL_DATABASE: tcpip_integration_test
+          MYSQL_USER: tcpip_ci
+          MYSQL_PASSWORD: synthetic_ci_member_only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      TCPIP_TEST_MYSQL: '1'
+      TCPIP_DB_NAME: tcpip_integration_test
+      TCPIP_DB_USER: tcpip_ci
+      TCPIP_DB_PASSWORD: synthetic_ci_member_only
+      TCPIP_DB_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+      - name: Install existing audited client dependencies and peer driver
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r client/locks/d3-crypto-r1/linux/test.lock
+          python -m pip install --only-binary=:all: -r server/requirements.txt
+          python -m pip check
+      - name: Initialize disposable schema and restrict runtime user
+        run: |
+          docker exec -i ${{ job.services.mysql.id }} mysql -uroot -psynthetic_ci_root_only tcpip_integration_test < server/schema.sql
+          docker exec ${{ job.services.mysql.id }} mysql -uroot -psynthetic_ci_root_only -e "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'tcpip_ci'@'%'; GRANT SELECT, INSERT ON tcpip_integration_test.users TO 'tcpip_ci'@'%';"
+      - name: Real MySQL, TLS, SQLite and peer crypto
+        run: |
+          python -m unittest discover -s client/tests -p test_peer_integration.py -v
+      - name: Deployment and actual launch readiness
+        run: |
+          python -m unittest discover -s client/tests -p test_deployment.py -v
+          python -m unittest discover -s client/tests -p test_nonchat_launcher.py -v
+          python -m client.nonchat_launcher --check-only --disposable-ci
+      - name: Existing frontend and Preview regressions
+        run: |
+          python -m unittest discover -s client/tests -v
+          node --test client/tests/js/*.test.mjs
+      - name: Install pinned Chromium test dependencies
+        timeout-minutes: 7
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r client/locks/d3-crypto-r1/linux/e2e.lock
+          python -m pip check
+          python -m playwright install --with-deps chromium
+      - name: Actual non-chat and full-chat Chromium and MySQL browser acceptance
+        timeout-minutes: 8
+        run: python -m unittest client.tests.e2e.test_actual_nonchat_browser client.tests.e2e.test_actual_full_chat_browser -v

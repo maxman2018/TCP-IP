@@ -1,0 +1,302 @@
+name: Non-chat Windows package
+on:
+  push:
+    branches: [dev/integration-nonchat, review/rel-002b-r2, 0.1.0_final, integration/0.1.0_final]
+    paths:
+      - 'client/nonchat_*.py'
+      - 'client/database_monitor*.py'
+      - 'client/mysql_discovery.py'
+      - 'client/tests/test_mysql_discovery.py'
+      - 'client/crypto_*.py'
+      - 'client/tests/test_p0_completion.py'
+      - 'client/managed_*.py'
+      - 'client/qa/managed_mysql_stage.py'
+      - 'client/tests/test_managed*.py'
+      - 'client/full_gateway.py'
+      - 'client/multiplexed_transport.py'
+      - 'client/chat_protocol.py'
+      - 'client/persistent_membership.py'
+      - 'client/qa/nonchat_package.py'
+      - 'client/qa/release_gate.py'
+      - 'client/qa/secret_scan.py'
+      - 'client/qa/history_secret_scan.py'
+      - 'client/tests/test_release_gate.py'
+      - '.gitignore'
+      - 'client/tests/test_nonchat_package.py'
+      - 'client/locks/nonchat-peer/**'
+      - 'client/locks/preview-builder/**'
+      - 'client/locks/d3-crypto-r1/**'
+      - 'client/knowledge/**'
+      - 'client/static/**'
+      - 'client/templates/**'
+      - 'client/services/**'
+      - 'security_transport/**'
+      - 'server/**'
+      - 'docs/WORKBENCH_OPERATOR.md'
+      - '.github/workflows/nonchat-windows-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publication-safety:
+    # Separate from normal private package CI; only explicit marker checks publication.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001b-demo]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+      - name: Path and historical object preflight
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: python -m client.qa.release_gate --expected-sha "$EXPECTED_SHA"
+      - name: Committed blob signature scan
+        run: python -m client.qa.secret_scan
+      - name: Reachable history signature scan
+        run: python -m client.qa.history_secret_scan
+  package:
+    needs: publication-safety
+    if: ${{ !cancelled() && (needs.publication-safety.result == 'success' || (needs.publication-safety.result == 'skipped' && !(github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001b-demo]')))) }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Validate integration packaging policy
+        run: python -m unittest discover -s client/tests -p test_nonchat_package.py -v
+      - name: Collect peer wheel hashes (candidate only, no install)
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') == ''
+        run: python -m client.qa.nonchat_package --collect-peer --source-sha "${{ github.sha }}" --output "${{ runner.temp }}/tcpip-peer-lock"
+      - name: Preserve peer lock candidate
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') == ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TCPIP-Nonchat-Peer-Lock
+          path: ${{ runner.temp }}/tcpip-peer-lock/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Audit fixed runtime and builder wheels
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PIP_CONFIG_FILE = 'NUL'
+          $Audit = Join-Path $env:RUNNER_TEMP 'tcpip-nonchat-audit'
+          python -m venv $Audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $AuditPython = Join-Path $Audit 'Scripts\python.exe'
+          & $AuditPython -m pip install --only-binary=:all: --no-cache-dir --index-url https://pypi.org/simple --require-hashes -r client/locks/d3-crypto-r1/windows/qa.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $AuditPython -m pip_audit --disable-pip --no-deps --strict -r client/locks/preview-builder/windows-x64/builder.lock -r client/locks/d3-crypto-r1/windows/test.lock -r client/locks/nonchat-peer/windows-x64/peer.lock --timeout 30
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and check frozen non-chat workbench
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        run: python -m client.qa.nonchat_package --source-sha "${{ github.sha }}" --output "${{ runner.temp }}/tcpip-nonchat-package"
+      - name: Preserve Windows workbench ZIP and receipt
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TCPIP-Workbench-windows-x64
+          path: ${{ runner.temp }}/tcpip-nonchat-package/
+          retention-days: 14
+          if-no-files-found: error
+
+      # Official runtime is downloaded and signature-checked only on the disposable
+      # runner. Do not redistribute it or change the external-MySQL artifact.
+      - name: Verify and stage official MySQL runtime for managed acceptance
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        timeout-minutes: 12
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Stage = Join-Path $env:RUNNER_TEMP 'mysql-managed-ci'
+          New-Item -ItemType Directory -Path $Stage | Out-Null
+          $Archive = Join-Path $Stage 'mysql-8.4.13.1-winx64.zip'
+          $Sig = "$Archive.asc"
+          $Key = Join-Path $Stage 'mysql-signing-key.gpg'
+          $Fingerprint = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+          # Exercise the same pinned HTTPS downloader used by Launcher.
+          python -c "from pathlib import Path; from threading import Event; from client.managed_provision import download_archive; import sys; download_archive(Path(sys.argv[1]), Event())" $Archive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "TCPIP_MANAGED_MYSQL_TEST_ARCHIVE=$Archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          curl.exe --fail --location --retry 2 --max-time 60 --output $Sig 'https://dev.mysql.com/downloads/gpg/?file=mysql-8.4.13.1-winx64.zip&p=23'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          curl.exe --fail --location --retry 2 --max-time 60 --output $Key "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$Fingerprint"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $Runtime = Join-Path $Stage 'mysql'
+          python -m client.qa.managed_mysql_stage --archive $Archive --signature $Sig --key $Key --output $Runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "TCPIP_MANAGED_MYSQL_TEST_RUNTIME=$Runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Real Windows managed MySQL lifecycle and all-Type integration
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --only-binary=:all: --require-hashes -r client/locks/d3-crypto-r1/windows/test.lock -r client/locks/nonchat-peer/windows-x64/peer.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path (Join-Path $env:TCPIP_MANAGED_MYSQL_TEST_RUNTIME 'mysql-runtime.json'))) { exit 2 }
+          python -m unittest discover -s client/tests -p 'test_managed*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real frozen managed startup and restart (private disposable profile)
+        if: hashFiles('client/locks/nonchat-peer/windows-x64/peer.lock') != ''
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Frozen = Join-Path $env:RUNNER_TEMP 'managed-frozen'
+          $Bundle = Join-Path $Frozen 'TCPIP-Workbench'
+          $Package = Join-Path $env:RUNNER_TEMP 'tcpip-nonchat-package/TCPIP-Workbench-windows-x64.zip'
+          Expand-Archive -LiteralPath $Package -DestinationPath $Frozen
+          # The normal Release ZIP has neither MySQL nor VC++ installer.
+          # Exercise the actual frozen local-import path from a new user profile.
+          if (Test-Path (Join-Path $Bundle 'runtime/mysql')) { exit 5 }
+          $Profile = Join-Path $Frozen 'disposable-profile'
+          New-Item -ItemType Directory -Path $Profile | Out-Null
+          $env:LOCALAPPDATA = $Profile
+          $Exe = Join-Path $Bundle 'TCPIP-Workbench.exe'
+          $Cwd = Join-Path $Frozen 'foreign cwd'
+          New-Item -ItemType Directory -Path $Cwd | Out-Null
+          $ImportArgument = '"' + $env:TCPIP_MANAGED_MYSQL_TEST_ARCHIVE + '"'
+          $First = Start-Process -FilePath $Exe -ArgumentList @('--check-managed-import', $ImportArgument) -WorkingDirectory $Cwd -Wait -PassThru
+          Write-Output "MANAGED_FROZEN_IMPORT_EXIT $($First.ExitCode)"
+          if ($First.ExitCode -ne 0) { exit $First.ExitCode }
+          $Cache = Join-Path $Profile 'TCPIP-Workbench/mysql-runtime-8.4.13.1'
+          $Saved = Join-Path $Cache 'mysql-8.4.13.1-winx64.zip'
+          if ((Get-FileHash -LiteralPath $Saved -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'b96b13299bd0e74deaf543ae77d7aea5dac57bfae24ae30902d8899912a43382') { exit 6 }
+          # Restart without the import argument. The runtime cache is the only source.
+          $Second = Start-Process -FilePath $Exe -ArgumentList '--check-managed' -WorkingDirectory $Cwd -Wait -PassThru
+          Write-Output "MANAGED_FROZEN_CACHE_RESTART_EXIT $($Second.ExitCode)"
+          if ($Second.ExitCode -ne 0) { exit $Second.ExitCode }
+          $State = Join-Path $Profile 'TCPIP-Workbench/managed-mysql-v1'
+          if (-not (Test-Path (Join-Path $State 'credentials.dpapi'))) { exit 3 }
+          if ((Test-Path (Join-Path $State 'setup.pending')) -or (Test-Path (Join-Path $State 'bootstrap.sql'))) { exit 4 }
+
+  publish-prerelease:
+    # Explicit user-authorized one-shot release trigger; ordinary future pushes
+    # and workflow_dispatch runs do not publish anything.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev/integration-nonchat' && contains(github.event.head_commit.message, '[publish-lcm001b-demo]')
+    needs: [publication-safety, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_SHA: ${{ github.sha }}
+    steps:
+      - name: Require all exact-commit regression workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          python - <<'PY'
+          import json, os, subprocess, time
+          expected = {"Frontend Browser E2E", "Non-chat peer integration"}
+          deadline = time.monotonic() + 600
+          while True:
+              runs = json.loads(subprocess.check_output([
+                  "gh", "run", "list", "--repo", os.environ["GITHUB_REPOSITORY"],
+                  "--commit", os.environ["EXPECTED_SHA"], "--event", "push",
+                  "--limit", "100", "--json", "databaseId,headSha,workflowName,status,conclusion,url"]))
+              selected = [r for r in runs if r["workflowName"] in expected and r["headSha"] == os.environ["EXPECTED_SHA"]]
+              if any(r["status"] == "completed" and r["conclusion"] != "success" for r in selected):
+                  raise SystemExit("RELEASE_GATE_FAILED_REGRESSION")
+              if {r["workflowName"] for r in selected if r["status"] == "completed" and r["conclusion"] == "success"} == expected:
+                  with open("release-assets/regression-runs.json", "w", encoding="utf-8") as out:
+                      json.dump(selected, out, indent=2)
+                  break
+              if time.monotonic() >= deadline:
+                  raise SystemExit("RELEASE_GATE_TIMEOUT")
+              time.sleep(15)
+          print("RELEASE_GATE_REGRESSION_PASS")
+          PY
+      - name: Download only application artifact from successful package job
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name TCPIP-Workbench-windows-x64 --dir release-assets
+          python - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          root = pathlib.Path("release-assets")
+          name = "TCPIP-Workbench-windows-x64.zip"
+          archive = root / name
+          receipt = json.loads((root / "receipt.json").read_text(encoding="utf-8"))
+          with archive.open("rb") as f:
+              sha = hashlib.file_digest(f, "sha256").hexdigest()
+          assert receipt["source_sha"] == os.environ["EXPECTED_SHA"]
+          assert receipt["sha256"] == sha and receipt["mysql_server_bundled"] is False
+          assert receipt["bytes"] == archive.stat().st_size
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              assert "TCPIP-Workbench/TCPIP-Workbench.exe" in z.namelist()
+              assert "TCPIP-Workbench/PYTHON-LICENSE.txt" in z.namelist()
+              assert "TCPIP-Workbench/THIRD-PARTY-NOTICES.md" in z.namelist()
+              for member in z.namelist():
+                  lower = member.lower()
+                  assert not any(p in lower for p in ("/vendor/", "/runtime/mysql", "/mysqld.exe", "/vc_redist", "/credentials.dpapi", "/bootstrap.sql"))
+          runs = json.loads((root / "regression-runs.json").read_text(encoding="utf-8"))
+          acceptance = {
+              "source_sha": os.environ["EXPECTED_SHA"],
+              "windows_run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "status": "PASS_LIMITED_NATIVE_CI", "distribution": "application-only-prerelease",
+              "official_download_and_gpg": "PASS", "native_lifecycle_and_acquisition_tests": "PASS",
+              "frozen_offline_import_and_cached_restart": "PASS",
+              "managed_legacy_migration_and_monitor": "PASS_NATIVE_TEST",
+              "local_mysql_adopt_create_restart": "PASS_NATIVE_TEST",
+              "clean_standard_user_machine": "NOT_RUN", "gui_manual": "NOT_RUN",
+              "vendor_mysql_and_vc_installer_included": False, "artifact_sha256": sha,
+              "regression_runs": runs,
+          }
+          (root / "release-acceptance.json").write_text(json.dumps(acceptance, indent=2)+"\n", encoding="utf-8")
+          (root / "SHA256SUMS.txt").write_text(sha+"  "+name+"\n", encoding="utf-8")
+          print("RELEASE_GATE_ARTIFACT_PASS")
+          PY
+      - name: Publish test prerelease at exact SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="lcm001b-demo-${EXPECTED_SHA:0:12}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "RELEASE_ALREADY_EXISTS"; exit 2
+          fi
+          cat > release-assets/notes.md <<'EOF'
+          ## TCP/IP Workbench LCM-001B Windows x64 期末展示版
+          - 解壓整個資料夾並執行 TCPIP-Workbench.exe；預設一鍵管理 MySQL。
+          - 首次明確同意後由 MySQL 官方 HTTPS 下載固定 ZIP、核對雜湊並保存在本機；無網路時可選「離線匯入 ZIP 並啟動」匯入官方 mysql-8.4.13.1-winx64.zip。
+          - 缺少 VC++ 時，Launcher 提供 Microsoft 官方 x64 Redistributable 下載入口；安裝可能需要管理員權限。
+          - 新增本機 MySQL 被動偵測與持久化快取提示；同一 Windows 帳號、相同 MySQL 版本無須重新下載官方 ZIP。
+          - 新增本機 MySQL 自動配置：重用現有應用帳號或經管理員同意建立全新目標，DPAPI 保存應用密碼；不下載官方 ZIP、不啟停外部服務、不覆寫既有資料。
+          - 更新正式展示模式文案與四功能總覽；Preview 與聊天室停用備援仍清楚區分。
+          - 已整合 Type 3 聊天室（使用者回報 E01–E12 通過）；保留停用備援。
+          - 新增 AES-CTR、AES-ECB、MD5 教學選項；GCM 預設，CBC+HMAC 保持不變。CTR/ECB 無完整性驗證，ECB/MD5 不適合保護真實資料。
+          - 新增 Launcher 唯讀 users 監測、搜尋、排序、每 50 筆分頁、自動更新；不查詢密碼雜湊。
+          - 內建 MySQL 原地新增 created_at，舊會員保留且時間未知；新註冊由 DB 記錄。外部 MySQL 不會自動遷移，舊版仍可啟動。
+          - **不內含 MySQL 官方二進位檔或 VC++ 安裝程式。** 並非完全離線、免相依性的正式發行版。
+          - 已通過固定版本 Windows 原生及 EXE 自檢、前端和後端 CI；另台乾淨 Windows 一般使用者 GUI 測試尚未執行。EXE 尚未簽章。
+          - 請核對 SHA256SUMS.txt，完整解壓縮，不單獨搬移 EXE。使用測試帳密，不輸入真實金鑰。
+          EOF
+          gh release create "$TAG" release-assets/TCPIP-Workbench-windows-x64.zip release-assets/receipt.json release-assets/release-acceptance.json release-assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_SHA" --prerelease --latest=false --title "TCP/IP Workbench LCM-001B Windows x64 期末展示版" --notes-file release-assets/notes.md
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,isPrerelease,isDraft,targetCommitish,assets > release-assets/release-result.json
+          python - <<'PY'
+          import json, os
+          r = json.load(open("release-assets/release-result.json", encoding="utf-8"))
+          assert r["isPrerelease"] and not r["isDraft"] and r["targetCommitish"] == os.environ["EXPECTED_SHA"]
+          assert {a["name"] for a in r["assets"]} == {"TCPIP-Workbench-windows-x64.zip", "receipt.json", "release-acceptance.json", "SHA256SUMS.txt"}
+          print("RELEASE_VERIFIED " + r["url"])
+          PY

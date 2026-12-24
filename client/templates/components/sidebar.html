@@ -1,0 +1,12 @@
+{% macro workspace_nav(items) %}
+<nav class="sidebar-nav" aria-label="工作站導覽">
+  <p class="eyebrow">WORKSPACE</p>
+  <ul>
+    {% for anchor, label in items %}
+    <li><a href="#{{ anchor }}">{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="eyebrow community-label">COMMUNITY</p>
+  <ul><li><span class="nav-pending" aria-disabled="true">文章社區 <small>規劃中</small></span></li></ul>
+</nav>
+{% endmacro %}

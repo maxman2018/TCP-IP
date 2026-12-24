@@ -1,0 +1,29 @@
+<section id="auth-view" class="auth-layout" aria-labelledby="auth-heading">
+  <div class="auth-intro">
+    <p class="eyebrow">NETWORK / ACCESS</p>
+    <h1 id="auth-heading">連接你的技術工作站</h1>
+    <p class="muted">{% if chat_enabled %}登入後即可瀏覽知識百科、使用即時聊天室及密碼學工具。{% elif peer_integration %}登入後即可瀏覽知識百科及密碼學工具（聊天室停用）。{% else %}登入後即可進入知識查詢、即時通訊及密碼工具。{% endif %}註冊不會自動授予登入權限。</p>
+    <div class="notice">{{ "期末專題本機服務 · 首次使用請先註冊測試帳號。" if peer_integration else "本機合成展示 · 請使用測試資料。" }}</div>
+  </div>
+  <section class="panel login" aria-label="帳號認證">
+    <p class="eyebrow">AUTHENTICATION</p>
+    <div class="auth-switch" role="group" aria-label="認證操作">
+      <button id="show-login" class="secondary" type="button" aria-controls="login-form" aria-pressed="true" disabled>登入</button>
+      <button id="show-register" class="secondary" type="button" aria-controls="register-form" aria-pressed="false" disabled>註冊</button>
+    </div>
+    <form id="login-form" method="post" action="{{ url_for('test_ui') }}">
+      <label for="sim-login-account">測試帳號</label>
+      <input id="sim-login-account" name="account" required maxlength="128" autocomplete="username">
+      <label for="sim-login-password">測試密碼</label>
+      <input id="sim-login-password" name="password" type="password" required maxlength="256" autocomplete="current-password">
+      <button class="form-submit" type="submit" disabled>登入</button>
+    </form>
+    <form id="register-form" method="post" action="{{ url_for('test_ui') }}" hidden>
+      <label for="sim-register-account">測試帳號</label>
+      <input id="sim-register-account" name="account" required maxlength="128" autocomplete="username">
+      <label for="sim-register-password">測試密碼</label>
+      <input id="sim-register-password" name="password" type="password" required minlength="8" maxlength="256" autocomplete="new-password">
+      <button class="form-submit" type="submit" disabled>註冊</button>
+    </form>
+  </section>
+</section>

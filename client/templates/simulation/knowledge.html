@@ -1,0 +1,24 @@
+<section class="panel module" id="knowledge" data-workspace-view hidden aria-labelledby="knowledge-heading">
+  <p class="eyebrow">MODULE 02 / KNOWLEDGE</p>
+  <h2 id="knowledge-heading" tabindex="-1">TCP/IP 與 Python 知識查詢</h2>
+  <p class="muted">依分類閱讀技術條目，或使用關鍵字查詢。</p>
+  {% if wiki_enabled %}
+  <div class="wiki-launch">
+    <div><h3>網路技術百科</h3><p class="muted">瀏覽主題、字詞索引及相關條目；使用獨立 SQLite 知識資料。</p></div>
+    <a class="wiki-primary" href="{{ url_for('knowledge_catalog') }}">開啟知識百科</a>
+  </div>
+  {% endif %}
+  <p class="muted tool-hint">{% if wiki_enabled %}查詢透過本機 TCP/TLS 讀取與百科相同的 SQLite 資料；最多顯示 20 筆。{% else %}本頁僅使用合成測試樣本。{% endif %}</p>
+  <form id="knowledge-form" method="post" action="{{ url_for('test_ui') }}">
+    <label for="knowledge-query">關鍵字</label>
+    <div class="inline-form">
+      <input id="knowledge-query" name="query" required maxlength="128" placeholder="例如 TCP、Python">
+      <button type="submit">查詢</button>
+    </div>
+  </form>
+  <section class="tool-region" aria-labelledby="knowledge-results-heading">
+    <h3 id="knowledge-results-heading">查詢結果</h3>
+    <p id="knowledge-count" class="muted" role="status">尚未查詢</p>
+    <div class="knowledge-results" id="knowledge-result"></div>
+  </section>
+</section>

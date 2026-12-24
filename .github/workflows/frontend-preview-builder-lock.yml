@@ -1,0 +1,35 @@
+# PKG-001-C1: measure a separate Windows wheel lock, never install the builder.
+name: Frontend Preview Builder Lock
+on:
+  push:
+    branches: [dev/frontend]
+    paths:
+      - 'client/qa/preview_builder_lock.py'
+      - 'client/tests/test_preview_builder_lock.py'
+      - '.github/workflows/frontend-preview-builder-lock.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Candidate lock policy tests
+        run: python -m unittest discover -s client/tests -p test_preview_builder_lock.py -v
+      - name: Acquire binary wheels without installing them
+        run: python -m client.qa.preview_builder_lock --output "${{ runner.temp }}/tcpip-preview-builder-lock"
+      - name: Preserve candidate lock and receipt only
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: preview-builder-lock-windows-x64
+          path: ${{ runner.temp }}/tcpip-preview-builder-lock/
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,3 @@
+# 繼承本機依賴，再加入正式 WSGI 伺服器；安裝不代表已完成外網部署。
+-r requirements.txt
+Waitress>=3.0.2,<4

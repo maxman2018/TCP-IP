@@ -1,0 +1,6 @@
+# 測試憑證與私鑰不得提交。
+local-certs*/
+*.pem
+*.key
+__pycache__/
+*.py[cod]

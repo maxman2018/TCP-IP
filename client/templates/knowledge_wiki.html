@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{% if article %}{{ article.question }}{% else %}知識百科{% endif %} | TCP/IP Workstation{% endblock %}
+{% block mode %}本機知識百科{% endblock %}
+{% block footer %}Network Workstation · SQLite 知識資產 · 本機展示{% endblock %}
+{% block content %}
+<div class="wiki-layout">
+  <aside class="sidebar panel wiki-sidebar">
+    <a class="wiki-back" href="{{ url_for('test_ui', _anchor='knowledge') }}">返回工作站</a>
+    <nav aria-label="百科分類">
+      <h2>知識百科</h2>
+      <ul>
+        <li><a href="{{ url_for('knowledge_catalog') }}"{% if not active_category %} aria-current="{{ 'page' if view == 'topics' and not article and not query and not keyword else 'location' }}"{% endif %}>全部條目</a></li>
+        {% for key, name in categories.items() %}
+        <li><a href="{{ url_for('knowledge_catalog', category=key) }}"{% if active_category == key %} aria-current="{{ 'page' if view == 'topics' and not article and not query and not keyword else 'location' }}"{% endif %}>{{ name }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <nav aria-label="百科索引">
+      <ul>
+        <li><a href="{{ url_for('knowledge_catalog', view='terms', category=active_category) }}"{% if view == 'terms' %} aria-current="page"{% endif %}>字詞索引</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <div class="wiki-content">
+    <form class="wiki-search panel" action="{{ url_for('knowledge_catalog') }}" method="get">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      <label for="wiki-query">搜尋百科</label>
+      <p class="muted wiki-scope">搜尋範圍：{{ categories[active_category] if active_category else '全部條目' }}</p>
+      <div class="inline-form"><input type="search" id="wiki-query" name="q" value="{{ query or '' }}" required maxlength="128" placeholder="例如 TCP、Socket、SQLite"><button type="submit">搜尋</button></div>
+      {% if query or keyword %}<a class="wiki-clear" href="{{ url_for('knowledge_catalog', category=active_category) }}">清除篩選</a>{% endif %}
+    </form>
+    {% if article %}
+    <article class="panel wiki-article">
+      <nav class="wiki-crumb" aria-label="目前位置"><a href="{{ url_for('knowledge_catalog') }}">全部條目</a> / <a href="{{ url_for('knowledge_catalog', category=article.category) }}">{{ categories[article.category] }}</a></nav>
+      <h1>{{ article.question }}</h1>
+      <div class="wiki-tags" aria-label="關鍵字">
+        {% for term in article.keywords %}<a href="{{ url_for('knowledge_catalog', keyword=term) }}">{{ term }}</a>{% endfor %}
+      </div>
+      {% if sections|length > 1 %}
+      <nav class="wiki-toc" aria-label="文章目錄">
+        <h2>文章目錄</h2>
+        <ul>{% for chapter in sections %}<li><a href="#{{ chapter.anchor }}">{{ chapter.title }}</a></li>{% endfor %}</ul>
+      </nav>
+      {% endif %}
+      <div class="wiki-body">
+        {% for chapter in sections %}
+        <section class="wiki-chapter" aria-labelledby="{{ chapter.anchor }}">
+          <h2 id="{{ chapter.anchor }}">{{ chapter.title }}</h2>
+          {% for block in chapter.blocks %}
+          {% if block.kind == 'code' %}
+          <pre class="wiki-code"><code>{{ block.value }}</code></pre>
+          {% else %}
+          <p>{{ block.value }}</p>
+          {% endif %}
+          {% endfor %}
+        </section>
+        {% endfor %}
+      </div>
+      <section class="wiki-section" aria-labelledby="wiki-related">
+        <h2 id="wiki-related">相關條目</h2>
+        {% if related %}<ul class="wiki-links">{% for entry in related %}<li><a href="{{ url_for('knowledge_article', ident=entry.id) }}">{{ entry.question }}</a></li>{% endfor %}</ul>{% else %}<p class="muted">目前沒有相關條目。</p>{% endif %}
+      </section>
+      <section class="wiki-section" aria-labelledby="wiki-sources">
+        <h2 id="wiki-sources">參考來源</h2>
+        <ul class="wiki-links">{% for source in article.sources %}<li><a href="{{ source }}">{{ source }}</a></li>{% endfor %}</ul>
+      </section>
+    </article>
+    {% else %}
+    <section class="panel wiki-catalog" aria-labelledby="wiki-title">
+      <div class="wiki-tabs" aria-label="瀏覽方式">
+        <a href="{{ url_for('knowledge_catalog', category=active_category) }}"{% if view == 'topics' %} aria-current="page"{% endif %}>條目瀏覽</a>
+        <a href="{{ url_for('knowledge_catalog', view='terms', category=active_category) }}"{% if view == 'terms' %} aria-current="page"{% endif %}>字詞索引</a>
+      </div>
+      <h1 id="wiki-title">{% if view == 'terms' %}字詞索引{% elif query %}搜尋結果{% elif keyword %}關鍵字：{{ keyword }}{% elif active_category %}{{ categories[active_category] }}{% else %}探索知識百科{% endif %}</h1>
+      {% if view == 'terms' %}
+      <p class="muted">共 {{ result.total }} 個字詞，依正規化字詞排序。選擇字詞查看對應條目。</p>
+      <div class="wiki-index">
+        {% for item in result.terms %}<a href="{{ url_for('knowledge_catalog', category=active_category, keyword=item.term) }}"><span>{{ item.term }}</span><small>{{ item.count }} 條</small></a>{% else %}<p class="muted">這一頁沒有字詞。</p>{% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">共 {{ result.total }} 個已審查條目{% if query %} · {{ query }}{% endif %}</p>
+      <div class="wiki-entries">
+        {% for entry in result.entries %}
+        <article>
+          <span class="wiki-category">{{ categories[entry.category] }}</span>
+          <h2><a href="{{ url_for('knowledge_article', ident=entry.id) }}">{{ entry.question }}</a></h2>
+          <p>{{ entry.answer|truncate(140, true, '…') }}</p>
+          <div class="wiki-tags">{% for term in entry.keywords %}<a href="{{ url_for('knowledge_catalog', keyword=term) }}">{{ term }}</a>{% endfor %}</div>
+        </article>
+        {% else %}<p class="muted">沒有符合條件的條目。<a href="{{ url_for('knowledge_catalog') }}">瀏覽所有條目</a></p>{% endfor %}
+      </div>
+      {% endif %}
+      {% if previous or following %}
+      <nav class="wiki-pagination" aria-label="分頁">{% if previous %}<a href="{{ previous }}">上一頁</a>{% endif %}{% if following %}<a href="{{ following }}">下一頁</a>{% endif %}</nav>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

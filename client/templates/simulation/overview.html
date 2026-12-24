@@ -1,0 +1,25 @@
+<section id="overview" data-workspace-view aria-labelledby="overview-heading">
+  <h2 id="overview-heading" tabindex="-1">工作站總覽</h2>
+  <p class="muted">選擇工作區以開始操作。</p>
+  <div class="tools">
+    {% for anchor, number, title, description in [
+      ('knowledge', '02', '知識查詢', '搜尋 TCP/IP 與 Python 技術知識。'),
+      ('chat', '03', '即時聊天室', ("透過 TCP/TLS 即時傳送訊息、查看在線會員。" if chat_enabled else ("聊天室已由 Launcher 停用。" if peer_integration else "傳送與接收合成測試訊息。"))),
+      ('password-tools', '04', '密碼學工具箱', '生成測試密碼、AES 加解密、雜湊及 Base64 等操作。')] %}
+    <article class="panel">
+      <p class="eyebrow">MODULE {{ number }}</p>
+      <h3>{{ title }}</h3>
+      <p class="muted">{{ description }}</p>
+      <a class="module-link" href="#{{ anchor }}">進入{{ title }}</a>
+    </article>
+    {% endfor %}
+    {% if not peer_integration %}
+    <article class="panel future-module">
+      <p class="eyebrow">COMMUNITY / ROADMAP</p>
+      <h3>文章社區</h3>
+      <p class="muted">預留投稿、技術文章與討論。尚未開放，不接受資料寫入。</p>
+    </article>
+    {% endif %}
+  </div>
+</section>
+

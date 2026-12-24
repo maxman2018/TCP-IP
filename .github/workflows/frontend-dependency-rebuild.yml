@@ -1,0 +1,41 @@
+# D2: additional clean rebuild evidence; existing QA/Audit/E2E unchanged.
+name: Frontend Dependency Rebuild
+on:
+  push:
+    branches: [dev/frontend]
+    paths:
+      - 'client/requirements*.txt'
+      - 'client/dependency-baseline.json'
+      - 'client/dependency_policy.py'
+      - 'client/preflight.py'
+      - 'client/qa/dependency_rebuild.py'
+      - '.github/workflows/frontend-dependency-rebuild.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    name: "rebuild (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Resolve, hash, install offline and check each isolated profile
+        run: python -m client.qa.dependency_rebuild --output "${{ runner.temp }}/tcpip-dependency-evidence"
+      - name: Preserve lock candidates and evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: dependency-rebuild-${{ matrix.os }}
+          path: ${{ runner.temp }}/tcpip-dependency-evidence/
+          retention-days: 14
+          if-no-files-found: error

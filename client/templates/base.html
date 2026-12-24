@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TCP/IP Workstation{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <script defer src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">NW</span><div><strong>TCP/IP WORKSTATION</strong><small>Network &amp; Knowledge Platform</small></div></div>
+    <div class="header-actions">
+      <span class="mode">{% block mode %}{{ '模擬模式' if backend_mode == 'mock' else 'TCP 模式' }}{% endblock %}</span>
+      <button id="theme-toggle" class="secondary theme-toggle" type="button" aria-pressed="false" hidden>明亮模式</button>
+    </div>
+  </header>
+  <main id="main-content" class="page-shell">{% block content %}{% endblock %}</main>
+  <footer>{% block footer %}Network Workstation · 前端開發版本 · Localhost{% endblock %}</footer>
+</body>
+</html>

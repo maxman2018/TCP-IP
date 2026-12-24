@@ -1,0 +1,24 @@
+{
+  "index": "https://pypi.org/simple",
+  "lock_sha256": "3a4df03d0f0be96e79477a9fc835de354015a47cb860d862fc9a01feb0504448",
+  "profile": "nonchat-peer-windows-x64",
+  "python": "3.13.17",
+  "schema_version": 1,
+  "source_sha": "b0cb6ca55b1a6cea69ce17bae91e223f2fc1dbe5",
+  "status": "LOCK_CANDIDATE",
+  "wheel_install": false,
+  "wheels": {
+    "aiomysql": {
+      "bytes": 71834,
+      "sha256": "c82c5ba04137d7afd5c693a258bea8ead2aad77101668044143a991e04632eb2",
+      "version": "0.3.2",
+      "wheel": "aiomysql-0.3.2-py3-none-any.whl"
+    },
+    "pymysql": {
+      "bytes": 46892,
+      "sha256": "e169bed906168fffd0088925f45b3df024c2775c6fd128da0df773d47c458840",
+      "version": "1.2.4",
+      "wheel": "pymysql-1.2.4-py3-none-any.whl"
+    }
+  }
+}

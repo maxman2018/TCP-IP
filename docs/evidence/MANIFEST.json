@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "status": "SELECTED_CI_ARCHIVED_PRIVATE",
+  "baseline": "712af6168e764129b29da7a61fb9cd5c7d31b902",
+  "public_review": "NOT_RUN",
+  "entries": [
+    {
+      "id": "KB-001-E",
+      "source_sha": "4048e1e5dd1d35b16337ee186156131daaf0c8e7",
+      "scope": "synthetic_preview",
+      "result": "PASS_LIMITED_FROZEN_SMOKE",
+      "ci_runs": [
+        50656572799,
+        50656572826,
+        50656572927,
+        50656572839
+      ],
+      "repository_evidence": [
+        "client/docs/preview-kb001e-receipt.json"
+      ],
+      "environment": "Linux/Windows CI; Python 3.13.17",
+      "commands": "See fixed workflow and original records",
+      "raw_logs": "EXPORTED_PRIVATE_API_DECODED_UTF8_9_JOBS",
+      "artifact_sha256": "d2674f095093b36d72fce73f325cf544c5b5ee12dd2693187ec81918f02dcb26",
+      "artifact_hash_verification": "OUTER_GITHUB_SHA256_AND_INNER_RECEIPT_SHA256_AND_CRC_PASS",
+      "manual_acceptance": "NOT_RUN_CLEAN_MACHINE_AND_GUI"
+    },
+    {
+      "id": "INT-NONCHAT-001-R1",
+      "source_sha": "ff11a1ccdb37040af4839ae11ffe22746f0f2cac",
+      "scope": "real_nonchat_flask_integration_and_separate_preview_browser",
+      "result": "PASS_LIMITED_NONCHAT_INTEGRATION",
+      "ci_runs": [
+        50659819637,
+        50659819776
+      ],
+      "prior_failed_runs": [
+        50659571982
+      ],
+      "repository_evidence": [
+        "client/NONCHAT_INTEGRATION.md"
+      ],
+      "environment": "Linux MySQL 8.4; Python 3.13.17; Preview Linux/Windows browser",
+      "commands": "See integration record and fixed workflows",
+      "raw_logs": "EXPORTED_PRIVATE_API_DECODED_UTF8_6_JOBS_INCLUDING_PRIOR_FAILURE",
+      "manual_acceptance": "NOT_RUN_FORMAL_WINDOWS",
+      "prior_failed_source_sha": "e813cd75014c20fc1e8777cc77bd6413529f3839"
+    },
+    {
+      "id": "DEP-001-PKG-002",
+      "source_sha": "131b5e84ab77047dbd06bd2226b8a98fd663a39f",
+      "scope": "real_mysql_http_tls_source_lifecycle_and_separate_preview_browser",
+      "result": "PASS_LIMITED_SOURCE_LIFECYCLE",
+      "ci_runs": [
+        50717372966,
+        50717373816
+      ],
+      "repository_evidence": [
+        "client/NONCHAT_LAUNCHER.md"
+      ],
+      "environment": "Linux MySQL 8.4 / Python 3.13.17; Preview browsers Linux/Windows",
+      "counts": {
+        "peer": 4,
+        "deployment": 7,
+        "launcher": 5,
+        "python": 660,
+        "javascript": 22,
+        "preview_browser": 40,
+        "ci_jobs": 5
+      },
+      "raw_logs": "EXPORTED_PRIVATE_EVID_CI_002_5_JOBS",
+      "manual_acceptance": "NOT_RUN_ADMIN_PROVISION_REAL_WINDOWS_GUI_FROZEN_BROWSER_CLEAN_MACHINE"
+    },
+    {
+      "id": "PKG-003",
+      "source_sha": "36d2e75a943a54ae64d27bc309a1f0246e89cdee",
+      "scope": "windows_x64_nonchat_frozen_assets_only",
+      "result": "PASS_LIMITED_FROZEN_ASSETS",
+      "ci_runs": [
+        50718882240
+      ],
+      "prior_failed_runs": [
+        50718102866,
+        50718633140
+      ],
+      "repository_evidence": [
+        "client/docs/nonchat-pkg003-receipt.json",
+        "client/locks/nonchat-peer/windows-x64/receipt.json"
+      ],
+      "raw_logs": "EXPORTED_PRIVATE_EVID_CI_002",
+      "artifact_id": 17402997862,
+      "artifact_sha256": "c6ceb7011d4b4d02055a99e8d55b5175e15fff1b5653c0a0f70cb1ad46d8071e",
+      "artifact_hash_verification": "OUTER_GITHUB_AND_INNER_RECEIPT_SHA256_CRC_AND_17_ASSETS_PASS",
+      "manual_acceptance": "NOT_RUN_REAL_MYSQL_FROZEN_WINDOWS_NATIVE_GUI_CLEAN_MACHINE"
+    },
+    {
+      "id": "ACC-001-A",
+      "source_sha": "4fa6088aabf211c6ded21d67573a58cbddd598f1",
+      "scope": "linux_real_chromium_nonchat_dom_mysql_and_separate_preview_browser",
+      "result": "PASS_LIMITED_REAL_BROWSER",
+      "ci_runs": [
+        50719070801,
+        50719070817
+      ],
+      "prior_failed_runs": [
+        50718633149,
+        50718882262
+      ],
+      "counts": {
+        "python": 664,
+        "javascript": 22,
+        "actual_browser": 1,
+        "preview_browser": 40,
+        "ci_jobs": 5
+      },
+      "repository_evidence": [
+        "client/NONCHAT_LAUNCHER.md",
+        "docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md"
+      ],
+      "raw_logs": "EXPORTED_PRIVATE_EVID_CI_002",
+      "manual_acceptance": "NOT_RUN_WINDOWS_GUI_FROZEN_MYSQL_CLEAN_MACHINE_ADMIN_PROVISION"
+    },
+    {
+      "id": "ACC-001-B",
+      "source_sha": "36d2e75a943a54ae64d27bc309a1f0246e89cdee",
+      "scope": "user_reported_windows_nonchat_candidate_manual",
+      "result": "PASS_LIMITED_WITH_FINDINGS",
+      "counts": {
+        "pass": 33,
+        "fail": 1,
+        "total": 34
+      },
+      "mysql": "8.4.13",
+      "findings": [
+        "C04_AES_CBC_DECRYPT_NO_RESPONSE",
+        "KB_CONTENT_TOO_SPARSE"
+      ],
+      "repository_evidence": [
+        "docs/acceptance/NONCHAT_WINDOWS_CHECKLIST.md"
+      ],
+      "raw_logs": "USER_CHAT_REPORT_REDACTED_SUMMARY_ONLY",
+      "manual_acceptance": "USER_REPORTED_NOT_INDEPENDENTLY_REPLAYED; ZIP_HASH_AND_CLEAN_MACHINE_NOT_RUN"
+    }
+  ],
+  "archive": {
+    "id": "EVID-CI-001",
+    "date_taipei": "2026-12-21",
+    "file": "TCPIP-EVID-CI-001-20261221.zip",
+    "storage": "PRIVATE_USER_ARCHIVE",
+    "save_status": "SAVED_LIBRARY",
+    "bytes": 21559454,
+    "sha256": "b34847672068d52494970519965be0732d0dc290e75f7146d823533db27ab5bb",
+    "verification": "LOCAL_ZIP_CRC_AND_34_FILE_SHA256_PASS",
+    "run_count": 7,
+    "job_log_count": 15,
+    "successful_jobs": 14,
+    "failed_jobs": 1,
+    "artifact_count": 3,
+    "logs_format": "API_DECODED_UTF8",
+    "public_review": "NOT_RUN",
+    "offline_full_git_backup": "NOT_RUN",
+    "storage_readback": "NOT_RUN",
+    "artifacts": [
+      {
+        "id": 17377908151,
+        "name": "TCPIP-Preview-windows-x64",
+        "bytes": 21175254,
+        "digest": "sha256:7f678627205a3f25f20907b8210ebb4040d6e03e330f4a3990ddd7eabaa6d326",
+        "expires_at": "2027-01-03T17:27:46Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      },
+      {
+        "id": 17378217208,
+        "name": "frontend-quality-audit-ubuntu-24.04",
+        "bytes": 33127,
+        "digest": "sha256:32d584d2e0922ea6b5730652da63137299faf510cf24a7cd306ff4dc5a40a3ba",
+        "expires_at": "2027-01-03T17:27:20Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      },
+      {
+        "id": 17377539091,
+        "name": "frontend-quality-audit-windows-latest",
+        "bytes": 33178,
+        "digest": "sha256:e1a9ab396d2b78df29ea12bcafd0c2494fc8ed653e2400a7a6b015998590ae92",
+        "expires_at": "2027-01-03T17:28:14Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      }
+    ]
+  },
+  "archive_002": {
+    "id": "EVID-CI-002",
+    "date_taipei": "2026-12-21",
+    "file": "TCPIP-EVID-CI-002-20261221.zip",
+    "storage": "PRIVATE_USER_ARCHIVE",
+    "save_status": "SAVED_LIBRARY",
+    "bytes": 21574447,
+    "sha256": "301e6c0c06b0d744dd9f0e6b59f55cea82f7d2e1bc31ec3cc2ec584c7d60257d",
+    "verification": "LOCAL_ZIP_CRC_AND_30_FILE_SHA256_PASS",
+    "run_count": 10,
+    "job_log_count": 16,
+    "successful_jobs": 12,
+    "failed_jobs": 4,
+    "artifact_count": 2,
+    "logs_format": "API_DECODED_UTF8",
+    "public_review": "NOT_RUN",
+    "storage_readback": "NOT_RUN",
+    "artifacts": [
+      {
+        "id": 17403143158,
+        "name": "TCPIP-Nonchat-Peer-Lock",
+        "bytes": 805,
+        "digest": "sha256:b66001391a4678635a948e729c958764c7e74150865eed55f2658fe0b2b756d4",
+        "expires_at": "2027-01-04T03:02:17Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      },
+      {
+        "id": 17402997862,
+        "name": "TCPIP-Workbench-windows-x64",
+        "bytes": 21264633,
+        "digest": "sha256:631301a7609fe2cddad0493a2b4fe9a594325443a53eac843d1e4f5104ce4685",
+        "expires_at": "2027-01-04T03:08:39Z",
+        "verification": "DOWNLOADED_HASH_AND_CRC_PASS"
+      }
+    ]
+  },
+  "bug_001": {
+    "source_sha": "d27a24a9c1252714b160d0157e277e6e8230e51d",
+    "status": "PASS_LIMITED_USER_RETEST",
+    "runs": [
+      50726873456,
+      50726873402,
+      50726873339
+    ],
+    "original_windows_result": "33_PASS_1_FAIL_C04",
+    "artifact": {
+      "id": 17406303685,
+      "outer_sha256": "3628fac9dc5561a914647f76a917aff52960248184098a6a9cde5f95253cca9c",
+      "private_filename": "TCPIP-Workbench-BUG001-windows-x64.zip",
+      "bytes": 21485082,
+      "sha256": "29764a19cead1c8d49e3b212fbfa87f5de3aa89ba8b35cd6867b50f72bfb0a7f",
+      "verification": "DOWNLOADED_HASH_CRC_PE_AND_PATCHED_JS_PASS",
+      "signed": false
+    },
+    "logs_archive": "NOT_SAVED_AS_CI_ARCHIVE",
+    "user_retest": {
+      "date_taipei": "2026-12-21",
+      "source": "USER_REPORTED_WINDOWS_C04_AND_SCREENSHOT",
+      "c04": "PASS",
+      "coverage": "34_DISTINCT_CASES_PASS_ACROSS_TWO_VERSIONS_NOT_FULL_RERUN",
+      "original_failure_preserved": true
+    }
+  },
+  "kb_enh_001_a": {
+    "source_sha": "2401a79fa404132606da614de7a12588315e6907",
+    "runs": [
+      50727749215,
+      50727749245,
+      50727751028
+    ],
+    "status": "SUCCESS_WORKFLOW_CONCLUSIONS_ONLY",
+    "artifact_download": "NOT_RUN"
+  }
+}

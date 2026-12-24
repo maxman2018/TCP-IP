@@ -1,0 +1,94 @@
+# QA-001：僅驗證前端與測試用 loopback，不啟動同儕的真實後端。
+name: Frontend QA
+on:
+  push:
+    branches: [dev/frontend]
+    # 僅純紀錄與一般 README 變更不觸發 push；PR 與手動仍完整驗證。
+    paths-ignore:
+      - 'client/demolog.txt'
+      - 'README.md'
+      - 'client/README.md'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        python: ['3.13']
+    env:
+      WEB_PROFILE: local
+      BACKEND_MODE: mock
+      TCP_TLS: '0'
+      AUTH_DEFENSE_ENABLED: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      # 使用 GitHub 官方 checkout 與 Python 環境，不提供寫入權杖。
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          # 歷史掃描僅在 Linux 執行；Windows 保留 shallow checkout。
+          fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: client/requirements*.txt
+      - name: 安裝前端、WSGI 與 TLS 測試依賴
+        run: python -m pip install -r client/requirements-test.txt
+      - name: 驗證依賴一致性
+        run: python -m pip check
+      - name: Python 語法檢查
+        run: python -m compileall -q client security_transport
+      - name: 前端回歸測試
+        run: python -m unittest discover -s client/tests -v
+      # WEB-004：只使用 Node 內建測試執行器，不安裝 npm 套件。
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - name: JavaScript 功能介面檢查
+        run: node --check client/static/js/sim_ui.mjs
+      - name: JavaScript 功能回歸測試
+        run: node --test client/tests/js/ui_api.test.mjs
+      - name: 追蹤快照秘密特徵掃描
+        if: runner.os == 'Linux'
+        timeout-minutes: 2
+        run: python -m client.qa.secret_scan
+      - name: 可達 Git 歷史秘密特徵掃描
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
+        run: python -m client.qa.history_secret_scan
+      - name: 固定合成效能基準
+        timeout-minutes: 2
+        run: python -m client.qa.perf_baseline
+      - name: 本機 TCP 與 TLS 配對效能量測
+        timeout-minutes: 2
+        run: python -m client.qa.perf_transport
+      - name: TLS context 隔離配對實驗
+        timeout-minutes: 2
+        run: python -m client.qa.perf_context
+      - name: 有界合成多客戶端負載基準
+        timeout-minutes: 2
+        run: python -m client.qa.load_baseline
+      - name: 有界多執行緒合成負載比較
+        timeout-minutes: 2
+        run: python -m client.qa.load_parallel
+      - name: 重複配對負載與獨立 Python 配置量測
+        timeout-minutes: 3
+        run: python -m client.qa.load_resources
+      - name: 獨立子程序原生記憶體與資源量測
+        timeout-minutes: 4
+        run: python -m client.qa.load_native
+      - name: 同程序重複生命週期與資源回收量測
+        timeout-minutes: 5
+        run: python -m client.qa.load_lifecycle
+      - name: 固定Listener與持續工作階段穩定性量測
+        timeout-minutes: 4
+        run: python -m client.qa.load_sustained

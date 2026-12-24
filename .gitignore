@@ -1,4 +1,27 @@
-.venv
-.env
-.venv/
+# Local development artifacts; never rely on ignore rules as a security boundary.
+/.venv/
+/.env
+/test-certs/
+/knowledge.sqlite3
+/knowledge.sqlite3-*
+/workbench-data/
+/dist/
+/build/
+
+# REL-002B: generated and machine-local data in all directories.
 __pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+local-certs*/
+.qa-reports/

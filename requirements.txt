@@ -1,4 +1,1 @@
-cryptography
-aniomysql
-dotenv
-python 3.14.5
+-r server/requirements.txt

@@ -1,0 +1,126 @@
+# SEC-001-A/B 安全控制追蹤
+
+本表使用專案自訂控制識別碼，參考 OWASP ASVS 5.0.0 的安全設計方向，並非官方條文對照表或 ASVS 合規聲明。
+
+| 控制 | 要求 | 驗證方式 | 本次提交狀態 |
+|---|---|---|---|
+| SC-DEP-01 | 正式入口僅接受 proxy + TCP/TLS、非 debug/test | 啟動前拒絕測試、重新驗證設定 | 回歸通過 |
+| SC-DEP-02 | 固定 loopback、有限連線/執行緒/標頭/本文大小、閒置逾時 | Waitress Adjustments 與選項驗證 | 回歸通過；壓力測試未完成 |
+| SC-SES-01 | 正式 Cookie host-only、Secure、HttpOnly、SameSite | 設定負向測試、Set-Cookie | 回歸通過 |
+| SC-HTTP-01 | 明確 Host 白名單、拒絕萬用規則 | 設定及請求負向測試 | 回歸通過 |
+| SC-HTTP-02 | 拒絕額外/重複欄位與不必要的表單類型 | 登入、登出負向測試 | 回歸通過 |
+| SC-HTTP-03 | 跨站寫入拒絕、CSRF 獨立驗證 | Fetch Metadata / 既有 CSRF 測試 | 回歸通過 |
+| SC-HTTP-04 | CSP、COOP、Permissions-Policy | 錯誤回應標頭測試 | 回歸通過 |
+| SC-AUTH-01 | 本機 Session 撤銷及隔離 | 既有 AUTH/WEB 回歸 | 回歸通過 |
+| SC-NET-01 | 真實後端 TLS 與授權 | 後端交付後聯合驗收 | 阻塞 |
+| SC-EDGE-01 | HTTPS、HSTS、可信代理、校園防火牆 | 真實代理/網路隔離驗證 | 阻塞 |
+| SC-CTF-01 | 核心平台、題目、評測與管理隔離 | 獨立威脅模型與環境驗收 | 尚未實作 |
+| SC-LOG-01 | 安全事件記錄、告警、復原 | LOG/REL 階段驗收 | 尚未實作 |
+
+限制：Fetch Metadata 只是附加防禦，不取代 CSRF。Waitress channel_timeout 是閒置清理門檻，不是完整請求期限；連線上限不等同 DDoS 防禦。未信任任何轉送標頭，代理來源限流、真實 HTTPS 與 HSTS 仍須於部署前驗收。正式 Host 僅接受精確 DNS 名稱或 IPv4 字串，不支援 IPv6 字面值、萬用或子網域規則。所有安全控制仍須負向測試及獨立複審。
+
+參考：https://owasp.org/www-project-application-security-verification-standard/  
+https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html
+
+## SEC-001-A/B R1 驗證證據
+
+- 受測提交：`922b43fb3d3a13b144189b1d758e0d060f6623c5`。
+- Frontend QA [48138120669](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120669)：Linux / Windows 各 Python 139/139、JS 7/7 通過；新增安全測試 14 項。
+- Quality Audit [48138120777](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120777)：行 996/1142、分支 256/324，綜合 85.40%；Ruff 0，Bandit LOW 3（既有 B105，仍需保留複審），部署依賴 8 項當次未發現已知漏洞；報告 artifact 16202828095（13464 bytes），稽核狀態 FINDINGS，不是無風險宣告。
+- Browser E2E [48138120714](https://github.com/NLight41/TCP-IP_homework/actions/runs/48138120714)：查核時 Linux/Windows Chromium 驗收步驟成功；完整 job 與 Firefox/WebKit 尚待核對。前一輪 48134583419 的 Firefox/WebKit 已取消，不能視為通過。
+- 本次使用 Flask test_client、Waitress Adjustments 與既有合成服務；未實測正式代理、正式後端、資源壓力及 CTF 隔離。
+
+## SEC-001-C｜認證競態與資源准入
+
+| 控制 | 要求 | 驗證 | 狀態 |
+|---|---|---|---|
+| SC-AUTH-02 | 舊 sid 有效性與輪替原子提交 | 並行輪替、登出先完成、到期與舊 Cookie | Python 回歸通過；完整安全驗收待完成 |
+| SC-AUTH-03 | 來源與全程序滑動視窗 | 多來源並行、IPv4-mapped 正規化與視窗釋放 | Python 回歸通過；完整安全驗收待完成 |
+| SC-RES-01 | 非等待式同時認證限制及重複請求拒絕 | 受控並行 HTTP、滿載與錯誤釋放 | Python 回歸通過；完整安全驗收待完成 |
+
+本次不代表完整競態、分散式、DDoS 或慢速連線防禦驗收；詳見 AUTH_STATE.md。上一輪 E2E 48138120714 已核對 Linux/Windows Chromium 與 Linux WebKit job success；Firefox cancelled，不視為通過。
+
+
+## SEC-001-C｜實際 CI 證據補核（2026-12-09）
+- 受測 SHA：`63ab39d67f49e5299639fc2e03122e8c85f94471`。QA run 48221694040：Linux 150/150 Python（4.026 s）、Windows 150/150（5.590 s），各 JS 7/7、0 fail、0 skip。Audit run 48221694016 / job 148023218129：150 Python OK（4.062 s），行 1058/1205、分支 281/350、綜合 86.1093%；Ruff 0、Bandit 3 LOW/MEDIUM confidence B105（demo.py:49、tcp_client.py:27、demo_server.py:16），部署依賴 8、當次已知漏洞 0、skip 0，FINDINGS。Artifact 16244773852 / 13950 bytes，日誌回報 SHA256 de8e88420ee62b7c35356c339c1fac7044e827831f92b7e64220f6facf1eb959（未獨立下載重算）。
+- Browser run 48221694101：Linux Chromium 5/5（7.503 s）、Windows Chromium 5/5（10.204 s）、Linux WebKit 5/5（16.573 s）；Firefox job 148023218797 查核時 in_progress、日誌 BlobNotFound，未驗收。舊 job 147733152669 最後 GET /ui 200 後約 14 分 35 秒取消。完整 E2E 未通過；正式安全驗收仍未完成。
+
+
+## E2E-002-R2｜完整矩陣實際證據（2026-12-09）
+受測 SHA 0b5266256774f17fce79c495e0056dbaa71117d1。QA run 48223713126：Windows 150/150 Python（3.732 s）及 7/7 JS、Linux 150/150 Python（4.312 s）及 7/7 JS，無 fail/skip。Browser run 48223713320：Linux Chromium job 148030058785 5/5（7.410 s）、Windows Chromium job 148030058828 5/5（7.706 s）、Linux WebKit job 148030058837 5/5（13.051 s）、Linux Firefox job 148030058445 5/5（11.408 s）。四組均完成所有 nojs 標記、HTTP/TLS environment.closed、context.close、browser.close；Firefox property 約 5.7 ms（階段結束時間差），原阻塞操作已解除。Audit run 48223713188 / job 148030057856：150 Python（3.332 s）OK，綜合 86.1093%（行 1058/1205、分支 281/350）、Ruff 0、Bandit 3 LOW B105、部署依賴 8、當次已知漏洞 0/skip 0、FINDINGS，artifact 16247330348 / 13951 bytes。七工作 success，日誌未見 Node20 棄用警告。正常清理通過，不等同強制終止回收已完整驗證。
+
+
+## E2E-002-R3 / CI-001｜限定技術結案證據（2026-12-09）
+受測 SHA dc5c45914be6238d60b26b5b538e36707b985f49。QA run 48225234948：Linux job 148035173393 150 Python（4.656 s）+7 JS；Windows job 148035176556 150 Python（5.812 s）+7 JS，JS fail/skip 0，兩工作 success。Audit run 48225234882 / job 148035173364：150 Python（4.667 s），綜合 86.1093%（1058/1205 行、281/350 分支）、Ruff 0、Bandit 3 LOW B105、部署依賴 8、當次已知漏洞 0/skip 0、FINDINGS，artifact 16247890396 / 13951 bytes。Browser run 48225234877：Linux Chromium job 148035173527 5/5（8.286 s）、Windows Chromium job 148035173503 5/5（8.833 s）、Linux Firefox job 148035173383 5/5（12.913 s）、Linux WebKit job 148035173204 5/5（14.440 s）。四組均有 E2E_FAULT_READY、40 秒受控 TIMEOUT、E2E_CLEANUP remaining_live=0（追蹤數分別 8/6/9/8）、temporary_directory_removed、E2E_FAULT_PASS exit=124 descendants=stopped listeners=closed tls_files=6_removed unrelated_process=alive 及 ordinary_failure_preserved。七組 job success；四組正常五流程及故障注入均通過，預期故障退出 124 由獨立 probe 驗證，不是忽略測試失敗。
+判定：E2E-002 / CI-001 在已驗證的合成環境、四組瀏覽器與受控故障範圍內技術 PASS；不是正式產品安全/部署驗收。未驗證 OS 強隔離、提前逃離程序樹、runner 強制取消、未來 Required Checks 與分支保護（查詢 403）或真實後端。舊失敗歷史保留。正式本機人工驗收另立 LOCAL-001。
+
+
+## LOCAL-001-A｜完整 CI 證據（2026-12-09）
+受測 SHA 37f0f56c1930a14a7e985f6eb01efc4408e1efa0。QA run 48225894676：Linux 152 Python（4.389 s）+7 JS、Windows 152 Python（7.468 s）+7 JS，0 fail/skip。Audit run 48225894770 / job 148037376282：152 Python（5.788 s），86.1627%（1062/1209 行、283/352 分支）、Ruff 0、3 LOW B105、8 部署依賴 0 已知漏洞/0 skip、FINDINGS。Browser run 48225894698：Linux Chromium 148037375477 5/5（8.081 s）、Windows Chromium 148037375935 5/5（11.747 s）、Linux Firefox 148037376010 5/5（14.527 s）、Linux WebKit 148037376012 5/5（15.558 s）；四組均完成 nojs.url、fault probe、remaining_live=0、六檔案清理、無關程序存活及 ordinary_failure_preserved。七組工作 success；LOCAL-001-A 技術 PASS，人工本機尚未驗收。
+
+## SEC-001-PRE｜認證與測試憑證隔離強化候選
+原始稽核 Artifact 16246863651 已實際下載、解開 bandit.json，ZIP SHA256 3de3b534a602c58b4d59e260d8cc614cf47705d6d65e3b4fa3d8c5dd3517a44a。三項 LOW/MEDIUM confidence B105：client/demo.py:49 issue_text Possible hardcoded password: 'False'，實為 SECRET_EXPLICIT=False（非密碼）；client/tcp_client.py:27 與 security_transport/demo_server.py:16 為公開合成 demo 帳密。移除展示重複金鑰/標記覆寫（隔離工廠原本已提供隨機金鑰與 False），集中三種合成模式的公開測試 fixture 至 security_transport/demo_auth.py；正式 TCP 模組不再提供 Mock 實作，backend 只在 local/mock 分支延遲載入 fixture；proxy 或未知模式拒絕降級，HTTP request boundary 固定初始 profile，正式配置漂移時 503，不調用認證適配器。保留 Type 1 契約、demo/demo 操作、正式後端自行判定帳密，不以字串黑名單取代真實認證。原 login_mock 內部函式移除，原 CLI 不依賴它；未驗證外部非倉庫呼叫者。增加 5 項負向/相容測試（預期 157 Python）、既有展示金鑰測試加強。預期掃描仍有集中 fixture 的固定測試密碼 B105；不使用 nosec、排除規則或改掃描範圍，保留原始報告並以實際結果核對。測試/正式套件物理分離及正式 TCP peer 身分授權仍待 PKG/SEC-002，不能宣稱正式部署已安全；不改 server/common/protocol/原 CLI/根 demolog/main/同儕 HTML。待完整 CI，使用者要求先由 AI 測試再 Clone；本次不安排人工測試、不提前進入 SEC-001-D。
+
+## QA-002-R2｜安全導向覆蓋率補強候選
+以既有 coverage 未覆蓋分支排序：TLS 期限、非法資料/大小、回應編碼、socket 所有權；app proxy 配置錯誤、開發入口；sim_http 非法來源、CSRF、無效 JSON、工作階段容量、後端權杖撤銷與異常觀測。發現合成 app 繼承 FLASK_DEBUG、未明確拒絕 Sec-Fetch-Site cross-site；本輪關閉 DEBUG 並在合成操作 CSRF 邊界拒絕 cross-site（即使提供有效 CSRF），TLS timeout 拒絕 bool。新增 22 項候選回歸（預期 186 Python；以實際 CI 為準），不調整共同協定、不變更前端原稿、正式認證或掃描範圍。測試使用合成資料、socketpair 或 mock；既有真實 TLS/E2E 矩陣維持。未驗證正式後端、實機新版本、完整惡意請求覆蓋；待 CI，不以覆蓋率取代安全驗收。
+
+## QA-002-R3｜展示生命週期候選（2026-12-09）
+兩展示工廠在 HTTP 已建立後的 Thread 建構失敗原未進入 finally；HTTP close 發生例外時原可能略過 TLS worker shutdown。修復：Thread 建構移入受保護區域、巢狀 finally 保證嘗試停止已啟動 worker、未啟動不呼叫阻塞 shutdown、直接工廠埠型別與範圍先驗證（保留 port 0 測試用途）。新增 15 項測試（預期 201 Python），涵蓋實際 loopback listener/臨時憑證回收、埠衝突不破壞對照 listener、部分憑證產生失敗、TLS context 失敗、worker constructor/start failure、close 後回報錯誤、CLI interrupt/參數、合成 handler 拒絕及獨立 TLS/憑證 CLI。沒有改動共通協定、正式認證、原稿、掃描範圍或 CI 門檻；既有真實 TLS/E2E 全矩陣保留。HTTP close 未實際釋放 socket、shutdown 本身失敗、強制中止或任意 handler 無限阻塞不保證由此 finally 解決；既有外部監督器範圍亦有限。新候選待 CI；下一輪 QA-002-R4 補強剩餘安全分支。
+
+## QA-002-R4｜剩餘安全邊界強化候選
+嚴格驗證 config/transport 的 port、timeout、布林模式與診斷容量；避免 bool 或 truthy 字串誤作安全配置，拒絕非有限與無法轉浮點整數；傳輸設定及 TLS 建構例外映射既有錯誤碼，拒絕後不連線/不重試。診斷路由在每次請求驗證明確啟用與有效格式 token，拒絕配置誤改（包含空 token）；並非防任意程序內惡意修改或驗證 token 熵。合成服務拒絕無法編碼 UTF-8 的文字、token 碰撞不覆寫既有 session。新增 22 項候選 Python 回歸（預期 223），涵蓋上述缺口、請求大小、連線錯誤、所有權、帳號/Session 容量與到期、聊天保留窗口及密碼參數；容量測試替換雜湊以隔離成本，既有真實 scrypt/TLS/E2E 保留。無新增網路操作、無正式協定欄位更動。仍不保證 DNS 壁鐘上限、任意超大 timeout 的 OS 支援、完全攻擊覆蓋或正式服務部署。待完整 CI；SEC-001-D 待此輪遠端核對後接續，實機維持既有 SHA。
+
+## SEC-001-D1｜被動安全事件監測候選（2026-12-09）
+新增每 Flask instance 獨立 security_events：固定 18 種內部決策代碼、256 筆事件環（容量參數上限 1024）、每代碼 60s 單調時鐘視窗且保留至門檻數量、63-bit 飽和計數、Lock、唯讀快照；recent_count_capped 不宣稱精確超門檻次數。風險等級及門檻為初始研發策略，非攻擊者判定。事件僅序號、UTC 時間、固定 code/severity/response，不接收 IP、帳密、token、URL、header/body 或 exception。現有正式及合成應用決策點記錄拒絕、限流、容量、配置或傳輸異常；合成 body 上限在入口顯式拒絕。新 GET /developer/api/security 由既有 Blueprint 授權保護，disabled/proxy 不註冊；成功讀取不新增事件；既有診斷 API 契約維持。observe_only，無新增主動封鎖、外部探測、任意執行、封鎖名單或分散式持久化；不替代既有拒絕/限流，不宣稱涵蓋 HTTP server 層、所有 framework 拒絕或外部服務。新增 13 項候選測試（預期 237 Python），包含門檻時間邊界、環淘汰、計數飽和、並行、隔離、授權、無新增封鎖及真實 Flask 測試路徑。待完整 CI；D2 再評估事件政策及受控回應，不提前實機。
+
+## SEC-001-D2｜風險關聯分析候選（2026-12-09）
+新增 client/security_risk.py，以 D1 同一 lock 內的同一 60s 視窗快照純函式計算 assessment，不增加事件歷史、來源識別或對外操作。六個固定群組完整且互斥地分配 18 個事件代碼：CONFIG_INTEGRITY（configuration）；AUTH_PRESSURE、REQUEST_BOUNDARY、ACCESS_PRESSURE（security）；SERVICE_AVAILABILITY、SESSION_CONTENTION（availability）。任一既有單碼門檻成立，或同群組至少兩種代碼各有至少兩次觀測，即產生 review 訊號；不跨群組拼接，孤立觀測不直接觸發多碼告警。D1 capped counts 足以計算門檻，但不是精確超門檻次數。狀態 QUIET/OBSERVED/REVIEW/URGENT_REVIEW，配置完整性 review 優先，其他領域 review 仍保留；故障/資源壓力不等同攻擊。固定版本 SEC-001-D2-v1、schema_version 1，加法式擴充既有 GET /developer/api/security 的 assessment 欄位；不修改授權、業務決策、既有限流或封鎖，不新增路由或資料寫入。評估門檻由本輪工程預設、尚未依正式流量校準；co-occurrence 只代表同 instance 同視窗，無因果、攻擊者或事件順序證明。新增 12 項候選 Python 測試（預期 249），涵蓋群組分配、單碼與多碼門檻、跨群組隔離、時間到期、事件環淘汰、快照與並行一致性、真實 Flask 路徑及無新增封鎖。待完整 CI；D3 受控防禦另行設計與驗證，實機維持既有基準。
+
+## SEC-001-D3｜受控登入冷卻候選（2026-12-10）
+新模組 client/security_defense.py；AUTH_DEFENSE_ENABLED 預設 False，僅 local/mock 可在啟動時明確 opt-in；proxy/local TCP 禁用，simulation 無此控制。每次要求 current local/mock、明確 True、直接 loopback 且無轉送標頭；runtime False 停止使用，啟動未啟用不能 hot-enable。啟動已啟用者若自行恢復設定，未到期紀錄仍可能生效；配置變更正式流程應重啟。既有 CSRF、來源/global limiter、session scope、並行 admission 先執行，不因 D2 aggregate review 觸發防禦；只以已驗證 admission key 的 per-instance HMAC-SHA256 摘要（sid 或 csrf，分域）對應確定認證拒絕，非帳號/IP/攻擊者識別。首個失敗後固定 60s 視窗，3 次拒絕啟動 15s 冷卻，後續登入 429 Retry-After、不觸及 adapter、不延長期限；期限到自動解除（lazy prune），成功清除同 key 紀錄；傳輸故障、非法表單/CSRF、原有拒絕不累計新防禦。最多 256 entries，滿載不淘汰其他 key、不新增封鎖、原有控制仍適用；128 筆固定 action ring、63-bit 飽和總量及分類計數、Lock；action 僅序號/UTC/固定 action，不輸出 digest/key/IP/帳密，不持久化。既有 /developer/api/security 加法擴充 defense 欄位（formal only），D1/D2 仍 observe_only，無新路由/任意指令/全站封鎖。初始閾值為工程設計、未正式流量校準；清除/輪替 Cookie 可變更 key，控制僅輔助減少同瀏覽器重複認證，不替代原限流，不能保證阻止分散式猜密或 DoS，既有共享來源限流仍可能影響其他瀏覽器。新增 13 項候選 Python 測試（預期 262），涵蓋模式准入、期限、容量、隔離、並行、非延長及實際 Flask 路徑；待 CI、D4 負向驗證及 IR，不啟用正式部署。使用者本機不需操作。
+
+## SEC-001-D4 / CI-003-A｜負向驗證與工具鏈候選（2026-12-10）
+基準 dfd83a40f0f23ae252b347d26b77b7fe78fb5792；D3 QA 48389928991 Linux 262 Python（7.255s）/Windows 262（5.988s），各 7 JS、0 fail/skip/cancel；Audit 48389929012 兩平台 97.05274043433299%（1461/1496 行、416/438 分支）、security_defense 98.3471%、Ruff0、B105 LOW/MEDIUM 1、8 部署依賴 0 已知漏洞/0 skip、FINDINGS，CP950 模擬通過。E2E 48389929398 Linux Chromium/Firefox、Windows Chromium 各 5/5 及故障回收 PASS；Linux WebKit job 148610621984 查核仍停在安裝步驟，尚無失敗原因或完整日誌，D3 7/8，不宣告結案。D4 候選：正式與合成 session ID 共享有界四次生成、碰撞耗盡拒絕而不覆寫或撤銷舊映射；合成新 token 走既有 best-effort rollback。新增 DefenseBoundary 隔離 optional local/mock 冷卻的 check/denied/accepted 異常，固定 stage 證據且本 instance 停用直到重啟；觀測到不合格配置亦 latch off；不捕捉核心認證錯誤、不跳過既有 CSRF/limiter/admission/後端驗證、不引入正式封鎖。只讀 snapshot 失敗明確 INCOMPLETE、不偽造零計數；不宣稱可處理任意死鎖、程序終止、記憶體耗盡或未被觀測的配置往返。新增 13 項候選 Python 測試（預期 275）。CI-003-A 拆分 Linux install-deps 與 browser install，每階段 5 分鐘，job 20 分鐘容納獨立安裝與既有 4/2 分鐘測試；四瀏覽器矩陣、測試門檻與錯誤傳播維持，不自動重試/忽略失敗。此為可診斷性改善，非已證實 WebKit 根因修復。待 CI；未批准公開部署。實機仍維持 06221a7，SEC-001-IR 後集中驗收。
+
+### 專案範圍與待整合風險（2026-12-10）
+使用者確認同儕後端開發中，以下只記錄受測快照，不對未交付成品作最終判定，不修改 server/common/protocol/原 CLI。server/main_sever.py:29 原始 payload 日誌可能包含帳密、固定測試認證、原始 TCP 無 TLS；common/my_utils.py recv_json 無明確讀取大小與期限；db_manager.py 尚無可驗證的 DB 實作。列為 SEC-002/INT-001 交付後複驗及公開部署阻塞，未證實實際外洩。前端剩餘：程序內狀態/無持久化及集中告警（LOG/REL）、代理來源共享限制及負載（RUN/LOAD）、正式 backend RBAC/撤銷（SEC-002）、依賴鎖定與完整秘密/歷史掃描（PKG/SEC-GATE）、Action immutable SHA pinning 與 WebKit 基礎設施（CI-003）、既有共同 .pyc 追蹤檔（同儕協調）。不以 Bandit/Ruff/pip-audit 或覆蓋率替代完整秘密掃描、歷史掃描、真實後端或部署安全驗收。保留受保護範圍與所有既有警告。
+
+## CI-003-B / SEC-SCAN-001-A｜供應鏈固定與秘密特徵掃描候選（2026-12-10）
+D4 SHA 10dad1e0c178a1443e8f6c10e4f4c36b89bb3bfa 核對：QA 48392764530 Linux 275 Python 6.746s / Windows 275 11.602s，各 7 JS 無 fail/skip/cancel；audit 48392764379 Linux 275 8.356s / Windows 275 10.328s，兩平台 96.99359290290784%（1536/1571 行、432/458 分支）、Ruff0、B105 LOW 1、8 部署依賴 0 已知漏洞/0 skip、FINDINGS，CP950 探測 PASS。E2E 48392764417 Linux Chromium/WebKit、Windows Chromium 各 5/5（8.539/13.310/11.746s），fault probe PASS；Linux Firefox job 148620836762 查核仍在 install-deps，D4 7/8 未結案。原 D3 WebKit job 148610621984 最終 cancelled，原始日誌最後於 APT 套件下載時出現 operation canceled，不能確定取消者或根因，不是產品測試失敗。D4 WebKit 已通過。D4 runner 實際 ubuntu-26.04（ubuntu-latest 漂移）；新候選三個 workflows Linux 固定 ubuntu-24.04（Playwright 官方支援 https://playwright.dev/python/docs/intro），保留 Windows 與四組瀏覽器、既有逾時、所有測試；明確 AUTH_DEFENSE_ENABLED=0。四個官方 Action 以 D4 runner 日誌已解析的完整 SHA 固定，並各自向官方 actions repo 核對 commit：checkout fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09；setup-python ece7cb06caefa5fff74198d8649806c4678c61a1；setup-node a0853c24544627f65ddf259abe73b1d18a591444；upload-artifact b7c566a772e6b6bfb58ed0dc250532a479d7789f。GitHub 官方 https://docs.github.com/en/actions/how-tos/create-and-publish-actions/manage-custom-actions。非永久固定 runner image 或所有傳遞依賴，未改 repo rules。新增 SEC-SCAN-001-A stdlib 本地 HEAD raw Git blob 特徵掃描、四類 signature、掃描整個受追蹤快照（含同儕只讀）、去重、8MiB 單檔/64MiB 合計/4096 tree entries/128 findings 上限、只輸出規則/物件 SHA/位元組行號與計數，不輸出原始值、路徑或外送內容。NO_SIGNATURE_MATCH exit0、FINDINGS exit1、INCOMPLETE exit2，獨立 Linux QA 步驟；6 新單元測試（預期 281 Python），不降低舊測試或掃描。僅特徵型候選檢測，不掃 Git 歷史、未追蹤檔、壓縮/加密內文、通用密碼、所有供應商 token 或實際有效性；既有 Bandit fixture 保留。後端仍由同儕開發，僅待整合複驗，不改原碼。下一輪核對新 CI 及 D4 缺口，完整歷史掃描與獨立複審仍未完成。實機延後 SEC-001-IR。
+
+## CI-003-B / SEC-SCAN-001-A｜完整遠端核對（2026-12-10）
+受測 SHA 3a9a7e9b4a2ba2b8c1c699764fd3c4a9f8290d3b。QA 48394148784：Linux job148625799263 281 Python（6.968s）+7 JS，Windows job148625799955 281（8.996s）+7 JS，0 fail/skip/cancel；audit 48394149598 Linux job148625804855 281（7.290s），Windows job148625805542 281（8.228s），兩平台 96.99359290290784%（1536/1571 行、432/458 分支）、Ruff0、B105 LOW/MEDIUM 1、8 部署依賴 0 已知漏洞/0 skip、FINDINGS、CP950 探測 PASS。E2E 48394148698 Linux Firefox/Chromium/WebKit 5/5（14.014/8.051/12.608s）、Windows Chromium 5/5（10.866s）；4 fault probe PASS、remaining_live=0、6 TLS 檔清除、listener 關閉、無關程序存活、普通失敗保留。8/8 jobs success，實際 Linux ubuntu-24.04。HEAD secret scan 106 entries/104 unique blobs/2685168 bytes，4 signatures、0 findings、未截斷，NO_SIGNATURE_MATCH。D4 程式修復在此後繼版本完整通過，原 D3 WebKit cancelled、D4 Firefox APT 5m timeout 歷史保留，不改判舊提交 8/8。CI-003-B 限定遠端 PASS，不能證明外部 APT/CDN 永久穩定。
+
+## SEC-SCAN-001-B｜可達歷史掃描候選
+保留原 HEAD 掃描及測試，新增 Linux QA full checkout（Windows 仍 shallow）及獨立 3m 有界掃描。固定 HEAD、拒絕 shallow、rev-list reachable objects，Git batch-check 物件類型與大小、僅掃 raw blobs（不掃 commit messages/其他 refs/不可達 objects/壓縮或加密內文），去重、8192 物件/128MiB 累計/8MiB 單 blob/128 findings；禁止 lazy fetch/replacement refs，固定唯讀 Git 命令，無憑證有效性查詢。報告僅物件 ID、規則與行號/計數，0 無特徵命中、1 候選發現、2 未完成，不修改歷史。新增6項候選測試（預期287 Python），包含真實隔離 Git repo 之刪除後合成 token、shallow/metadata/size/limit/redaction。既有4類 signature 未擴充，無法證明通用密碼或任意秘密未外洩。待完整 CI，SEC-001-IR 尚未完成；正式後端待同儕交付，集中實機仍延後。
+
+## SEC-SCAN-001-B｜完整遠端核對（2026-12-10）
+受測 SHA a426d2f40855f6607605be441d0fd9f9a086a6db。QA 48396559150 Linux job148634426242 287 Python（7.932s）+7 JS，Windows job148634426489 287（9.783s）+7 JS，0 fail/skip/cancel；audit 48396559067 Linux job148634428490 287（7.873s），Windows job148634427740 287（11.069s），兩平台 96.99359290290784%（1536/1571 行、432/458 分支）、Ruff0、B105 LOW/MEDIUM 1、8 部署依賴 0 已知漏洞/0 skip、FINDINGS、CP950 探測 PASS。E2E 48396559089 Linux Chromium/WebKit/Firefox 5/5（7.976/12.164/11.835s）、Windows Chromium 5/5（9.293s）；4 fault probe PASS、remaining_live=0、6 TLS files removed、listener closed、unrelated alive、ordinary failure preserved。8/8 jobs success。HEAD secret scan 109 entries/107 unique blobs/2711735 bytes；history 63 commits/229 trees/426 blobs/0 tags，5777729 bytes；兩者 4 signatures、0 findings、未截斷，NO_SIGNATURE_MATCH。限定受測 HEAD 可達 raw blobs，不證明全部 refs、秘密類型、外洩或憑證有效性。LOCP 僅規劃。
+
+## SEC-001-IR-P1｜複審前置自查與契約硬化候選
+此為原開發者自查，不是獨立第三方複審。實際讀取 app/config/routes/backend/transport/tcp_client/deploy/gateway/sim_http/sim_wire/security_defense/developer routes/metrics，發現 gateway 直接傳回可信適配器結果、HTTP 以 truthiness 判定；現有 TCP adapter 與 mock 均已傳 bool，因此是未來適配器異常的防禦深度缺口，非已證實外部認證繞過。修復 gateway 僅准 exact bool，非 bool PROTO_LOGIN，無新 Session。合成 HTTP 邊界新增 dict/ASCII URL-safe token 驗證；未知或非字串 SimulationError code 折疊 SIM_TRANSPORT/503，保留既有 Session；wire dispatch 對不合法 code 折疊 SIM_UNKNOWN。現有 wire client 已限制 error code，為直接或替換 adapter 的額外防護。新增5項候選測試（預期292 Python），保留既有協定、拒絕語意及完整 CI。待驗證，不宣告 IR 結案，不提前實機。
+
+## TDR-001-C3-A｜Client回應Strict JSON候選（2026-12-14）
+C2 PASS_LIMITED：固定受測 17272fbee0245a9588927308200f3d255842fec7（父 2c4b5c166b41689ee4dfea7251e297e580a9cbfc），QA49151384246、Audit49151384235、E2E49151384221，全3/3 workflows、8/8 jobs success；原始logs兩平台430 Python、各17 JS（0 fail/skip）、四組各6 E2E；Runtime coverage97.18565592374036%，security_transport/strict_json.py 72 statements、module coverage100%（當次branch coverage報告，非安全完備證明），Ruff0、Bandit既有LOW1、8部署依賴0已知漏洞/0 skipped、HEAD/歷史掃描0特徵命中、兩平台LOAD_SUSTAINED MEASURED。未重算artifacts，僅共用原語及QA接入驗收，不代表既有Runtime已全接入、正式後端或LOCAL-004。
+C3-A候選：client/transport.py的明文TCP與已驗證TLS共用回應解碼改用security_transport.strict_json.parse_json；明示65536 bytes（含LF）、容器深度64、數字token256 chars；拒重複解碼鍵、非有限float/指數溢位、非法surrogate、超限深度/數字。保留UTF-8 JSON+LF、read_line大小/EOF/期限、原request encoder、TLS憑證及無降級/重試、generic JSON root型態；login仍自行檢查精確type/ok，合法額外欄位保留。解析失敗固定PROTO_JSON、from None抑制原始例外顯示（不承諾清除Python context）；未改TLS Server request parser、共同Server/Registry。新增8 TCP及1 TLS test methods（預期439 Python），包含真正loopback、已驗證TLS異常success、Web 503/no session、合法Unicode與有限數、錯誤遮蔽、原根型態。測試中的TLS peer僅patch合成encoder以發出異常bytes，不修改正式encoder。新增安全限制會拒絕原先接受的超深/超長數值/重鍵資料；後端共同政策待確認。
+C3-A新CI待查，不等同正式後端、完整授權或外網驗收；有限underflow/binary64仍保留，IO deadline並非任意Python解析硬壁鐘。其他邊界與C3-B須獨立審查。
+
+## C3-A-R1｜Client回應與量測工具相容性（2026-12-14）
+C3-A 原候選 e59eb580dc45267a181cfe2e6600f58a79da9971 判定 FAIL（保留歷史）：QA49151778573、Audit49151778732 failure；E2E49151778697 success（4/4）。四個失敗jobs 151200069222/151200069534/151200070046/151200070255 均在 unittest discovery 因 test_perf_context import client.transport.reject_constant 已移除而失敗；各 Ran435（含1 loader error），原5個benchmark tests未正常發現；兩平台 Audit INCOMPLETE，未取得當次完整覆蓋率/依賴掃描或後續QA量測。Linux原始log確認C3-A新增9項安全測試均ok，但不能替代全線驗收。
+C3-A-R1：抽出 client.transport.decode_response(line)，正常request_json與隔離TLS context benchmark兩種模式共用同一C3-A解析政策/PROTO_JSON映射；不恢復過時的寬鬆JSON路徑、不改context驗證、TCP/TLS期限、frame、request、錯誤代碼或Runtime准入。掃讀固定front 17個QA Python模組中的相關import/解析呼叫，僅perf_context命中已移除的client.transport.reject_constant。保留原5項benchmark tests，既有配對測試增加12次共用解碼斷言，新增1項真實loopback TLS malformed response（fresh/reused均拒絕）。預期440 Python/17 JS/各6 E2E，待完整CI。新benchmark使用嚴格解析，歷史效能數值保留但不直接宣稱可比或效能提升；未重跑LOCAL-003。
+C3-A安全政策不弱化。此候選非正式後端、公開部署或完整安全驗收；不改TLS Server request parser。
+
+## C3-B｜獨立Server入站JSON候選（2026-12-14）
+C3-A-R1 PASS_LIMITED：固定受測 86696ffa2c219c37879640c53faa17c328d13784（父 e59eb580dc45267a181cfe2e6600f58a79da9971）；QA49153421007、Audit49153420884、E2E49153420904，3/3 workflows、8/8 jobs success；原始logs兩平台440 Python、各17 JS（0 fail/skip）、四組各6 E2E、Runtime coverage97.1894832275612%、Ruff0、Bandit既有LOW B105 1、8部署依賴0已知漏洞/0 skipped、HEAD/歷史掃描0特徵命中、兩平台PERF_CONTEXT與LOAD_SUSTAINED MEASURED。歷史C3-A FAIL保留；未重算全部artifacts，非正式後端/G1–G4/LOCAL-004驗收。
+C3-B候選：security_transport/tls_server.py receive_request在既有LF framing與8192 bytes上限後，以共用parse_json(bytes(data))、深度64、數字token256 chars解析；拒重鍵（含Unicode等價鍵）、非有限數與溢位、孤立surrogate、非法UTF-8及超限深度/數字。維持object根型態、ProtocolError固定訊息、from None抑制原解析例外顯示；異常不進handler。保留原reject_constant名稱作共用原語相容性re-export（非實際解碼路徑），避免舊匯入失效。不改TLS驗證、I/O期限、關閉、單次請求、encoder、合法封包及業務欄位。perf_transport的合成明文receive_request亦使用此安全政策。新增7項真實驗證TLS loopback測試，含零handler、固定錯誤、合法繁中/emoji、精確8192 bytes含LF、容器64層與數字256字元邊界；預期447 Python/17 JS/各6 E2E，待CI。
+依2026-12-14使用者明確批准，C3範圍追加C3-C（client/services/sim_http.py HTTP原始JSON入站解析）與C3-D（client/transport.py request encoder、security_transport/tls_server.py response encoder與對端解碼政策一致性）；均屬TD-005/012。C3-C維持原有CSRF、content-type、8192 bytes/413、SIM_INPUT/400、權限及觀測語意；先以有界原始bytes檢查，避免重鍵在Flask解碼後消失。C3-D保留合法UTF-8 JSON+LF、既有大小與錯誤碼，評估非字串鍵/鍵碰撞、深度與數字上限、非法Unicode、NaN、循環及過大輸出；不默默轉換資料，不改合法欄位，不新增正式操作。依序獨立CI，C3-C/D本輪NOT_RUN，不提前結案TD-005/012。之後D依賴鎖定、E、F、G；若共同後端正式交付，於安全檢查點評估切換。
+不將通用JSON驗證當成Type/Action或授權驗證；不承諾任意handler硬壁鐘或完整清除Python exception context。
+
+## C3-C｜合成HTTP入站原始JSON候選（2026-12-14）
+C3-B PASS_LIMITED：固定受測 5ea6cd7322e2dc75be9b2c4f35134d4477513556（父 86696ffa2c219c37879640c53faa17c328d13784）；QA49154335724、Audit49154335703、E2E49154335737，3/3 workflows、8/8 jobs success；原始logs兩平台447 Python、各17 JS（0 fail/skip）、四組各6 E2E、Runtime coverage97.19075668328047%、Ruff0、Bandit既有LOW B105 1、8部署依賴0已知漏洞/0 skipped、HEAD/歷史掃描0特徵命中、兩平台PERF_CONTEXT與LOAD_SUSTAINED MEASURED。未重算全部artifacts，非正式後端/G1–G4/LOCAL-004驗收。
+C3-C候選：僅合成HTTP入口client/services/sim_http.py改讀原始UTF-8 bytes並共用parse_json，保留application/json與application/*+json MIME、CSRF前置、object、SIM_INPUT/400與BODY_LIMIT/413、Session/權限及觀測。維持8192 bytes/深度64/數字token256；拒重鍵、非有限數、溢位、非法surrogate/UTF-8、超限及非object。對WSGI input_terminated stream使用request-local limit+1 sentinel（最多8193 bytes）辨識恰好8192有效前綴後的超限資料，未標示terminated且無長度的stream依WSGI安全空輸入處理；信任WSGI framing，非HTTP伺服器級request smuggling/慢速連線防護。未改正式Flask、TCP encoder或共同後端。新增9 Python測試（預期456），含兩種body大小、原始重鍵、CSRF/權限、零adapter、合法Unicode、無Session/無回顯。待CI；HTTP body上限不保證加上wire envelope後仍在TCP 8192 bytes內，現有傳輸限制保留。
+
+## C3-D｜雙向編碼一致性候選（2026-12-14）
+C3-C PASS_LIMITED：固定受測 057f4defd86f1e9945900ad212004d68e6232e7c（父 5ea6cd7322e2dc75be9b2c4f35134d4477513556）；QA49211175657、Audit49211175670、E2E49211175704，3/3 workflows、8/8 jobs success；原始logs兩平台456 Python、各17 JS（0 fail/skip）、四組各6 E2E、Runtime coverage97.22097714029583%、Ruff0、Bandit既有LOW 1、8部署依賴0已知漏洞/0 skipped、HEAD/歷史掃描0特徵命中、兩平台PERF_CONTEXT與LOAD_SUSTAINED MEASURED。未重算artifacts，非正式後端或LOCAL-004驗收。
+C3-D候選：共用security_transport.strict_json.encode_json_line與JsonSizeError；明示bytes/depth/numeric limits，保留原json.dumps(ensure_ascii=False,allow_nan=False)+LF的合法輸出順序/空白及位元組格式；內建dict/list/tuple/str/int/float/bool/None，tuple維持array語意，其他型態及非字串鍵明確拒絕，避免轉字串碰撞。前置有界遍歷、容器深度64、active-path cycle偵測、共享非循環容器逐次計入保守輸出budget、int bit_length預檢再判256字元、有限float及嚴格UTF-8；最終實際bytes含LF上限，前置budget是下界非精確配置量，非Python任意物件/同時修改或CPU硬期限保證。雙向encoder使用8192/65536 bytes與對端一致的深度/數字政策，保留Client原generic root語意、TLS Server response object限制，schema/授權仍由呼叫端。PROTO_REQUEST/PROTO_REQUEST_SIZE與ProtocolError既有固定分類；混合超限與非法資料以先偵測到的錯誤為準。Client非法請求在socket/TLS context前拒絕，Server非法回應不送出（不保證已執行handler回滾）。不改收送、TLS、共同wire contract、Registry、CI。新增11 Python測試（預期467），含1000組固定種子合法wire相容、root/tuple、重鍵碰撞、數值、Unicode、循環/共享/大小及paired decode。另本輪Python3.13.5隔離沙盒以同一候選encoder與policy上限做8組測試（含1000組合法bytes比對）全PASS；非完整倉庫或正式CI。
+不承諾共同Server已接入、完全無秘密或正式部署；HTTP回應序列化與第三方/本地工具不宣稱採用此wire encoder。

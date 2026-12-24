@@ -1,0 +1,26 @@
+{
+  "authenticity": "NOT_VERIFIED",
+  "builder_lock_sha256": "5f9924eb12a2fe38dbdc24db3455c94325245e0b1d32848b5b203daa6a574f45",
+  "bytes": 21390049,
+  "filename": "TCPIP-Preview-windows-x64.zip",
+  "files": 1106,
+  "formal_admission": false,
+  "pyinstaller": "6.22.3",
+  "python": "3.13.17",
+  "runtime_lock_sha256": "32b2a96d89b3c5dc40c0eb2570ba8c55ff7ab0674dd36774b5d53de0e0409afb",
+  "schema_version": 1,
+  "scope": "simulation_only",
+  "sha256": "d2674f095093b36d72fce73f325cf544c5b5ee12dd2693187ec81918f02dcb26",
+  "signed": false,
+  "smoke": {
+    "clean_user_machine": "NOT_RUN",
+    "foreign_cwd": "PASS",
+    "frozen_preflight_and_loopback": "PASS",
+    "native_gui_visual": "NOT_RUN",
+    "tamper_refused": "PASS",
+    "unicode_and_space_path": "PASS"
+  },
+  "source_sha": "4048e1e5dd1d35b16337ee186156131daaf0c8e7",
+  "status": "PASS_LIMITED_FROZEN_SMOKE",
+  "uncompressed_bytes": 45840804
+}

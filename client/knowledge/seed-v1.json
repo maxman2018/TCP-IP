@@ -1,0 +1,74 @@
+[
+  {
+    "id": "tcpip-tcp-001",
+    "category": "tcpip",
+    "question": "TCP 提供什麼樣的傳輸服務？",
+    "answer": "TCP 是具連線狀態的傳輸層協定，對應用程式提供可靠且依序交付的位元組串流。它使用序號、檢查碼及重傳等機制處理傳輸錯誤；但不保證遠端應用程式已經完成某項業務操作。",
+    "keywords": ["TCP", "可靠傳輸", "位元組串流", "重傳"],
+    "sources": ["https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-framing-001",
+    "category": "tcpip",
+    "question": "為什麼 TCP 應用程式需要自行設定訊息邊界？",
+    "answer": "TCP 傳遞位元組串流，而不是保證每次送出對應一次接收。因此接收端需按照應用層規格辨識完整訊息，例如長度欄位或換行分隔的 JSON，並保留尚未處理的資料。不能將單次 recv() 視為一個完整封包。",
+    "keywords": ["TCP", "framing", "NDJSON", "訊息邊界"],
+    "sources": ["https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2", "https://docs.python.org/3.13/library/socket.html#socket.socket.recv"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-port-001",
+    "category": "tcpip",
+    "question": "TCP 通訊埠的用途為何？",
+    "answer": "TCP 透過來源及目的通訊埠辨識兩端的應用服務，讓同一主機能同時處理不同的網路連線與資料流。通訊埠不是 IP 位址，也不應直接當作身分驗證依據。",
+    "keywords": ["TCP", "port", "通訊埠", "多工"],
+    "sources": ["https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "tcpip-udp-001",
+    "category": "tcpip",
+    "question": "UDP 與 TCP 的主要差異為何？",
+    "answer": "UDP 提供資料報傳輸，不以 TCP 的連線型可靠位元組串流方式運作。UDP 本身不保證送達或排除重複資料報；應用程式若需要這些特性，必須自行處理或選用合適的傳輸協定。",
+    "keywords": ["UDP", "TCP", "資料報"],
+    "sources": ["https://www.rfc-editor.org/rfc/rfc768.html", "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-socket-recv-001",
+    "category": "python",
+    "question": "Python socket.recv() 回傳空 bytes 代表什麼？",
+    "answer": "對已連線的 TCP Socket 而言，recv() 回傳 b'' 表示對方已結束傳送，接收端不能再等待原本尚未完整的訊息。程式應結束該次讀取流程並依協定處理連線關閉。",
+    "keywords": ["Python", "socket", "recv", "EOF"],
+    "sources": ["https://docs.python.org/3.13/library/socket.html#socket.socket.recv"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-socket-send-001",
+    "category": "python",
+    "question": "Python socket.send() 與 sendall() 有何不同？",
+    "answer": "send() 回傳這次實際送出的位元組數，呼叫端必須處理尚未送出的部分。sendall() 持續傳送，直到所有資料送出或發生例外。若 sendall() 發生錯誤，不能據此得知對方到底收到多少資料，因此不應直接重送可能產生副作用的請求。",
+    "keywords": ["Python", "socket", "send", "sendall"],
+    "sources": ["https://docs.python.org/3.13/library/socket.html#socket.socket.send", "https://docs.python.org/3.13/library/socket.html#socket.socket.sendall"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-sqlite-001",
+    "category": "python",
+    "question": "Python sqlite3 適合哪些用途？",
+    "answer": "sqlite3 提供 Python 與 SQLite 資料庫的介面。SQLite 可以將資料保存在本機檔案，不需要額外啟動獨立資料庫伺服器，適合小型知識庫、離線資料及原型系統。多程序大量寫入的需求仍須另外評估。",
+    "keywords": ["Python", "SQLite", "sqlite3", "資料庫"],
+    "sources": ["https://docs.python.org/3.13/library/sqlite3.html"],
+    "review_status": "reviewed"
+  },
+  {
+    "id": "python-sqlite-param-001",
+    "category": "python",
+    "question": "如何避免將使用者輸入直接拼接到 SQLite 查詢？",
+    "answer": "使用 SQL 參數綁定，例如 cursor.execute('SELECT id FROM knowledge WHERE id = ?', (entry_id,))。資料值與 SQL 語句應分開提供，避免把未信任的輸入當成 SQL 語法解讀。",
+    "keywords": ["Python", "SQLite", "SQL", "參數化查詢"],
+    "sources": ["https://docs.python.org/3.13/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries"],
+    "review_status": "reviewed"
+  }
+]
